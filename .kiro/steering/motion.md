@@ -96,7 +96,7 @@ The dread is rare, slow and quiet, and has a purpose (`design.md`, "Dread"). Its
 | `dread.cut` | `power4.in` | 0.08s | The one jump scare's cut to black |
 | `dread.progress` | `power2.out` | 0.4s | The preloader's progress line catching up |
 
-- **Rarity is a rule, not a mood:** the face about every 20–40s of activity (first after 20s) for 3–5s, from a random screen edge; ghost lines every 4–8s, at most two; a twitch every 10–20s; the shadow once per visit; the jump scare once per case completion, and only for a player who relied on a legend.
+- **Rarity is a rule, not a mood:** the face about every 12–20s of activity (first after 8s) for 3–5s, from a random screen edge; ghost lines every 4–8s, at most two; a twitch every 10–20s; the shadow once per visit; the jump scare once per case completion, and only for a player who relied on a legend.
 - **Cheap:** transforms and opacity only (the grain steps by transform); timers, never a frame loop, when nothing is happening.
 - **Reduced motion:** the grain is still, no ghost lines, no eye, no twitch, no lamp dip, no shadow; the jump scare has no cut and no sting, its line simply appears; the preloader simply fades.
 
