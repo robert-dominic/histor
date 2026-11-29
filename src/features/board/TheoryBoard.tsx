@@ -90,7 +90,7 @@ export default function TheoryBoard({ caseData, layout, filesHref, slips, fitted
         <h3 id="theories-title" className="sr-only">
           Theories
         </h3>
-        <div className="desk-felt">
+        <div className="desk-felt evidence-aged relative">
           <div className="overflow-x-auto px-4 py-3">
             <div className="flex snap-x snap-mandatory gap-3">
               {caseData.theories.map(item => (
@@ -131,7 +131,7 @@ export default function TheoryBoard({ caseData, layout, filesHref, slips, fitted
       data-fitted={fitted}
       // The board outside the notes is a place to drop a folder too: it opens it.
       data-drop-target={fitted ? 'board' : undefined}
-      className={`desk-felt relative rounded-sm ${
+      className={`desk-felt evidence-aged relative rounded-sm ${
         fitted ? 'h-full min-h-0 px-6 pt-3.5 pb-3 lg:px-8' : '-mx-4 px-4 pt-6 pb-8 sm:mx-0 sm:px-6 lg:px-8'
       }`}
     >

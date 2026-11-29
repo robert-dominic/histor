@@ -797,7 +797,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
               data-page-side="left"
               hidden={!isDesktop && page !== 0}
               data-lenis-prevent
-              className="thin-scroll desk-manila evidence-mount rounded-[3px] px-2.5 pt-5 pb-5 sm:px-5 sm:pt-7 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:shadow-[0_8px_30px] lg:shadow-black/50 lg:[backface-visibility:hidden] lg:[transform:rotateY(180deg)]"
+              className="thin-scroll desk-manila evidence-mount relative rounded-[3px] px-2.5 pt-5 pb-5 sm:px-5 sm:pt-7 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:shadow-[0_8px_30px] lg:shadow-black/50 lg:[backface-visibility:hidden] lg:[transform:rotateY(180deg)]"
             >
               <FileDocument
                 evidence={evidence}
@@ -830,7 +830,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
 
                   {/* A file pinned before: the historians' slip stays clipped to it. */}
                   {pinReading !== undefined && (
-                    <div data-file="reveal" className="desk-slip deckle-2 mt-5 max-w-xl -rotate-[0.6deg] rounded-[2px] px-4 py-3.5 shadow-md shadow-black/30">
+                    <div data-file="reveal" className="desk-slip evidence-aged relative deckle-2 mt-5 max-w-xl -rotate-[0.6deg] rounded-[2px] px-4 py-3.5 shadow-md shadow-black/30">
                       <p className="font-voice text-[0.9375rem] text-ink">
                         <span data-file="reading" data-reading={pinReading.reading}>
                           {READING_LABEL[pinReading.reading]}

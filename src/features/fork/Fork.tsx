@@ -152,7 +152,7 @@ export default function Fork({ fork, filesHref, open, onClose }: ForkProps) {
         tabIndex={-1}
         data-fork="root"
         data-lenis-prevent
-        className="thin-scroll relative max-h-[calc(100svh-2rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[2px] border border-night-ink/15 bg-night px-6 pt-10 pb-10 text-center text-night-ink shadow-2xl shadow-black/70 outline-none sm:px-12"
+        className="thin-scroll evidence-night-frame evidence-scorched relative max-h-[calc(100svh-2rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[2px] border border-night-ink/15 bg-night px-6 pt-10 pb-10 text-center text-night-ink shadow-2xl shadow-black/70 outline-none sm:px-12"
       >
         <p className="mx-auto max-w-[34rem] font-voice text-[clamp(1.125rem,1rem+0.5vw,1.4375rem)] leading-[1.6] font-bold text-pretty">
           <span className="sr-only">{fork.prompt}</span>

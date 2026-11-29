@@ -15,7 +15,7 @@ export default function InnerCover({ sources }: InnerCoverProps) {
         <section
           data-file="index-card"
           aria-labelledby="file-sources"
-          className="desk-index-card max-w-sm -rotate-1 rounded-[2px] px-4 pt-3 pb-4 text-ink shadow-[0_2px_6px] shadow-black/35"
+          className="desk-index-card evidence-aged evidence-taped relative max-w-sm -rotate-1 rounded-[2px] px-4 pt-3 pb-4 text-ink shadow-[0_2px_6px] shadow-black/35"
         >
           <h3 id="file-sources" className="font-voice text-[0.6875rem] tracking-[0.18em] text-rust uppercase">
             Sources

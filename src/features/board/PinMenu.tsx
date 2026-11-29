@@ -224,7 +224,7 @@ export default function PinMenu({ theories, current, onPin, onUnpin, busy = fals
         hidden
         data-placement="down"
         onKeyDown={handleMenuKeyDown}
-        className="absolute top-full left-0 z-30 mt-2 w-[min(18rem,calc(100vw-3rem))] origin-top-left data-[placement=up]:top-auto data-[placement=up]:bottom-full data-[placement=up]:mt-0 data-[placement=up]:mb-2 data-[placement=up]:origin-bottom-left rounded-sm bg-paper py-1.5 text-ink shadow-xl shadow-black/50 ring-1 ring-ink/15"
+        className="evidence-aged absolute top-full left-0 z-30 mt-2 w-[min(18rem,calc(100vw-3rem))] origin-top-left data-[placement=up]:top-auto data-[placement=up]:bottom-full data-[placement=up]:mt-0 data-[placement=up]:mb-2 data-[placement=up]:origin-bottom-left rounded-sm bg-paper py-1.5 text-ink shadow-xl shadow-black/50 ring-1 ring-ink/15"
       >
         {items.map(item => {
           const checked = item.id === current && item.id !== FLOOR_ITEM;

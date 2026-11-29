@@ -32,7 +32,7 @@ export default function ReaderPage({ id, status, page, index, count, current, re
       data-revealed={revealed ? 'true' : undefined}
       aria-label={`Page ${index + 1} of ${count}`}
       hidden={!current}
-      className="reader-page relative z-[1] px-5 pt-8 pb-10 text-ink sm:px-10 sm:pt-10"
+      className="reader-page evidence-taped relative z-[1] px-5 pt-8 pb-10 text-ink sm:px-10 sm:pt-10"
     >
       <div aria-hidden="true" className="deckle-shadow absolute inset-0 -z-10">
         <div data-paper="plain" className={`absolute inset-0 bg-paper ${deckle}`} />

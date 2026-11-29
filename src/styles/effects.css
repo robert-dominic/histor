@@ -933,3 +933,84 @@ html[data-landing-stage='held'] {
     animation: none;
   }
 }
+
+/* ---- The desk in the landing's evidence style (run B, 6) ----
+   The same textures as the landing's frames (src/landing/textures): old paper laid over at low opacity, scorched
+   edges, strips of tape, a tear, and a thin dark frame where something is mounted. CSS only; nothing moves. Text
+   stays on paper (or on night), so every label keeps its contrast: the stain is at most 8% and multiplies. */
+
+/* Old paper laid over a surface: an aged stain you notice second. The element must be positioned. */
+.evidence-aged::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: url('../landing/textures/paper-old.webp') center / cover no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.08;
+}
+/* Scorched edges: a burnt brown that darkens only the outer few pixels. The element must be positioned. */
+.evidence-scorched::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgb(58 30 12 / 0.42),
+    inset 0 0 3px rgb(30 14 6 / 0.55),
+    inset 0 0 14px rgb(70 36 14 / 0.32);
+}
+/* A strip of tape across the top edge, a little crooked (tape.svg as a mask). The element must be positioned and must
+   not clip; `--tape-top` places it (default: half over the edge). */
+.evidence-taped::before {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  top: var(--tape-top, -0.6rem);
+  left: 50%;
+  width: clamp(4.5rem, 22%, 7rem);
+  aspect-ratio: 291.49 / 73.143;
+  pointer-events: none;
+  translate: -50% 0;
+  rotate: var(--tape-tilt, -2.5deg);
+  background: rgb(214 204 178 / 0.62);
+  -webkit-mask: url('../landing/textures/tape.svg') center / 100% 100% no-repeat;
+  mask: url('../landing/textures/tape.svg') center / 100% 100% no-repeat;
+}
+/* Mounted, as on the landing's walls: a thin dark frame (blackened wood), then a narrow band of scorched paper. The
+   pages inside are paper, so their text never sits on the burnt band. */
+.evidence-mount {
+  background: url('../landing/textures/paper-burnt.webp') center / 100% 100% no-repeat, #2a1c12;
+  outline: 6px solid #17110c;
+  outline-offset: 0;
+}
+/* A legend's page is torn across its lower corner (legends are what was torn from the record). */
+[data-file="sheet"][data-status="legend"]::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  right: -4%;
+  bottom: -4%;
+  width: 26%;
+  aspect-ratio: 1200 / 976;
+  pointer-events: none;
+  background: url('../landing/textures/tear-line.webp') center / contain no-repeat;
+  opacity: 0.7;
+}
+/* Every sheet of paper on the desk, aged by the same old paper. */
+[data-paper="plain"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url('../landing/textures/paper-old.webp') center / cover no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.08;
+}
+/* Modals on night (the play choice, the closing modal): a thin dark frame and a scorched inner edge. */
+.evidence-night-frame {
+  outline: 6px solid #17110c;
+  outline-offset: 0;
+}

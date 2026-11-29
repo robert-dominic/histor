@@ -171,7 +171,12 @@ export default function FileDocument({ evidence, number, headingRef, revealed, c
         )}
       </article>
 
-      {children}
+      {/* The pin question and the links sit on their own sheet, so no text is ever on the scorched mount. */}
+      {children !== undefined && (
+        <div data-file="desk-notes" className="evidence-aged relative mt-5 rounded-[2px] bg-paper pt-1 pb-6 text-ink">
+          {children}
+        </div>
+      )}
     </div>
   );
 }

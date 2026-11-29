@@ -141,7 +141,7 @@ export default function PlayChoice({ title, onChoose }: PlayChoiceProps) {
         aria-modal="true"
         aria-labelledby="play-choice-title"
         data-choice="panel"
-        className="relative w-full max-w-2xl rounded-[2px] border border-night-ink/15 bg-night px-6 pt-10 pb-9 text-center text-night-ink shadow-2xl shadow-black/70 sm:px-12 sm:pt-12 sm:pb-11"
+        className="evidence-night-frame evidence-scorched evidence-taped relative w-full max-w-2xl rounded-[2px] border border-night-ink/15 bg-night px-6 pt-10 pb-9 text-center text-night-ink shadow-2xl shadow-black/70 sm:px-12 sm:pt-12 sm:pb-11"
       >
         <h2 id="play-choice-title" className="font-legend text-[clamp(2.5rem,1.8rem+3vw,4.25rem)] leading-none">
           <span className="sr-only">{title}</span>

@@ -61,10 +61,10 @@ export default function Popover({ open, from = 'below', className = '', ref, chi
       }}
       data-popover=""
       data-open={open}
-      className={`deckle-shadow absolute z-40 ${className}`}
+      className={`deckle-shadow evidence-taped absolute z-40 ${className}`}
     >
       {/* Aged paper with torn edges (dread pass, 1): the mask is on the paper, the shadow on the panel around it. */}
-      <div data-popover="paper" className="popover-paper deckle-1 p-3.5">
+      <div data-popover="paper" className="popover-paper evidence-aged relative deckle-1 p-3.5">
         {children}
       </div>
     </div>
