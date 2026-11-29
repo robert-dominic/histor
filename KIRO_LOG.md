@@ -83,7 +83,7 @@ A running record of how Kiro was used to build Histor. Raw notes for the Devpost
 - Task 8 checkpoint (Claude Code): fixed all 23 lint errors in Kiro's files without changing behaviour. They were mostly `any` types, swapped for narrow, honest types. All imports now use the `@/` alias. Added the registry test: every open case must pass `validateCase` with zero errors, and each home-page listing must match its case data. **Result: 200 tests across 12 files, covering all 28 correctness properties, with test, build and lint all clean.** Kiro wrote 86 of the tests; Claude Code added 114 by following Kiro's task list.
 - While fixing the lint, Claude Code's first attempt caused two type errors, which `tsc` caught. It fixed them and reported them unprompted.
 - **Data foundation complete.** Kiro produced the spec, the types-driven validator, the registry and storage. Claude Code finished the provider, the reducer, routing and cleanup. The spec was kept in step with the code throughout: storage key, criteria 5.12 and 5.13, Properties 27 and 28.
-- First deploy to Vercel: https://histor-vestigia.vercel.app/ (temporary name). Every push now redeploys automatically. Checked on the live site: a direct link to `/case/mary-celeste` and a refresh both load, and unknown URLs show Histor's own "Page not found", so the `vercel.json` fix works in production.
+- First deploy to Vercel (now at https://histor.space). Every push now redeploys automatically. Checked on the live site: a direct link to `/case/mary-celeste` and a refresh both load, and unknown URLs show Histor's own "Page not found", so the `vercel.json` fix works in production.
 
 ### 13 Nov 2026: Kiro returns with Opus
 
