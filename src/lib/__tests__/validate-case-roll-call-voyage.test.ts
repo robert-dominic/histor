@@ -57,7 +57,7 @@ const point = (overrides: Partial<VoyagePoint> = {}): VoyagePoint => ({
   lat: 10,
   lon: -20,
   chapter: 's-one',
-  kind: 'port',
+  kind: 'start',
   ...overrides,
 });
 
@@ -150,7 +150,7 @@ describe('validateCase: voyage', () => {
 
   test('reports an unknown kind, and an unreached flag that is not a boolean', () => {
     expect(validateCase(withPoints([point({ kind: 'harbour' as VoyagePoint['kind'] })]))).toEqual([
-      'Field voyage.points[0].kind: Must be one of: port, record, found',
+      'Field voyage.points[0].kind: Must be one of: start, last-written, found, taken-to, never-reached',
     ]);
     expect(validateCase(withPoints([point({ unreached: 'yes' as unknown as boolean })]))).toEqual([
       'Field voyage.points[0].unreached: Must be a boolean',
@@ -164,13 +164,13 @@ describe('validateCase: voyage', () => {
       'Field voyage.points[0].lat: Must be a number from -90 to 90',
       'Field voyage.points[0].lon: Must be a number from -180 to 180',
       "Field voyage.points[0].chapter: reference ID 'undefined' not found in story",
-      'Field voyage.points[0].kind: Must be one of: port, record, found',
+      'Field voyage.points[0].kind: Must be one of: start, last-written, found, taken-to, never-reached',
     ]);
   });
 
   test('the Mary Celeste voyage: six points, Genoa never reached', () => {
     const points = maryCeleste.voyage?.points ?? [];
-    expect(points.map(item => item.id)).toEqual(['new-york', 'last-log', 'last-slate', 'found', 'gibraltar', 'genoa']);
+    expect(points.map(item => item.id)).toEqual(['new-york', 'last-written', 'found', 'gibraltar', 'genoa']);
     expect(points.filter(item => item.unreached).map(item => item.id)).toEqual(['genoa']);
     expect(validateCase(maryCeleste)).toEqual([]);
   });

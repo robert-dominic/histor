@@ -11,6 +11,8 @@ import { isRefId, parseRefs } from '@/lib/parse-refs';
  * @param caseData The Case object to validate
  * @returns Array of error strings, empty if valid
  */
+const VOYAGE_KINDS: readonly string[] = ['start', 'last-written', 'found', 'taken-to', 'never-reached'];
+
 export function validateCase(caseData: Case): string[] {
   const errors: string[] = [];
 
@@ -599,8 +601,8 @@ export function validateCase(caseData: Case): string[] {
         if (typeof point.chapter !== 'string' || !chapterIds.has(point.chapter)) {
           errors.push(`Field ${at}.chapter: reference ID '${String(point.chapter)}' not found in story`);
         }
-        if (point.kind !== 'port' && point.kind !== 'record' && point.kind !== 'found') {
-          errors.push(`Field ${at}.kind: Must be one of: port, record, found`);
+        if (!VOYAGE_KINDS.includes(point.kind as string)) {
+          errors.push(`Field ${at}.kind: Must be one of: ${VOYAGE_KINDS.join(', ')}`);
         }
         if (point.unreached !== undefined && typeof point.unreached !== 'boolean') {
           errors.push(`Field ${at}.unreached: Must be a boolean`);

@@ -23,6 +23,8 @@
   /* The theories on the desk: slate cards, like the ship's log slate, written in chalk. 9.4:1. */
   --color-slate: #2f3a3f; /* a theory card on the desktop desk */
   --color-chalk: #ece6d6; /* writing on slate */
+  --color-chart-amber: #c4811a; /* the chart's last written position (a point on aged paper) */
+  --color-chart-green: #2f5b3a; /* the chart's port she was taken to */
   --color-chart-ink: #4f3822; /* the old sea chart's brown ink: coasts, route and labels on aged paper (6:1 or more) */
 
   /* Fonts */

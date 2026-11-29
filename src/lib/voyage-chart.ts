@@ -86,6 +86,36 @@ export interface ChartSegment {
   slots: number;
 }
 
+/** What each kind of point is called in the chart's key. */
+export const KEY_TEXT: Record<VoyagePoint['kind'], string> = {
+  start: 'Set out from',
+  'last-written': 'Last written position',
+  found: 'Found adrift',
+  'taken-to': 'Taken to',
+  'never-reached': 'Never reached',
+};
+const KEY_ORDER: VoyagePoint['kind'][] = ['start', 'last-written', 'found', 'taken-to', 'never-reached'];
+export const KEY_TYPE = 6;
+export const KEY_ROW = 9;
+
+export interface ChartKey {
+  box: Rect;
+  rows: { kind: VoyagePoint['kind']; text: string; x: number; y: number }[];
+}
+
+/** The key's box at the bottom left, as wide as its longest line needs and one row for each kind present. */
+function buildKey(points: ChartPoint[], height: number): ChartKey | null {
+  const kinds = KEY_ORDER.filter(kind => points.some(point => point.kind === kind));
+  if (kinds.length === 0) {
+    return null;
+  }
+  const widest = Math.max(...kinds.map(kind => labelWidth(KEY_TEXT[kind], KEY_TYPE)));
+  const w = Math.round(widest + 24);
+  const h = kinds.length * KEY_ROW + 6;
+  const box = { x: 4, y: height - h - 4, w, h };
+  return { box, rows: kinds.map((kind, row) => ({ kind, text: KEY_TEXT[kind], x: box.x + 17, y: box.y + 3 + row * KEY_ROW + KEY_ROW / 2 })) };
+}
+
 export interface ChartRoute {
   /** The chart's size in viewBox units, and the part of the world it shows. */
   width: number;
@@ -102,6 +132,8 @@ export interface ChartRoute {
   segments: ChartSegment[];
   /** Destinations she never reached. */
   unreached: ChartPoint[];
+  /** The key: one line for each kind of point the chart shows, in a box at the bottom left. Null with no points. */
+  key: ChartKey | null;
 }
 
 /** The route through a voyage. Points whose chapter is not in the story are left out. */
@@ -146,6 +178,7 @@ export function buildRoute(voyage: Voyage | undefined, story: StorySection[]): C
     points,
     segments,
     unreached: points.filter(point => point.unreached === true),
+    key: buildKey(points, height),
   };
 }
 
@@ -365,6 +398,9 @@ export function layoutLabels(route: ChartRoute, activeId: string | undefined): C
   const outside = ordered.filter(point => !inInsetArea(route.inset, point));
 
   const furniture: Rect[] = [{ x: route.compass.x - route.compass.r - 4, y: route.compass.y - route.compass.r - 9, w: route.compass.r * 2 + 8, h: route.compass.r * 2 + 13 }];
+  if (route.key !== null) {
+    furniture.push(grow(route.key.box, 3));
+  }
   if (route.inset !== null) {
     furniture.push(grow(route.inset.box, 3), grow(route.inset.area, 1));
   }

@@ -23,29 +23,26 @@ describe('voyage chart', () => {
     expect(COAST_PATHS.every(path => path.startsWith('M') && path.endsWith('Z'))).toBe(true);
   });
 
-  test('the route runs New York, last log, slate, found, Gibraltar; Genoa is never reached', () => {
-    expect(route.segments.map(segment => segment.to.id)).toEqual(['last-log', 'last-slate', 'found', 'gibraltar']);
+  test('the route runs New York, the last written position, found, Gibraltar; Genoa is never reached', () => {
+    expect(route.segments.map(segment => segment.to.id)).toEqual(['last-written', 'found', 'gibraltar']);
     expect(route.unreached.map(point => point.id)).toEqual(['genoa']);
   });
 
   test('only the stretch that ends where she was found is ghostly', () => {
-    expect(route.segments.map(segment => segment.ghostly)).toEqual([false, false, true, false]);
+    expect(route.segments.map(segment => segment.ghostly)).toEqual([false, true, false]);
   });
 
-  test('the two points of chapter 2 share its time, one after the other', () => {
+  test('the last written position has all of its chapter\'s time to itself', () => {
     const chapterTwo = route.segments.filter(segment => segment.to.chapterIndex === 1);
-    expect(chapterTwo.map(segment => [segment.slot, segment.slots])).toEqual([
-      [0, 2],
-      [1, 2],
-    ]);
+    expect(chapterTwo.map(segment => [segment.slot, segment.slots])).toEqual([[0, 1]]);
   });
 
   test('at the end of each chapter, the ship is at the last point reached', () => {
     expect(routeUpTo(route, 0).ship?.id).toBe('new-york');
-    expect(routeUpTo(route, 1).ship?.id).toBe('last-slate');
+    expect(routeUpTo(route, 1).ship?.id).toBe('last-written');
     expect(routeUpTo(route, 2).ship?.id).toBe('found');
     expect(routeUpTo(route, 4).ship?.id).toBe('gibraltar');
-    expect(routeUpTo(route, 4).drawn).toHaveLength(4);
+    expect(routeUpTo(route, 4).drawn).toHaveLength(3);
   });
 
   test('no voyage, no route', () => {
@@ -65,12 +62,12 @@ describe('voyage chart', () => {
     for (const segment of route.segments) {
       expect(segmentHits(box, segment.from.x, segment.from.y, segment.to.x, segment.to.y)).toBe(false);
     }
-    // The three close points are in it; the ports are not.
+    // The two close points are in it; the ports are not.
     const inside = route.points.filter(point => inInsetArea(inset, point)).map(point => point.id);
-    expect(inside).toEqual(['last-log', 'last-slate', 'found']);
+    expect(inside).toEqual(['last-written', 'found']);
   });
 
-  test.each(['new-york', 'last-slate', 'found', 'gibraltar', undefined])('labels never overlap each other, a point, the compass or the inset (active: %s)', active => {
+  test.each(['new-york', 'last-written', 'found', 'gibraltar', undefined])('labels never overlap each other, a point, the compass or the inset (active: %s)', active => {
     const labels = layoutLabels(route, active);
     const all = [...labels.main, ...labels.inset];
     expect(all.map(label => label.id).sort()).toEqual(route.points.map(point => point.id).sort());
@@ -84,6 +81,7 @@ describe('voyage chart', () => {
       expect(label.box.y).toBeGreaterThanOrEqual(0);
       expect(label.box.y + label.box.h).toBeLessThanOrEqual(route.height);
       expect(hit(label.box, route.inset!.box)).toBe(false);
+      expect(hit(label.box, route.key!.box), `${label.id} over the key`).toBe(false);
       for (const point of route.points) {
         expect(hit(label.box, { x: point.x - 2, y: point.y - 2, w: 4, h: 4 }), `${label.id} over ${point.id}`).toBe(false);
       }
@@ -97,10 +95,29 @@ describe('voyage chart', () => {
     }
   });
 
+  test('one point for each event, and a key with one line for each kind of point', () => {
+    expect(route.points.map(point => point.kind)).toEqual(['start', 'last-written', 'found', 'taken-to', 'never-reached']);
+    expect(route.points.find(point => point.id === 'last-written')?.label).toBe('Last written position, 25 Nov');
+    expect(route.key?.rows.map(row => row.kind)).toEqual(['start', 'last-written', 'found', 'taken-to', 'never-reached']);
+  });
+
+  test('the key sits inside the chart, clear of the compass, the inset and every point', () => {
+    const box = route.key!.box;
+    const hit = (a: Rect, b: Rect) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.h).toBeLessThanOrEqual(route.height);
+    expect(hit(box, route.inset!.box)).toBe(false);
+    const { x, y, r } = route.compass;
+    expect(hit(box, { x: x - r, y: y - r, w: 2 * r, h: 2 * r })).toBe(false);
+    for (const point of route.points) {
+      expect(hit(box, { x: point.x - 3, y: point.y - 3, w: 6, h: 6 }), point.id).toBe(false);
+    }
+  });
+
   test('only the active point is at full size', () => {
     const labels = layoutLabels(route, 'found');
     const sizes = new Map([...labels.main, ...labels.inset].map(label => [label.id, label.size]));
-    expect(sizes.get('found')).toBeGreaterThan(sizes.get('last-log')!);
+    expect(sizes.get('found')).toBeGreaterThan(sizes.get('last-written')!);
     expect(new Set(['gibraltar', 'new-york', 'genoa'].map(id => sizes.get(id))).size).toBe(1);
     expect(sizes.get('gibraltar')).toBeLessThan(layoutLabels(route, 'gibraltar').main.find(label => label.id === 'gibraltar')!.size);
   });
@@ -114,7 +131,7 @@ describe('voyage chart', () => {
   });
 
   test('a case can set its own view, and its chart follows it', () => {
-    const own = buildRoute({ view: { west: -10, east: 10, south: 40, north: 50 }, points: [{ id: 'p', label: 'P', lat: 45, lon: 0, chapter: maryCeleste.story[0].id, kind: 'port' }] }, maryCeleste.story);
+    const own = buildRoute({ view: { west: -10, east: 10, south: 40, north: 50 }, points: [{ id: 'p', label: 'P', lat: 45, lon: 0, chapter: maryCeleste.story[0].id, kind: 'taken-to' }] }, maryCeleste.story);
     expect(own.view).toEqual({ west: -10, east: 10, south: 40, north: 50 });
     expect(own.height).toBe(40);
     expect(own.points[0].x).toBeCloseTo(own.width / 2, 0);

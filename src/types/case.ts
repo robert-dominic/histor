@@ -201,7 +201,12 @@ export interface RollCallEntry {
 
 // ---------- Voyage chart ----------
 
-export type VoyagePointKind = 'port' | 'record' | 'found';
+/**
+ * What a point on the chart is, which sets its colour and its line in the chart's key: where she set out (dark ink), the
+ * last written position (amber), where she was found (red), the port she was taken to (dark green), and a destination
+ * never reached (a dashed circle).
+ */
+export type VoyagePointKind = 'start' | 'last-written' | 'found' | 'taken-to' | 'never-reached';
 
 export interface VoyagePoint {
   id: string;

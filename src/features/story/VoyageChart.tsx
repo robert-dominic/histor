@@ -11,7 +11,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import paperOld from '@/landing/textures/paper-old.webp';
-import { inInsetArea, layoutLabels, routeUpTo, toInset, type ChartPoint, type ChartRoute, type PlacedLabel } from '@/lib/voyage-chart';
+import { KEY_TYPE, inInsetArea, layoutLabels, routeUpTo, toInset, type ChartPoint, type ChartRoute, type PlacedLabel } from '@/lib/voyage-chart';
 
 interface VoyageChartProps {
   route: ChartRoute;
@@ -24,10 +24,13 @@ interface VoyageChartProps {
 
 const INK = 'var(--color-chart-ink)';
 
+/** One colour for each kind of point; the key on the chart says which is which. A never-reached port is a dashed circle. */
 const POINT_FILL: Record<ChartPoint['kind'], string> = {
-  port: INK,
-  record: 'var(--color-paper)',
+  start: INK,
+  'last-written': 'var(--color-chart-amber)',
   found: 'var(--color-rust)',
+  'taken-to': 'var(--color-chart-green)',
+  'never-reached': 'none',
 };
 
 /** One label: handwritten, with its thin leader line when it stands off. */
@@ -253,7 +256,7 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
             data-id={point.id}
             cx={point.x}
             cy={point.y}
-            r={point.kind === 'record' ? 2 : 2.8}
+            r={2.8}
             fill={POINT_FILL[point.kind]}
             stroke={INK}
             strokeWidth="0.8"
@@ -263,6 +266,29 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
         ))}
 
       {showLabels && labels.main.map(label => <ChartLabel key={label.id} label={label} dim={label.id !== activeId} />)}
+
+      {showLabels && route.key !== null && (
+        <g data-chart="key">
+          <rect x={route.key.box.x} y={route.key.box.y} width={route.key.box.w} height={route.key.box.h} fill="var(--color-paper)" fillOpacity="0.92" stroke={INK} strokeWidth="0.7" vectorEffect="non-scaling-stroke" />
+          {route.key.rows.map(row => (
+            <g key={row.kind} data-chart="key-row" data-kind={row.kind}>
+              <circle
+                cx={route.key!.box.x + 9}
+                cy={row.y}
+                r={row.kind === 'never-reached' ? 3.4 : 2.8}
+                fill={POINT_FILL[row.kind]}
+                stroke={INK}
+                strokeWidth={row.kind === 'never-reached' ? 1 : 0.8}
+                strokeDasharray={row.kind === 'never-reached' ? '1.5 2' : undefined}
+                vectorEffect="non-scaling-stroke"
+              />
+              <text x={row.x} y={row.y} dominantBaseline="central" fill={INK} style={{ fontFamily: 'var(--font-hand)', fontWeight: 500, fontSize: KEY_TYPE }}>
+                {row.text}
+              </text>
+            </g>
+          ))}
+        </g>
+      )}
 
       {insetShown && (
         <g data-chart="inset">
@@ -282,7 +308,7 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
                 data-id={point.id}
                 cx={at.x}
                 cy={at.y}
-                r={point.kind === 'record' ? 2.2 : 3}
+                r={3}
                 fill={POINT_FILL[point.kind]}
                 stroke={INK}
                 strokeWidth="0.8"
