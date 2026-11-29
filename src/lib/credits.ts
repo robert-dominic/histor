@@ -77,6 +77,12 @@ export const APP_CREDITS: { heading: string; lines: CreditLine[] }[] = [
       { what: 'Torn frame (frame-torn)', credit: 'Image by H G from Pixabay, image 7353779 (Pixabay Content License)' },
       { what: 'Tape (tape)', credit: 'Image by OpenClipart-Vectors from Pixabay, image 145367 (Pixabay Content License)' },
       { what: 'Burnt paper (paper-burnt)', credit: 'Image by Susann Mielke from Pixabay, image 1162429 (Pixabay Content License)' },
+      // The costume textures (src/costume/textures, `npm run costume:import`; credits.txt in the source folder).
+      { what: 'Old folder (folder-old)', credit: 'Image by ChrisFiedler from Pixabay, image 1074136 (Pixabay Content License)' },
+      { what: 'Coffee stain (coffee-stain)', credit: 'Image by ha11ok from Pixabay, image 4232615 (Pixabay Content License)' },
+      { what: 'Cork board (cork-board)', credit: 'Image by Stefan Schweihofer from Pixabay, image 1072366 (Pixabay Content License)' },
+      { what: 'Desk wood (desk-wood)', credit: 'Image by Leonhard Niederwimmer from Pixabay, image 6380185 (Pixabay Content License)' },
+      { what: 'The face (face)', credit: 'Image by Ralph from Pixabay, image 2805137 (Pixabay Content License)' },
     ],
   },
   {

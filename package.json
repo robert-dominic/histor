@@ -14,7 +14,8 @@
     "content:check": "node scripts/check-content.mjs",
     "sfx:import": "node scripts/sfx-import.mjs",
     "landing:images": "node scripts/landing-images.mjs",
-    "landing:textures": "node scripts/landing-textures.mjs"
+    "landing:textures": "node scripts/landing-textures.mjs",
+    "costume:import": "node scripts/costume-import.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
