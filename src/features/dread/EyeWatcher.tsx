@@ -13,8 +13,8 @@ import { EYE, eyePlacement, eyeDue, faceForced, nextEyeAt, slideFrom, type EyePl
 import { MOTION_QUERIES, tween } from '@/lib/motion';
 import { emitStoryEvent } from '@/lib/story-events';
 
-/** The pages it may appear on: a case's story and its desk. */
-const onCasePage = () => window.location.pathname.startsWith('/case/');
+/** The pages it may appear on: a case's story and its desk. Never the results page (/case/:id/report). */
+const onCasePage = () => window.location.pathname.startsWith('/case/') && !/\/report\/?$/.test(window.location.pathname);
 
 export default function EyeWatcher() {
   const [showing, setShowing] = useState<EyePlacement | null>(null);

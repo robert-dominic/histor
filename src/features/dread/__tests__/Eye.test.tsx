@@ -116,7 +116,16 @@ describe('the face', () => {
     stop();
   });
 
-  test.each(['/case/mary-celeste', '/case/mary-celeste/files', '/case/mary-celeste/report'])(
+  test('it never mounts on the results page, even when forced', () => {
+    stubMatchMedia();
+    clearScreen();
+    window.history.pushState({}, '', '/case/mary-celeste/report?face=now');
+    render(<EyeWatcher />);
+    beActive(EYE.between[1] + EYE.firstAfter + 6);
+    expect(document.querySelector('[data-eye-showing]')).toBeNull();
+  });
+
+  test.each(['/case/mary-celeste', '/case/mary-celeste/files'])(
     'the normal schedule mounts it on %s without the flag, with its sound, then again',
     path => {
       stubMatchMedia();
