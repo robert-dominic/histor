@@ -59,3 +59,14 @@ describe('music:import', () => {
     }
   });
 });
+
+describe('the two playlists', () => {
+  test('credits.txt: file | credit, or file | title | credit; comments and blanks ignored; found with or without the extension', async () => {
+    const { parseCreditsFile, creditFor, libraryModule } = await import('@/lib/music-import');
+    const credits = parseCreditsFile('# note\n\ndeep-sea.mp3 | Universfield (Pixabay)\n01 | Calm Water | Someone (Pixabay)\nbad line\n');
+    expect(creditFor(credits, 'Deep-Sea.mp3')).toEqual({ credit: 'Universfield (Pixabay)' });
+    expect(creditFor(credits, '01.wav')).toEqual({ title: 'Calm Water', credit: 'Someone (Pixabay)' });
+    expect(creditFor(credits, 'other.mp3')).toBeUndefined();
+    expect(libraryModule({ landing: [], story: [] })).toContain('landing: []');
+  });
+});

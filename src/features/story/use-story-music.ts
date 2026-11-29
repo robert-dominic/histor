@@ -1,0 +1,32 @@
+// src/features/story/use-story-music.ts
+// The story's music (src/lib/story-music.ts): starts, fading in, once `active` (the hook has gone) and while the sound
+// is on, and stops when the header's sound button turns the sound off. A reload has no gesture yet, so the browser may
+// refuse the first play: the first click or key then lets it through. Nothing plays for an empty playlist.
+import { useEffect } from 'react';
+import { LandingMusic } from '@/lib/landing-music';
+import { sound } from '@/lib/sound';
+import type { SoundEngine } from '@/lib/sound/engine';
+import { STORY_MUSIC_VOLUME, STORY_PLAYLIST } from '@/lib/story-music';
+import type { Track } from '@/types/case';
+
+export function useStoryMusic(active: boolean, tracks: readonly Track[] = STORY_PLAYLIST, engine: SoundEngine = sound): void {
+  useEffect(() => {
+    if (!active || tracks.length === 0) {
+      return;
+    }
+    const music = new LandingMusic(tracks, undefined, Math.random, STORY_MUSIC_VOLUME);
+    /** Plays while the sound is on, stops when it is turned off. */
+    const follow = () => (engine.isOn('effects') ? music.start() : music.stop());
+    follow();
+    const unsubscribe = engine.subscribe(follow);
+    const retry = () => music.resume();
+    window.addEventListener('pointerdown', retry, { once: true });
+    window.addEventListener('keydown', retry, { once: true });
+    return () => {
+      unsubscribe();
+      window.removeEventListener('pointerdown', retry);
+      window.removeEventListener('keydown', retry);
+      music.destroy();
+    };
+  }, [active, tracks, engine]);
+}

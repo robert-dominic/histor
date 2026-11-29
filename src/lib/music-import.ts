@@ -115,3 +115,65 @@ export const playlists: NonNullable<CaseTheme['playlists']> = {
 export function formatSize(bytes: number): string {
   return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
 }
+
+// ---- The two playlists (landing and story): `npm run music:import`
+
+/** The two playlists: each is a folder of tracks, public/audio/music/<place>/. */
+export type LibraryPlace = 'landing' | 'story';
+export const LIBRARY_PLACES: readonly LibraryPlace[] = ['landing', 'story'];
+
+export interface LibraryTrack {
+  src: string;
+  title: string;
+  credit: string;
+}
+
+/** Where a converted track of a playlist is served from. */
+export function librarySrc(place: LibraryPlace, fileName: string): string {
+  return `/audio/music/${place}/${fileName}`;
+}
+
+/**
+ * A source folder's `credits.txt`: one track a line, `file | credit` or `file | title | credit` (blank lines and lines
+ * starting with # are ignored). The file is found by its name with or without the extension.
+ */
+export function parseCreditsFile(text: string): Map<string, { title?: string; credit: string }> {
+  const credits = new Map<string, { title?: string; credit: string }>();
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (line === '' || line.startsWith('#')) {
+      continue;
+    }
+    const parts = line.split('|').map(part => part.trim());
+    if (parts.length < 2 || parts[0] === '' || parts.at(-1) === '') {
+      continue;
+    }
+    const entry = parts.length >= 3 ? { title: parts[1] || undefined, credit: parts[2] } : { credit: parts[1] };
+    credits.set(stem(parts[0]).toLowerCase(), entry);
+  }
+  return credits;
+}
+
+/** The credit entry for a source file, or undefined. */
+export function creditFor(credits: Map<string, { title?: string; credit: string }>, fileName: string) {
+  return credits.get(stem(fileName).toLowerCase());
+}
+
+/** The generated `src/lib/music-library.ts`: both playlists, with their credits (also listed on /credits). */
+export function libraryModule(library: Record<LibraryPlace, LibraryTrack[]>): string {
+  const list = (tracks: LibraryTrack[]) =>
+    tracks.length === 0
+      ? '[]'
+      : `[\n${tracks.map(track => `    { src: ${quote(track.src)}, title: ${quote(track.title)}, credit: ${quote(track.credit)} },`).join('\n')}\n  ]`;
+  return `// src/lib/music-library.ts
+// Written by \`npm run music:import\` (scripts/music-import.mjs) from the tracks in histor-media/music/landing and
+// histor-media/music/story, with the credits from the credits.txt in each. Do not edit by hand: run it again.
+// An empty list means that playlist plays nothing.
+import type { Track } from '@/types/case';
+
+export const MUSIC_LIBRARY: Record<'landing' | 'story', Track[]> = {
+  landing: ${list(library.landing)},
+  story: ${list(library.story)},
+};
+`;
+}

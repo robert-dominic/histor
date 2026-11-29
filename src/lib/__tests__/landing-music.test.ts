@@ -4,9 +4,9 @@
 // over about 3s and out over 1.5s, crossfading between tracks.
 import gsap from 'gsap';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import maryCeleste from '@/cases/mary-celeste/case';
 import { LANDING_PLAYLIST } from '@/landing/music';
-import { LANDING_MUSIC_VOLUME, LandingMusic, artistOf, musicTip } from '@/lib/landing-music';
+import { MUSIC_LIBRARY } from '@/lib/music-library';
+import { LANDING_MUSIC_VOLUME, LandingMusic, artistOf, musicTip, pickInOrder } from '@/lib/landing-music';
 
 class FakeAudio {
   volume = 1;
@@ -49,8 +49,9 @@ afterEach(() => {
 });
 
 describe('the landing music', () => {
-  test('the story playlist from the case\'s music.ts, at about 15%, in one constant', () => {
-    expect(LANDING_PLAYLIST).toEqual(maryCeleste.theme.playlists!.story);
+  test('the landing playlist from its own folder, at about 15%, in one constant', () => {
+    expect(LANDING_PLAYLIST).toEqual(MUSIC_LIBRARY.landing);
+    expect(LANDING_PLAYLIST.every(track => track.src.startsWith('/audio/music/landing/'))).toBe(true);
     expect(LANDING_PLAYLIST.length).toBeGreaterThan(1);
     expect(LANDING_MUSIC_VOLUME).toBe(0.15);
   });
@@ -93,7 +94,7 @@ describe('the landing music', () => {
     expect(gsap.getTweensOf(made[0])[0].vars.volume).toBe(LANDING_MUSIC_VOLUME);
   });
 
-  test('near the end of a track the next one crossfades in over it, never the same track twice in a row', () => {
+  test('near the end of a track the next one crossfades in over it, the one after it in the list', () => {
     const music = make();
     music.start();
     gsap.getTweensOf(made[0])[0].progress(1);
@@ -101,6 +102,7 @@ describe('the landing music', () => {
     made[0].emit('timeupdate');
     expect(made).toHaveLength(2);
     expect(made[1].src).not.toBe(made[0].src);
+    expect(made[1].src).toBe(LANDING_PLAYLIST[(LANDING_PLAYLIST.findIndex(track => track.src === made[0].src) + 1) % LANDING_PLAYLIST.length].src);
     expect(gsap.getTweensOf(made[1])[0].vars.volume).toBe(LANDING_MUSIC_VOLUME);
     const leaving = gsap.getTweensOf(made[0])[0];
     expect(leaving.vars.volume).toBe(0);
@@ -126,7 +128,7 @@ describe('the landing music', () => {
   test('the tooltip: "Play music", then the track playing with its artist', () => {
     expect(artistOf('Universfield (Pixabay)')).toBe('Universfield');
     expect(artistOf('Leberch (Nikita Kondrashev) (Pixabay)')).toBe('Leberch (Nikita Kondrashev)');
-    const deepSea = LANDING_PLAYLIST.find(track => track.title === 'Deep Sea')!;
+    const deepSea = { src: '/x.mp3', title: 'Deep Sea', credit: 'Universfield (Pixabay)' };
     expect(musicTip(deepSea, true)).toBe('Deep Sea · Universfield');
     expect(musicTip(deepSea, false)).toBe('Play music');
     expect(musicTip(null, true)).toBe('Play music');
@@ -141,5 +143,23 @@ describe('the landing music', () => {
     expect(gsap.getTweensOf(made[0])[0].vars.volume).toBe(0);
     gsap.getTweensOf(made[0])[0].progress(1);
     expect(spy).toHaveBeenCalled();
+  });
+});
+
+describe('the playlists', () => {
+  const list = [1, 2, 3].map(n => ({ src: `/${n}.mp3`, title: `T${n}`, credit: 'c' }));
+
+  test('the first track is random, then the rest in order, round and round', () => {
+    expect(pickInOrder(list, null, () => 0.5)?.src).toBe('/2.mp3');
+    expect(pickInOrder(list, null, () => 0)?.src).toBe('/1.mp3');
+    expect(pickInOrder(list, list[1])?.src).toBe('/3.mp3');
+    expect(pickInOrder(list, list[2])?.src).toBe('/1.mp3');
+  });
+
+  test('an empty playlist plays nothing, without errors', () => {
+    expect(pickInOrder([], null)).toBeNull();
+    const music = new LandingMusic([], () => null);
+    expect(() => music.start()).not.toThrow();
+    expect(music.playing).toBe(false);
   });
 });

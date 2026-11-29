@@ -1,14 +1,13 @@
 // scripts/music-import.mjs
-// `npm run music:import -- <caseId>` (music brief, 3). Converts the owner's chosen tracks for a case:
-//   1. each file in ~/histor-media/music/story/ and .../desk/ (outside the repo; HISTOR_MEDIA overrides the folder) is
-//      converted with ffmpeg to MP3, 128 kbps stereo, silence trimmed at both ends and loudness matched (loudnorm,
-//      about −18 LUFS), into public/audio/music/<caseId>/story/ and .../desk/;
-//   2. src/cases/<caseId>/music.ts is written with the playlists (titles from the file names; credits default to
-//      "Pixabay" with a TODO, and credits already filled in are kept);
-//   3. each file's size, before and after, is printed.
-// Needs ffmpeg, and installs nothing: without it, it says so and stops.
+// `npm run music:import`. Converts the two playlists:
+//   ~/histor-media/music/landing/  →  public/audio/music/landing/
+//   ~/histor-media/music/story/    →  public/audio/music/story/
+// (outside the repo; HISTOR_MEDIA overrides the folder). Each file becomes MP3, 128 kbps, with silence trimmed at both
+// ends and loudness matched. The credits come from a credits.txt in each source folder (`file | credit`, or
+// `file | title | credit`) and are written, with the tracks, to src/lib/music-library.ts, which the players and the
+// /credits page read. A missing or empty folder is an empty playlist: it plays nothing. Needs ffmpeg; installs nothing.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,40 +23,36 @@ const [major, minor] = process.versions.node.split('.').map(Number);
 if (major < 22 || (major === 22 && minor < 18) || (major === 23 && minor < 6)) {
   fail(`this needs Node 22.18 or newer (this is Node ${process.versions.node}).`);
 }
-const { MUSIC_IMPORT, ffmpegArgs, formatSize, isAudioFile, musicModule, readCredits, trackFileName, trackSrc, trackTitle } = await import(
-  '../src/lib/music-import.ts'
-);
+const { LIBRARY_PLACES, MUSIC_IMPORT, creditFor, ffmpegArgs, formatSize, isAudioFile, libraryModule, librarySrc, parseCreditsFile, trackFileName, trackTitle } =
+  await import('../src/lib/music-import.ts');
 
-const caseId = process.argv[2];
-if (caseId === undefined || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(caseId)) {
-  fail('name the case, e.g. `npm run music:import -- mary-celeste`.');
-}
-const caseDir = join(root, 'src', 'cases', caseId);
-if (!existsSync(caseDir)) {
-  fail(`there is no case "${caseId}" (no folder src/cases/${caseId}).`);
-}
 const ffmpeg = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' });
 if (ffmpeg.error !== undefined || ffmpeg.status !== 0) {
   fail('ffmpeg is not installed, so nothing was converted. Install ffmpeg (e.g. `sudo apt install ffmpeg`), then run this again.');
 }
 
 const media = process.env.HISTOR_MEDIA ?? join(homedir(), 'histor-media');
-const modulePath = join(caseDir, 'music.ts');
-const credits = existsSync(modulePath) ? readCredits(readFileSync(modulePath, 'utf8')) : new Map();
-const playlists = { story: [], desk: [] };
+const library = { landing: [], story: [] };
 let failed = 0;
 
-for (const place of ['story', 'desk']) {
+for (const place of LIBRARY_PLACES) {
   const from = join(media, 'music', place);
+  const to = join(root, 'public', 'audio', 'music', place);
+  // The folder is rebuilt each time, so it holds exactly the playlist.
+  rmSync(to, { recursive: true, force: true });
+  mkdirSync(to, { recursive: true });
   if (!existsSync(from)) {
-    console.log(`${place}: no folder ${from}, so no ${place} playlist.`);
+    console.log(`${place}: no folder ${from}: an empty playlist.`);
     continue;
   }
-  const to = join(root, 'public', 'audio', 'music', caseId, place);
-  mkdirSync(to, { recursive: true });
+  const creditsPath = join(from, 'credits.txt');
+  const credits = existsSync(creditsPath) ? parseCreditsFile(readFileSync(creditsPath, 'utf8')) : new Map();
+  if (!existsSync(creditsPath)) {
+    console.log(`${place}: no credits.txt in ${from}: every track is credited "${MUSIC_IMPORT.defaultCredit}" until you add one.`);
+  }
   const files = readdirSync(from).filter(isAudioFile).sort();
   if (files.length === 0) {
-    console.log(`${place}: no audio files in ${from}.`);
+    console.log(`${place}: no audio files in ${from}: an empty playlist.`);
   }
   const used = new Set();
   for (const file of files) {
@@ -74,17 +69,13 @@ for (const place of ['story', 'desk']) {
       console.error(`${place}/${file}: ffmpeg failed. ${(result.stderr ?? '').trim()}`);
       continue;
     }
-    const src = trackSrc(caseId, place, name);
-    const kept = credits.get(src);
-    const credit = kept ?? MUSIC_IMPORT.defaultCredit;
-    playlists[place].push({ src, title: trackTitle(file), credit, todo: credit === MUSIC_IMPORT.defaultCredit });
+    const entry = creditFor(credits, file);
+    library[place].push({ src: librarySrc(place, name), title: entry?.title ?? trackTitle(file), credit: entry?.credit ?? MUSIC_IMPORT.defaultCredit });
     console.log(`${place}/${file} → ${name}: ${formatSize(statSync(input).size)} → ${formatSize(statSync(output).size)}`);
   }
 }
 
-writeFileSync(modulePath, musicModule(caseId, playlists));
+writeFileSync(join(root, 'src', 'lib', 'music-library.ts'), libraryModule(library));
 console.log(
-  `\nWrote src/cases/${caseId}/music.ts: ${playlists.story.length} story and ${playlists.desk.length} desk tracks.` +
-    (failed > 0 ? ` ${failed} file(s) failed.` : '') +
-    ' Fill in each TODO credit with the artist.'
+  `\nWrote src/lib/music-library.ts: ${library.landing.length} landing and ${library.story.length} story tracks.` + (failed > 0 ? ` ${failed} file(s) failed.` : '')
 );

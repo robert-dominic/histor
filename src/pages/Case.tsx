@@ -17,6 +17,7 @@ import HookScreen from '@/features/hook/HookScreen';
 import PlayChoice, { type PlayMode } from '@/features/story/PlayChoice';
 import ScrollStory from '@/features/story/ScrollStory';
 import { clearCaseLive, isCaseReload, loadPosition, markCaseLive } from '@/lib/story-position';
+import { useStoryMusic } from '@/features/story/use-story-music';
 import { formatCaseYears } from '@/lib/case-years';
 import { emitStoryEvent } from '@/lib/story-events';
 import { validateCase } from '@/lib/validate-case';
@@ -81,6 +82,8 @@ export default function Case() {
   const showHook = !loading && caseData !== undefined && !skipEntry && start !== null && hookOf !== 'gone';
   /** "Play the story": the page scrolls by itself once the hook has gone. */
   const autoplay = start?.mode === 'play' && hookOf === 'gone' ? { token: start.token } : null;
+  // The story's music fades in once the hook has gone (muted with everything else by the header's sound button).
+  useStoryMusic(caseData !== undefined && hookOf === 'gone');
 
   // The hook is always the first screen, on every visit and from every path. The page always opens at its top, with
   // the browser's own scroll restoration off while it is here.
