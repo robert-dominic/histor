@@ -49,3 +49,27 @@ describe('related files', () => {
     expect(relatedFiles(maryCeleste, 'e-last-voyage').map(f => f.id)).toEqual(['e-reward', 'e-sword']);
   });
 });
+
+describe('the content check (Kiro hook)', () => {
+  it('flags a missing section, a file with no tag and an unknown theory name', async () => {
+    const { checkFilesDoc } = await import('@/lib/files-doc');
+    const doc = [
+      'Theory names used below:',
+      '- **False alarm:** x.',
+      '',
+      '### 1. Untagged',
+      '**What it is:** a',
+      '**Who said it, and when:** b',
+      '**How solid it is:** c',
+      '**Could support:** False alarm.',
+      '## RECORD',
+      '### 2. Short',
+      '**What it is:** a',
+      '**Could support:** Ghosts.',
+    ].join('\n');
+    const problems = checkFilesDoc(doc);
+    expect(problems.some(line => line.includes('File 1') && line.includes('no valid tag'))).toBe(true);
+    expect(problems.some(line => line.includes('File 2') && line.includes('"Who said it, and when"'))).toBe(true);
+    expect(problems.some(line => line.includes('"Ghosts"'))).toBe(true);
+  });
+});
