@@ -1,8 +1,8 @@
 // src/features/board/DeskGuide.tsx
 // The desk's guide, "How to investigate": what the case is, what the theories and the case files are, what the
 // stamps mean, how to pin, and when the case can be closed. It is the first thing the player sees every time they
-// arrive on the desk, until they close it; after the first visit it offers "Don't show this again" (remembered in
-// storage). A small "?" in the corner opens it again any time. It always opens at the top.
+// arrive on the desk, until they close it. Its text scrolls; a footer that is always in view holds the "Don't show
+// this again" tickbox (remembered in localStorage) and the "START INVESTIGATING" stamp. A small "?" in the corner opens it again any time. It always opens at the top.
 // The case's own words come from the case data: its intro sentence and how many files close it. On a
 // desktop the files lie on the floor; on the phone desk they are "the files below".
 // A dialog: the focus stays inside, Escape closes it and gives the focus back to the button.
@@ -11,7 +11,7 @@ import gsap from 'gsap';
 import { emitStoryEvent } from '@/lib/story-events';
 import { useGSAP } from '@gsap/react';
 import { numberWord } from '@/features/board/hints';
-import { hasSeenDeskGuide, isDeskGuideOff, markDeskGuideSeen, setDeskGuideOff } from '@/lib/desk-guide-seen';
+import { isDeskGuideOff, markDeskGuideSeen, setDeskGuideOff } from '@/lib/desk-guide-seen';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/use-media-query';
 import { MOTION_QUERIES, QUICK_OUT, tween } from '@/lib/motion';
 import { TYPEWRITER, typeElement } from '@/lib/typewriter';
@@ -50,8 +50,6 @@ function Part({ lead, children }: { lead: string; children: ReactNode }) {
 export default function DeskGuide({ caseId, caseNumber, intro, threshold, startOpen, onShown }: DeskGuideProps) {
   // Every arrival on the desk: the guide is the first thing the player sees, until they close it.
   const [open, setOpen] = useState(startOpen);
-  // After the first visit it offers "Don't show this again".
-  const [firstVisit] = useState(() => !hasSeenDeskGuide(caseId));
   const [off, setOff] = useState(() => isDeskGuideOff(caseId));
   const headingRef = useRef<HTMLHeadingElement>(null);
   const desktop = useMediaQuery(DESKTOP_QUERY);
@@ -206,8 +204,10 @@ export default function DeskGuide({ caseId, caseNumber, intro, threshold, startO
             aria-labelledby="desk-guide-title"
             data-hint="guide"
             data-lenis-prevent
-            className="max-h-[88svh] overflow-y-auto overscroll-contain"
+            className="flex max-h-[88svh] flex-col !overflow-hidden !p-0"
           >
+            {/* The text scrolls, under the case number's stamp; the footer below never does. */}
+            <div data-guide="text" data-lenis-prevent className="thin-scroll mt-12 min-h-0 flex-1 overflow-y-auto overscroll-contain px-7 pt-2 pb-4 sm:mt-14 sm:px-14">
             <h2 ref={headingRef} id="desk-guide-title" tabIndex={-1} className="font-legend text-3xl leading-none outline-none">
               How to investigate
             </h2>
@@ -252,8 +252,10 @@ export default function DeskGuide({ caseId, caseNumber, intro, threshold, startO
                 One warning: the details everyone remembers are often the ones that never happened.
               </p>
             </div>
-            {!firstVisit && (
-              <label className="toggle-row mt-6 flex cursor-pointer font-voice text-[0.9375rem]">
+            </div>
+            {/* The footer: always in view. */}
+            <div data-guide="footer" className="flex flex-col items-center justify-between gap-4 border-t border-ink/20 px-7 py-4 sm:flex-row sm:px-14">
+              <label className="toggle-row flex cursor-pointer font-voice text-[0.9375rem]">
                 <input
                   type="checkbox"
                   data-guide="dont-show"
@@ -266,10 +268,8 @@ export default function DeskGuide({ caseId, caseNumber, intro, threshold, startO
                 />
                 <span className="toggle-text">Don’t show this again</span>
               </label>
-            )}
-            <div className="mt-7 flex justify-center">
-              <StampButton buttonRef={closeRef} onPress={close}>
-                Close
+              <StampButton buttonRef={closeRef} onPress={close} className="!text-[1rem]">
+                Start investigating
               </StampButton>
             </div>
           </CaseCard>

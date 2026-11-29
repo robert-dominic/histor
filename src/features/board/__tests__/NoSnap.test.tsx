@@ -127,7 +127,7 @@ describe('the ? guide', () => {
     const button = screen.getByRole('button', { name: 'How the desk works' });
     fireEvent.click(button);
     const dialog = screen.getByRole('dialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Start investigating' }));
     // The stamp presses in first (about a quarter of a second), then the guide closes.
     gsap.globalTimeline.getChildren(false, true, true).forEach(each => each.totalProgress(1));
     expect(document.activeElement).toBe(button);

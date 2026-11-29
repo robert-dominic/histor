@@ -88,7 +88,7 @@ describe('the moments the interface sends', () => {
     const opener = screen.getByRole('button', { name: 'How the desk works' });
     expect(opener.dataset.uiSound).toBe('off');
     fireEvent.click(opener);
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start investigating' }));
     stop();
     expect(events.filter(event => event.type === 'guide')).toEqual([
       { type: 'guide', open: true },

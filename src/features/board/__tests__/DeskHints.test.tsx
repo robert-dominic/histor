@@ -191,11 +191,13 @@ describe('The guide', () => {
     expect(screen.getByRole('dialog', { name: 'How to investigate' })).toBeDefined();
   });
 
-  test('after the first visit it offers "Don\'t show this again", which is remembered', () => {
+  test('it always offers "Don\'t show this again", which is remembered', () => {
     localStorage.setItem(FLAG, '1');
     const first = renderAt(`${BASE}/files`);
-    // The first visit: no box yet.
-    expect(screen.queryByRole('checkbox', { name: 'Don’t show this again' })).toBeNull();
+    // The box is in the always-visible footer, from the first visit.
+    expect(screen.getByRole('checkbox', { name: 'Don’t show this again' })).toBeDefined();
+    expect(document.querySelector('[data-guide="footer"] [data-guide="dont-show"]')).not.toBeNull();
+    expect(document.querySelector('[data-guide="text"]')!.className).toContain('overflow-y-auto');
     first.unmount();
     forgetDeskGuideThisLoad();
     const second = renderAt(`${BASE}/files`);
@@ -209,7 +211,7 @@ describe('The guide', () => {
     expect(screen.getByRole('dialog', { name: 'How to investigate' })).toBeDefined();
   });
 
-  test('it opens at the top: the focus is on its heading, not the Close button, and its scroll is reset', () => {
+  test('it opens at the top: the focus is on its heading, not the Start investigating button, and its scroll is reset', () => {
     localStorage.setItem(FLAG, '1');
     renderAt(`${BASE}/files`);
     const guide = screen.getByRole('dialog', { name: 'How to investigate' });
@@ -255,9 +257,11 @@ describe('The guide', () => {
 
     // Tab goes to its controls, and cannot leave the dialog.
     fireEvent.keyDown(document.activeElement!, { key: 'Tab' });
-    expect(document.activeElement).toBe(within(guide).getByRole('button', { name: 'Close' }));
+    expect(document.activeElement).toBe(within(guide).getByRole('checkbox', { name: 'Don’t show this again' }));
     fireEvent.keyDown(document.activeElement!, { key: 'Tab' });
-    expect(document.activeElement).toBe(within(guide).getByRole('button', { name: 'Close' }));
+    expect(document.activeElement).toBe(within(guide).getByRole('button', { name: 'Start investigating' }));
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab' });
+    expect(document.activeElement).toBe(within(guide).getByRole('checkbox', { name: 'Don’t show this again' }));
 
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
     // The focus is back at once; the guide fades out (quickly), then it is gone.
@@ -265,13 +269,13 @@ describe('The guide', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  test('the Close button closes it too', async () => {
+  test('the Start investigating stamp closes it too', async () => {
     localStorage.setItem(FLAG, '1');
     localStorage.setItem(`histor:desk-guide-off:${CASE.id}`, '1');
     renderAt(`${BASE}/files`);
 
     fireEvent.click(screen.getByRole('button', { name: 'How the desk works' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start investigating' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
