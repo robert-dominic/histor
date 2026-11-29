@@ -11,12 +11,12 @@ import {
 
 export const READER_CLASSES = {
   article:
-    "reader-page relative z-[1] px-5 pt-8 pb-10 text-ink sm:px-10 sm:pt-10",
+    "reader-page relative px-6 pt-7 pb-5 text-ink sm:px-8",
   stack: "flex flex-col gap-7",
   heading: "font-voice text-xs tracking-[0.18em] text-record uppercase",
   body: "mt-2 flex flex-col gap-3 font-record text-[1.0625rem] leading-[1.65] lg:text-[1.125rem]",
   count:
-    "mt-8 text-right font-voice text-[0.75rem] tracking-[0.14em] text-ink/75 tabular-nums",
+    "mt-5 text-right font-voice text-[0.75rem] tracking-[0.14em] text-ink/75 tabular-nums",
 } as const;
 
 /** What a page has to lay out in: the content box of the page, in pixels. Both are 0 where nothing has a layout. */

@@ -1,14 +1,20 @@
 // src/features/board/ReaderPage.tsx
-// One right-hand page of the file reader: its part of the file's content (What it is, Who said it and when, How solid
-// it is), on paper that takes the file's status when the stamp lands (effects.css, keyed on data-status and
-// data-revealed, like the left page). The last page carries the sources' index card. A long file continues on more pages.
+// One sheet of the reader's right-hand pile: its part of the file's content (What it is, Who said it and when, How
+// solid it is) on a whole sheet of old paper. The sheets lie one on another like a small pile; the ones underneath
+// show only a sliver of their edge. The sheet on top is `top`; the ones still to come are `under` (by how many); the
+// ones already lifted away are `gone`. Each sheet is laid out at its final size from the first frame: the text is
+// plain markup, never split or animated (OpenFile only moves the whole sheet).
 
-import type { ReactNode } from 'react';
 import PortalText from '@/features/portals/PortalText';
 import { pageStain } from '@/lib/materials';
 import { READER_CLASSES } from '@/features/board/reader-measure';
 import type { ReaderPage as Page } from '@/lib/reader-pages';
 import type { EvidenceStatus } from '@/types/case';
+
+/** How far (px) each sheet underneath peeks out past the one above it. */
+export const SHEET_PEEK = 4;
+/** How many sheets underneath show their edge. */
+export const SHEET_EDGES = 2;
 
 interface ReaderPageProps {
   id: string;
@@ -17,39 +23,36 @@ interface ReaderPageProps {
   /** 0-based. */
   index: number;
   count: number;
-  current: boolean;
+  /** How far this sheet is from the top of the pile: 0 on top, 1 next, and so on. Negative once lifted away. */
+  depth: number;
   revealed: boolean;
-  /** Under the text of the last page: the sources. */
-  footer?: ReactNode;
-  /** A sheet of the pin question or the links, in place of text. */
-  notes?: ReactNode;
 }
 
-export default function ReaderPage({ id, status, page, index, count, current, revealed, footer, notes }: ReaderPageProps) {
+export default function ReaderPage({ id, status, page, index, count, depth, revealed }: ReaderPageProps) {
   const stain = pageStain(`${id}-${index}`);
+  const gone = depth < 0;
+  const under = Math.min(Math.max(depth, 0), SHEET_EDGES);
   return (
     <article
       data-reader-page={index}
-      data-current={current ? 'true' : undefined}
+      data-current={depth === 0 ? 'true' : undefined}
       data-status={status}
       data-revealed={revealed ? 'true' : undefined}
       aria-label={`Page ${index + 1} of ${count}`}
-      hidden={!current}
-      className={READER_CLASSES.article}
+      aria-hidden={depth === 0 ? undefined : true}
+      inert={depth !== 0 ? true : undefined}
+      className={`${READER_CLASSES.article} absolute inset-0 overflow-hidden`}
+      style={{
+        zIndex: count - index,
+        transform: under > 0 ? `translate(${under * SHEET_PEEK}px, ${under * SHEET_PEEK}px)` : undefined,
+        opacity: gone || depth > SHEET_EDGES ? 0 : undefined,
+        visibility: gone || depth > SHEET_EDGES ? 'hidden' : undefined,
+      }}
     >
-      {/* A whole sheet of old paper: no torn edge, no burnt border. */}
       <div aria-hidden="true" className="absolute inset-0 -z-10 shadow-[0_2px_6px] shadow-black/35">
         <div data-paper="plain" className="reader-paper absolute inset-0" />
         {stain !== null && (
-          <span
-            data-paper="stain"
-            className="reader-stain"
-            style={{
-              left: `${stain.x}%`,
-              top: `${stain.y}%`,
-              rotate: `${stain.turn}deg`,
-            }}
-          />
+          <span data-paper="stain" className="reader-stain" style={{ left: `${stain.x}%`, top: `${stain.y}%`, rotate: `${stain.turn}deg` }} />
         )}
         {status === 'legend' && <div data-paper="aged" className="absolute inset-0" />}
       </div>
@@ -59,15 +62,13 @@ export default function ReaderPage({ id, status, page, index, count, current, re
             <h3 className={READER_CLASSES.heading}>{block.heading}</h3>
             <div className={READER_CLASSES.body}>
               {block.paragraphs.map((paragraph, paragraphIndex) => (
-                <p key={paragraphIndex} data-file-ink>
+                <p key={paragraphIndex}>
                   <PortalText text={paragraph} />
                 </p>
               ))}
             </div>
           </section>
         ))}
-        {notes}
-        {footer}
       </div>
       <p aria-hidden="true" className={READER_CLASSES.count}>
         {index + 1} / {count}

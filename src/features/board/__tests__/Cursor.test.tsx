@@ -68,9 +68,9 @@ describe('the cursor', () => {
     expect(document.querySelector<HTMLElement>('[data-board="tab"]')!.dataset.draggable).toBe('true');
   });
 
-  test('the open file\'s manila edge is a handle', () => {
+  test('the open folder\'s edge is a handle', () => {
     renderAt(`${BASE}/files/${CASE.evidence[0].id}`);
-    expect(document.querySelector<HTMLElement>('[data-file="grip"]')!.dataset.draggable).toBe('true');
+    expect(document.querySelector<HTMLElement>('[data-file="folder"]')!.dataset.draggable).toBe('true');
   });
 
   test('grab over what can be carried, grabbing while carried, behind the fine-pointer query', () => {

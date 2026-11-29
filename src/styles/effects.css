@@ -49,6 +49,7 @@
 [data-file="stamp-note"],
 [data-file="legend-pen"] {
   opacity: 0;
+  transition: opacity 0.35s var(--ease-out);
 }
 [data-revealed="true"] [data-file="stamp-note"],
 [data-revealed="true"] [data-file="legend-pen"] {
@@ -609,7 +610,7 @@ body::after {
   [data-draggable="true"] :is(a[href], button) {
     cursor: grab;
   }
-  [data-draggable="true"] :is([data-file="sheet"], [data-file="sheet-two"], [data-file="slip"], [data-file="reveal"], [data-file="index-card"], [data-file="label"], [data-file="pinned-to"]) {
+  [data-draggable="true"] :is([data-file="sheet"], [data-reader-page], [data-reader="controls"], [data-file="sheet-two"], [data-file="slip"], [data-file="reveal"], [data-file="index-card"], [data-file="label"], [data-file="pinned-to"]) {
     cursor: auto;
   }
   [data-draggable="true"] :is([data-file="sheet"], [data-file="reveal"], [data-file="index-card"]) :is(a[href], button) {

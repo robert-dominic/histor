@@ -530,12 +530,12 @@ describe('An opened file', () => {
     expect(document.querySelector('main[aria-labelledby="board-title"]')?.hasAttribute('inert')).toBe(true);
   });
 
-  test('the last page carries an index card of the sources, from the data', () => {
+  test('the left page carries an index card of the sources, from the data', () => {
     const lifeboat = evidence('e-lifeboat');
     renderAt(`${BASE}/files/e-lifeboat`);
 
     const card = document.querySelector<HTMLElement>('[data-file="index-card"]')!;
-    expect(card.closest('[data-reader-page]')).not.toBeNull();
+    expect(card.closest('[data-page-side="left"]')).not.toBeNull();
     const titles = lifeboat.sources.map(id => CASE.sources.find(source => source.id === id)!.title);
     // (The last page may not be the one on screen: it is in the reader, hidden until turned to.)
     expect(within(card).getAllByRole('listitem', { hidden: true }).map(item => item.textContent)).toStrictEqual(titles);
@@ -724,7 +724,7 @@ describe('The reveal', () => {
     await waitFor(() => expect(sheet().getAttribute('data-revealed')).toBe('true'), { timeout: 4000 });
     expect(document.querySelector('[data-reader-page]')?.getAttribute('data-revealed')).toBe('true');
     expect(document.querySelector('.ink-word')).toBeNull();
-    expect(document.querySelector<HTMLElement>('[data-file-ink]')!.style.filter).toBe('');
+    expect(document.querySelector<HTMLElement>('[data-reader-page] p')!.style.filter).toBe('');
   });
 });
 

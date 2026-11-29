@@ -180,7 +180,7 @@ describe('in the open file, on a desktop', () => {
     fireEvent.click(button());
     expect(frame.getAttribute('style')).toBe(styleBefore);
     expect(frame.className).toBe(classBefore);
-    expect(document.querySelector('[data-file="grip"]')?.scrollTop).toBe(0);
+    expect(document.querySelector('[data-reader-page]')?.scrollTop).toBe(0);
   });
 
   test('"Back to the floor" unpins the file and it lies on the floor again, still opened', () => {

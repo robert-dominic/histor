@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // src/features/board/__tests__/Reader.test.tsx
-// The file reader: a book on a laptop (left page, right pages turned by the arrows, the page edge or the arrow keys),
-// a flip notebook on a phone (one page at a time, swiped upward), a crossfade under reduced motion, and its sounds.
+// The file reader: an open folder with a fixed left page and a pile of sheets on the right. "Next" lifts the top sheet
+// up and to the right and fades it; "Back" slides it down again. No text animation, no page turn. Plus its sounds.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { onStoryEvent, type StoryEvent } from '@/lib/story-events';
 import gsap from 'gsap';
@@ -40,6 +40,8 @@ function renderAt(path: string) {
 }
 const where = () => document.querySelector('[data-reader="where"]')?.textContent;
 const current = () => document.querySelector<HTMLElement>('[data-reader-page][data-current="true"]');
+const next = () => screen.getByRole('button', { name: /Next/ });
+const back = () => screen.getByRole('button', { name: /Back/ });
 const finishTweens = () => act(() => gsap.globalTimeline.getChildren(true, true, false).forEach(tween => tween.progress(1)));
 /** The longest file: two right pages on a laptop. */
 const long = CASE.evidence.find(e => e.id === 'e-legend-survivors')!;
@@ -59,107 +61,130 @@ afterEach(() => {
   window.history.pushState({}, '', '/');
 });
 
-describe('the reader on a laptop: a book', () => {
-  test('the left page and the first right page are open side by side', () => {
+describe('the reader: a folder with two pages', () => {
+  for (const desktop of [true, false]) {
+    test(`${desktop ? 'laptop' : 'phone'}: the left page is whole and the pile starts at its first sheet`, () => {
+      stubScreen(desktop);
+      renderAt(`${BASE}/files/${long.id}`);
+      const left = document.querySelector('[data-page-side="left"]')!;
+      // The left page never paginates: stamp, title, could support, the pin, related files, sources.
+      expect(left.querySelector('[data-file="stamp"]')).not.toBeNull();
+      expect(left.querySelector('#file-title')?.textContent).toBe(long.title);
+      expect(left.querySelector('[data-file="could-support"]')).not.toBeNull();
+      expect(left.querySelector('#pin-question')).not.toBeNull();
+      expect(left.querySelector('[data-file="index-card"]')).not.toBeNull();
+      // The right page holds only the content.
+      expect(document.querySelector('[data-page-side="right"] [data-file="index-card"]')).toBeNull();
+      expect(current()?.dataset.readerPage).toBe('0');
+      expect(where()).toMatch(/^Page 1 of \d+$/);
+    });
+  }
+
+  test('no text is animated: the title and the sheets are plain markup', () => {
     stubScreen(true);
     renderAt(`${BASE}/files/${long.id}`);
-    expect(document.querySelector('[data-page-side="left"]')?.hasAttribute('hidden')).toBe(false);
-    expect(current()?.dataset.readerPage).toBe('0');
-    expect(where()).toMatch(/^Page 1 of \d+$/);
+    expect(document.querySelector('#file-title')?.children.length).toBe(0);
+    expect(document.querySelector('[data-file-nib], [data-file-ink], [data-file-pen]')).toBeNull();
+    expect(document.querySelector('[data-reader-page] [style*="blur"]')).toBeNull();
   });
 
-  test('the arrows, the page edge and the arrow keys turn the right page, with a soft paper sound', () => {
+  test('opening: the folder fades in and rises about 20px, once, with no swing', () => {
     stubScreen(true);
-    expect(long).toBeDefined();
+    renderAt(`${BASE}/files/${long.id}`);
+    const tweens = gsap.getTweensOf(document.querySelector('[data-file="folder"]'));
+    expect(tweens.some(tween => tween.vars.y === 0 && tween.vars.opacity === 1)).toBe(true);
+    for (const tween of tweens) {
+      expect(tween.vars.rotationY).toBeUndefined();
+      expect(tween.vars.rotationX).toBeUndefined();
+    }
+  });
+
+  test('Next lifts the top sheet up and to the right and fades it out; Back slides it down again; only that sheet moves', () => {
+    stubScreen(true);
     renderAt(`${BASE}/files/${long.id}`);
     const events: StoryEvent[] = [];
     const stop = onStoryEvent(event => events.push(event));
-    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    const top = current()!;
+    fireEvent.click(next());
+    const lift = gsap.getTweensOf(top).find(tween => tween.vars.opacity === 0)!;
+    expect(lift.vars.x).toBeGreaterThan(0);
+    expect(lift.vars.y).toBeLessThan(0);
+    expect(lift.duration()).toBeCloseTo(0.35);
+    // Nothing else moves: not the folder, not the left page, not the other sheets.
+    expect(gsap.getTweensOf(document.querySelector('[data-page-side="left"]')).filter(tween => tween.vars.x !== undefined)).toHaveLength(0);
     finishTweens();
     expect(current()?.dataset.readerPage).toBe('1');
-    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(top.style.opacity).toBe('0');
+    fireEvent.click(back());
+    const returning = current()!;
+    expect(returning.dataset.readerPage).toBe('0');
     finishTweens();
-    expect(current()?.dataset.readerPage).toBe('0');
-    fireEvent.click(document.querySelector('[data-reader="edge-next"]')!);
-    finishTweens();
-    expect(current()?.dataset.readerPage).toBe('1');
+    expect(returning.style.opacity).toBe('');
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     finishTweens();
+    expect(current()?.dataset.readerPage).toBe('1');
     stop();
     expect(events.filter(event => event.type === 'page-turn').map(event => (event as { direction: string }).direction)).toEqual(['next', 'back', 'next']);
   });
 
-  test('the turn is a fold around the spine (rotationY), never a size or position change', () => {
+  test('the sheets underneath show their edges; the page never scrolls', () => {
     stubScreen(true);
     renderAt(`${BASE}/files/${long.id}`);
-    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
-    const tweens = gsap.getTweensOf(current()!);
-    expect(tweens.some(tween => tween.vars.rotationY !== undefined)).toBe(true);
-    for (const tween of tweens) {
-      expect(Object.keys(tween.vars)).not.toEqual(expect.arrayContaining(['width']));
+    const sheets = [...document.querySelectorAll<HTMLElement>('[data-reader-page]')];
+    expect(sheets.length).toBeGreaterThan(1);
+    expect(sheets[1].style.transform).toMatch(/translate\(4px, 4px\)/);
+    for (const sheet of sheets) {
+      expect(sheet.className).toContain('overflow-hidden');
     }
   });
 });
 
-describe('the reader on a phone: a flip notebook', () => {
-  test('one page at a time: the left page first, then the content; swipe up for the next, down for the one before', () => {
-    stubScreen(false);
-    renderAt(`${BASE}/files/${long.id}`);
-    const left = document.querySelector<HTMLElement>('[data-page-side="left"]')!;
-    const right = document.querySelector<HTMLElement>('[data-page-side="right"]')!;
-    expect(left.hidden).toBe(false);
-    expect(right.hidden).toBe(true);
-    const dialogElement = screen.getByRole('dialog');
-    fireEvent.touchStart(dialogElement, { touches: [{ clientX: 100, clientY: 500 }] });
-    fireEvent.touchEnd(dialogElement, { changedTouches: [{ clientX: 102, clientY: 380 }] });
-    finishTweens();
-    expect(left.hidden).toBe(true);
-    expect(right.hidden).toBe(false);
-    expect(where()).toMatch(/^Page 2 of /);
-    fireEvent.touchStart(dialogElement, { touches: [{ clientX: 100, clientY: 300 }] });
-    fireEvent.touchEnd(dialogElement, { changedTouches: [{ clientX: 100, clientY: 420 }] });
-    finishTweens();
-    expect(left.hidden).toBe(false);
-  });
-
-  test('a short or sideways swipe does not turn', () => {
-    stubScreen(false);
-    renderAt(`${BASE}/files/${long.id}`);
-    const dialogElement = screen.getByRole('dialog');
-    fireEvent.touchStart(dialogElement, { touches: [{ clientX: 100, clientY: 500 }] });
-    fireEvent.touchEnd(dialogElement, { changedTouches: [{ clientX: 100, clientY: 480 }] });
-    fireEvent.touchStart(dialogElement, { touches: [{ clientX: 100, clientY: 500 }] });
-    fireEvent.touchEnd(dialogElement, { changedTouches: [{ clientX: 300, clientY: 430 }] });
-    finishTweens();
-    expect(where()).toMatch(/^Page 1 of /);
-  });
-
-  test('the turn lifts the page over its top edge (rotationX)', () => {
-    stubScreen(false);
-    renderAt(`${BASE}/files/${long.id}`);
-    const left = document.querySelector<HTMLElement>('[data-file="cover-inside"]')!;
-    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
-    expect(gsap.getTweensOf(left).some(tween => tween.vars.rotationX === 80)).toBe(true);
-  });
-});
-
 describe('reduced motion', () => {
-  test('pages crossfade: opacity only, no turn', () => {
+  test('a sheet only fades: no movement', () => {
     stubScreen(true, true);
     renderAt(`${BASE}/files/${long.id}`);
-    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
-    const tweens = gsap.getTweensOf(current()!);
+    const top = current()!;
+    fireEvent.click(next());
+    const tweens = gsap.getTweensOf(top);
     expect(tweens.length).toBeGreaterThan(0);
     for (const tween of tweens) {
+      expect(tween.vars.x).toBeUndefined();
+      expect(tween.vars.y).toBeUndefined();
       expect(tween.vars.rotationY).toBeUndefined();
-      expect(tween.vars.rotationX).toBeUndefined();
       expect(tween.vars.opacity).toBeDefined();
     }
   });
 });
 
-describe('the reader\'s sounds', () => {
-  test('it opens and closes with the click (a modal), and its own links and arrows make no second click', () => {
+describe('the stamp and the portals', () => {
+  const ofStatus = (status: 'record' | 'disputed' | 'legend') => CASE.evidence.find(evidence => evidence.status === status)!;
+  for (const status of ['record', 'disputed', 'legend'] as const) {
+    test(`a ${status} stamp lands once, and the paper takes its status`, () => {
+      stubScreen(true);
+      const events: StoryEvent[] = [];
+      const stop = onStoryEvent(event => events.push(event));
+      renderAt(`${BASE}/files/${ofStatus(status).id}`);
+      expect(document.querySelector('[data-file="sheet"]')?.hasAttribute('data-revealed')).toBe(false);
+      finishTweens();
+      stop();
+      expect(document.querySelector('[data-file="sheet"]')?.getAttribute('data-revealed')).toBe('true');
+      expect(events.filter(event => event.type.startsWith('stamp:')).map(event => event.type)).toEqual([`stamp:${status}`]);
+    });
+  }
+
+  test('a portal name in the file opens its card', () => {
+    stubScreen(true);
+    const withPortal = CASE.evidence.find(evidence => JSON.stringify(evidence).includes('{{ref:'))!;
+    renderAt(`${BASE}/files/${withPortal.id}`);
+    const names = [...document.querySelectorAll<HTMLElement>('[data-reader-page] [data-portal-trigger]')];
+    expect(names.length).toBeGreaterThan(0);
+    fireEvent.click(names[0]);
+    expect(document.querySelector('[data-portal="card"]')).not.toBeNull();
+  });
+});
+
+describe("the reader's sounds", () => {
+  test('it opens and closes with the click (a modal)', () => {
     stubScreen(true);
     const events: StoryEvent[] = [];
     const stop = onStoryEvent(event => events.push(event));
@@ -168,12 +193,11 @@ describe('the reader\'s sounds', () => {
     unmount();
     stop();
     expect(events).toContainEqual({ type: 'reader', open: false });
-    expect(true).toBe(true);
   });
-  test('the arrows are marked so the one listener gives no click of its own', () => {
+  test('the buttons are marked so the one listener gives no click of its own', () => {
     stubScreen(true);
     renderAt(`${BASE}/files/${long.id}`);
-    expect(screen.getByRole('button', { name: 'Next page' }).dataset.uiSound).toBe('off');
-    expect(screen.getByRole('button', { name: 'Previous page' }).dataset.uiSound).toBe('off');
+    expect(next().dataset.uiSound).toBe('off');
+    expect(back().dataset.uiSound).toBe('off');
   });
 });

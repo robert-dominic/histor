@@ -90,7 +90,7 @@ describe('Desk events', () => {
     expect(events).toStrictEqual([{ type: 'pile-hover' }]);
   });
 
-  test('folder-open, flip and stamp: each once, at its moment, in that order', async () => {
+  test('folder-open and stamp: each once (no flip, the folder just rises), at its moment, in that order', async () => {
     stubDesktop({ reducedMotion: false });
     const { events, stop } = listen();
     renderAt(`${BASE}/files/e-lifeboat`);
@@ -99,13 +99,12 @@ describe('Desk events', () => {
     stop();
 
     expect(events).toStrictEqual([
-      { type: 'flip', evidence: 'e-lifeboat', direction: 'open' },
       { type: 'folder-open', evidence: 'e-lifeboat' },
       { type: 'stamp', evidence: 'e-lifeboat', status: CASE.evidence.find(item => item.id === 'e-lifeboat')!.status },
     ]);
   });
 
-  test('pin: once, with the file and the theory; on a desktop the cover closes first (flip, close)', async () => {
+  test('pin: once, with the file and the theory; straight away, with no flip', async () => {
     stubDesktop({ reducedMotion: false });
     renderAt(`${BASE}/files/e-lifeboat`);
     const { events, stop } = listen();
@@ -117,7 +116,6 @@ describe('Desk events', () => {
 
     const mine = events.filter(event => event.type === 'pin' || (event.type === 'flip' && event.direction === 'close'));
     expect(mine).toStrictEqual([
-      { type: 'flip', evidence: 'e-lifeboat', direction: 'close' },
       { type: 'pin', evidence: 'e-lifeboat', target: CASE.theories[1].id },
     ]);
   });

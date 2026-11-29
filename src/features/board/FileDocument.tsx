@@ -1,22 +1,22 @@
 // src/features/board/FileDocument.tsx
-// The left page of the open file (the reader): a sheet of paper held by a paper clip, with the file's number, its
-// title, its status stamp, "Could support" (the theories it points to) and links to related files. The content lives
-// on the right pages (FileBook.tsx). It starts as plain paper. When the stamp lands (OpenFile sets data-revealed on the
+// The left page of the open file (the reader): one fixed sheet of old paper that never paginates: the file's number,
+// its title, its status stamp, "Could support" (the theories it points to), the pin (passed in as children), the
+// related files and the sources' index card. The content lives on the right-hand sheets (ReaderPage.tsx). It starts as plain paper. When the stamp lands (OpenFile sets data-revealed on the
 // sheet), the paper becomes its status (effects.css):
 //   Record: crisp official paper, a letterhead in record ink, and an embossed seal beside the stamp.
 //   Disputed: the stamp lands smudged and a little crooked.
-//   Legend: the paper yellows and turns faintly see-through, the ink fades to ghost ink, and the pen writes
-//   "You almost believed this." at the foot.
+//   Legend: the paper yellows and turns faintly see-through, the ink fades to ghost ink (CSS), and
+//   "You almost believed this." is there at the foot.
 // Whatever follows (the question, the links) is passed in as children. Motion is applied from outside.
 
 import type { ReactNode, Ref } from 'react';
-import Nib from '@/components/Nib';
+import InnerCover from '@/features/board/InnerCover';
 import Stamp from '@/components/Stamp';
 import { Link } from 'react-router-dom';
 import { STAMP_NOTE } from '@/lib/ui-copy';
 import { STATUS_LABEL, fileNumber } from '@/lib/case-files';
 import { paperMarks } from '@/lib/materials';
-import type { Case, Evidence } from '@/types/case';
+import type { Case, Evidence, Source } from '@/types/case';
 
 interface FileDocumentProps {
   evidence: Evidence;
@@ -29,8 +29,8 @@ interface FileDocumentProps {
   caseData: Case;
   /** Files like this one (reader's "Related files"), and the board's path for their links. */
   related: Evidence[];
-  /** The related files are shown elsewhere (on their own sheet), so not on this page. */
-  relatedAside?: boolean;
+  /** The file's sources: the index card at the foot of the page. */
+  sources: Source[];
   board: string;
   children?: ReactNode;
 }
@@ -97,7 +97,7 @@ export function RelatedFiles({ related, caseData, board }: { related: Evidence[]
   );
 }
 
-export default function FileDocument({ evidence, number, headingRef, revealed, caseData, related, relatedAside = false, board, children }: FileDocumentProps) {
+export default function FileDocument({ evidence, number, headingRef, revealed, caseData, related, sources, board, children }: FileDocumentProps) {
   const marks = paperMarks(evidence.id);
   return (
     <div data-file="document" className="relative">
@@ -107,9 +107,8 @@ export default function FileDocument({ evidence, number, headingRef, revealed, c
         data-revealed={revealed ? 'true' : undefined}
         aria-labelledby="file-title"
         // A disputed sheet keeps room at its foot, where the second sheet overlaps it.
-        className={`relative z-[1] px-5 pt-8 text-ink sm:px-10 sm:pt-10 ${
-          evidence.status === 'record' ? 'rounded-none' : 'rounded-[2px]'
-        } ${evidence.status === 'disputed' ? 'pb-12 sm:pb-14' : 'pb-8'}`}
+        className="relative z-[1] min-h-full rounded-[2px] px-6 pt-8 pb-7 text-ink sm:px-8"
+        
       >
         {/* The paper itself, under the text: plain at first; a legend's yellows into the aged sheet. A whole sheet of
             old paper, no torn edge; some sheets carry a water ring. */}
@@ -121,7 +120,6 @@ export default function FileDocument({ evidence, number, headingRef, revealed, c
         <PaperClip />
 
         <div className="flex items-start justify-between gap-4">
-          {/* The nib that writes the title on a first opening is placed in this positioned box. */}
           <div className="relative">
             <p
               data-file="number"
@@ -137,7 +135,6 @@ export default function FileDocument({ evidence, number, headingRef, revealed, c
             >
               {evidence.title}
             </h2>
-            <Nib attribute="data-file-nib" />
           </div>
           {/* The stamp, and for a record the seal pressed in just below it. */}
           <div className="flex shrink-0 flex-col items-end gap-1.5 pt-1">
@@ -149,7 +146,7 @@ export default function FileDocument({ evidence, number, headingRef, revealed, c
                 <RecordSeal />
               </span>
             )}
-            {/* The app's word on the stamp, typed under it as it lands (a legend's is written at the foot instead). */}
+            {/* The app's word on the stamp: it appears as the stamp lands (a legend's is at the foot instead). */}
             {evidence.status !== 'legend' && (
               <p data-file="stamp-note" className="max-w-[11rem] text-right font-voice text-[0.75rem] leading-snug text-ink/80">
                 {STAMP_NOTE[evidence.status]}
@@ -162,28 +159,27 @@ export default function FileDocument({ evidence, number, headingRef, revealed, c
           <h3 id="file-could-support" className="font-voice text-xs tracking-[0.18em] text-record uppercase">
             Could support
           </h3>
-          <p data-file-ink className="mt-1.5 font-record text-[1.0625rem] leading-[1.6] lg:text-[1.125rem]">{evidence.couldSupport ?? evidence.reading.note}</p>
+          <p className="mt-1.5 font-record text-[1.0625rem] leading-[1.6] lg:text-[1.125rem]">{evidence.couldSupport ?? evidence.reading.note}</p>
         </section>
 
-        {/* Legend: once the ink has drained, the pen writes the app's word at the foot of the page. */}
+        {/* Legend: the app's word at the foot of the page, there once the stamp has landed. */}
         {evidence.status === 'legend' && (
           <div className="relative mt-5 text-right">
             <p data-file="legend-pen" className="inline-block font-record text-[1.125rem] text-ink italic">
               {STAMP_NOTE.legend}
             </p>
-            <Nib attribute="data-file-pen" />
           </div>
         )}
 
-        {!relatedAside && <RelatedFiles related={related} caseData={caseData} board={board} />}
-      </article>
+        {children}
 
-      {/* The pin question and the links sit on their own sheet, so no text is ever on the scorched mount. */}
-      {children !== undefined && (
-        <div data-file="desk-notes" className="evidence-aged relative mt-5 rounded-[2px] bg-paper pt-1 pb-6 text-ink">
-          {children}
-        </div>
-      )}
+        <RelatedFiles related={related} caseData={caseData} board={board} />
+        {sources.length > 0 && (
+          <div className="mt-6">
+            <InnerCover sources={sources} />
+          </div>
+        )}
+      </article>
     </div>
   );
 }
