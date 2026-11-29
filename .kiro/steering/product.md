@@ -39,7 +39,7 @@ The case's first screen, on its own, shown on every visit. The case's picture, v
 
 ### 3. The real story
 A telling of what the record says, in steps: one gesture (a scroll, a swipe, a key) moves exactly one step, built with GSAP Observer. A rail on the left shows where the reader is and jumps to any chapter. The story follows **the story pattern** below, for every case.
-- Told in short chapters, in plain sentences. Each chapter ends on a line that creates suspicion, which pulls the user on.
+- Told in short chapters, in plain sentences. Between chapters a full-screen card is pinned for about one screen of scroll while the pen writes the next chapter's number and title ("Chapter II. The voyage."). Each chapter ends on a line that creates suspicion, which pulls the user on.
 - The screen grows darker as the story goes on.
 - Before chapter 1 the reader chooses, in a modal, "Play the story" or "Read at my pace"; the story starts once they do. It opens once per page load however the reader arrives (after the hook, on a return visit, a reload or a direct link), and each time the hook's end is reached.
 - Key references are marked and tappable: people, titles ("the captain"), pronouns for the ship ("she"), places, dates and terms. Tapping opens a **portal**: a short panel that explains the reference (with a mouse, resting on the name opens it too, and a click pins it). Portals work the same in the story and inside the case files. People show a portrait and profile. Places show an old map of that location. Terms show a plain definition.
@@ -66,7 +66,7 @@ Writing rules for the story:
 Two kinds of objects: theories and evidence.
 - **Theories** sit across the top, 5 for the Mary Celeste. Each shows its name and one-line claim. How historians rate it stays hidden until the verdict.
 - **Evidence** is shown as case files: a set of numbered files lying on the floor of the desk. Every file starts unexamined.
-- Opening a file opens its own screen: what the claim is, the source, and its status revealed with a stamp (Record, Disputed or Legend).
+- Opening a file opens it like a book (the reader): on the left page its tag, title, "Could support" and related files; on the right page its content, turned page by page when it is long (on a phone, one page at a time, swiped upward). Its status is revealed with a stamp (Record, Disputed or Legend).
 - At the end of each file the app asks: "Which theory does this point to?" The user picks a theory, or "None of them." The app then reveals how historians read that piece of evidence, so the user learns as they go.
 - The board updates: a thread connects the file to the theory it was pinned to, and that theory visibly strengthens or weakens.
 - On a desktop everything can also be moved by hand: a file dragged from the floor onto a theory is pinned at once, without opening it (a sealed file stays sealed and does not count as opened); a pinned or set-aside file can be dragged to another theory, to "None of them", or back to the floor, without opening it. The Pin menu does the same with the keyboard: inside an open file, and on a floor file with the focus ("Pin to…", or P). It lists "Back to the floor" for a file that is pinned or set aside. A file taken off the board stays as it was, opened or sealed.
@@ -97,6 +97,7 @@ Rank lines (shared UI copy):
   - **Disputed:** claimed, but challenged by other evidence.
   - **Legend:** invented or added later; not in the record.
   Each piece of evidence also holds the historians' reading of it: which theories it supports and which it weakens.
+- **The case file format** (`docs/content/<case>-files.md`, read by `src/lib/files-doc.ts`): sections `## RECORD`, `## DISPUTED` and `## LEGEND` give the tag; each file is `### N. Title` with four lines: **What it is** (`detail`), **Who said it, and when** (`whoSaid`), **How solid it is** (`howSolid`) and **Could support** (`couldSupport`). "Could support" names theories from the document's own list ("Theory names used below"), mapped to the case's theory ids in the case folder (`files-map.ts`; for the Mary Celeste: False alarm → `t-sinking`, Alcohol fumes → `t-explosion`, Mutiny or murder → `t-mutiny`, Fraud or conspiracy → `t-fraud` and `t-salvage-murder`, Something unnatural → no theory). A name it argues against weakens that theory. A test holds the case data to the document word for word, and `npm run content:check` (also the Kiro hook on saving `docs/content/`) checks the four sections, the tag and the names. The Mary Celeste has 26 files: 14 Record, 6 Disputed, 6 Legend.
 - **Reference:** anything tappable in the story. Its type is person, place, term or ship. It has a label, a short profile, and an optional portrait or map.
 - **Source:** where a claim comes from. Every evidence file links to at least one.
 

@@ -15,6 +15,8 @@ inclusion: always
 - **The entry gate.** The play modal is the first thing on entering a case from anywhere else. Its click is the first gesture: it unlocks the sound, and then the hook plays with sound. There is no separate "Click anywhere for sound" hint in the story. On a reload there is no modal and no hook: the sound waits for the reader's first click or key.
 - **The hook and the question screen sound the same:** the `question` loop plays underneath (from the hook screen's first line, and from the question screen's), and `question-pulse` plays as each line appears (`hook-line`, `question-line`). The generated sea and wind (`hook-ambience.ts`) and the four dread stingers (`dread-1` to `dread-4`, the `hook` events, `HOOK_SOUNDS`, `StorySection.hookSound`) are gone.
 - **Chapters:** the pen's scratch while a chapter title is written (`pen`, throttled to `SOUND.penTicksPerSecond`). The story's text itself appears silently, and so does the picture's crossfade.
+- **The file reader** opens and closes with the `click` (`reader`), both ways, like a modal; each page turn is a soft paper sound (`page-turn`: `file-pickup`, quieter, its pitch a little up going on and down going back). Its arrows and its own links are `data-ui-sound="off"`, so there is no second click.
+- **The chapter cards** write the chapter's number and title with the pen (`pen`, throttled as always).
 - **Modals** (the play modal, the closing modal, the ? guide, the popovers) open with the `click`, and their text types in with `typewriter-key` (throttled to `SOUND.typeKeysPerSecond`). Closing is silent. The `modal` whoosh file is removed everywhere.
 - **The header's sound button mutes everything:** the effects, the narrator and the story's music.
 - Kept as before: the stamp, the file sounds, the eye, the murmur, the creak, the heartbeat, the rank's ding, the jump sting.
@@ -47,7 +49,7 @@ inclusion: always
 | `stamp` | **Every** stamp: Record, Disputed, Legend (the files' and the legend intro's), UNSOLVED, Close the case, Chosen, the report's standing. `stampHit` (motion.ts) sends `stamp-hit` as it presses in. | stamp |
 | `question` | Held under the hook screen and the question screen (a loop) | question |
 | `room-tone` | The desk's atmosphere (a loop) | loop |
-| `file-pickup` | Picking up a file (`folder-lift`) | file |
+| `file-pickup` | Picking up a file (`folder-lift`); a page of the reader turning (`page-turn`, quieter) | file |
 | `file-open` | A file opening (`flip` open; closing, the same, quieter) | file |
 | `pin` | Pinning to a theory or "None of them" | file |
 | `file-drop` | A file dropped on the floor (`folder-land`) | file |
@@ -85,19 +87,19 @@ All files, nothing generated. Quiet beats loud, rare beats constant.
 - **The mixer stops sounds piling up:** every file has a category (`ui`, `paper`, `dread`, `ambience`, `music`: `SAMPLES[name].category`). **Only one `dread` sound plays at a time, at least 6s apart** (`MIX.dreadGapMs`; the jump sting excepted: it is the moment). `ui` and `paper` sounds have per-sound cooldowns (`cooldownMs`; the pen and the typewriter are throttled by the table). The voices stay capped (`SOUND.maxVoices`), and the tiers keep the priority order (voice > stamp > dread > paper > ui).
 - **Music on the desk** (when it comes back) at about half its story level (`MUSIC.level.desk`).
 
-## Music: two playlists (`landing-music.ts`, `story-music.ts`)
+## Music: the landing playlist and one story playlist per case (`landing-music.ts`, `story-music.ts`)
 
-The case-music engine (`music.ts`, `MUSIC_ENABLED = false`) is kept and unused. What plays is two quiet playlists, each loaded from its own folder:
+The case-music engine (`music.ts`, `MUSIC_ENABLED = false`) is kept and unused. What plays is quiet playlists, each loaded from its own folder: the landing's, and one story playlist per case:
 
 | Playlist | Folder | Where it plays |
 | --- | --- | --- |
 | landing | `public/audio/music/landing/` | The landing page, once the header's music button is pressed |
-| story | `public/audio/music/story/` | The story, fading in after the hook, then for the rest of the case page |
+| story | `public/audio/music/story/<case-id>/` | That case's story, fading in after the hook, then for the rest of the case page (`storyPlaylist(caseId)`) |
 
 - **Order:** on every page load a playlist starts at a random track, then plays the rest in order and loops (`pickInOrder`). Tracks crossfade.
 - **Level:** about 15% (`LANDING_MUSIC_VOLUME`, `STORY_MUSIC_VOLUME` = 0.15). No volume control.
-- **An empty or missing folder plays nothing, without errors.**
-- **`npm run music:import`** converts `~/histor-media/music/landing/` and `~/histor-media/music/story/` (`HISTOR_MEDIA` overrides) to 128 kbps MP3 into those folders, and writes the tracks and their credits (from a `credits.txt` in each source folder: `file | credit` or `file | title | credit`) to `src/lib/music-library.ts`, which `/credits` lists.
+- **An empty or missing folder plays nothing, without errors**: a case with no story folder has no music.
+- **`npm run music:import`** converts `~/histor-media/music/landing/` and every `~/histor-media/music/story/<case-id>/` (`HISTOR_MEDIA` overrides) to 128 kbps MP3 into those folders, and writes the tracks and their credits (from a `credits.txt` in each source folder, so each case has its own: `file | credit` or `file | title | credit`) to `src/lib/music-library.ts`, which `/credits` lists.
 - The header's sound button (the effects channel) mutes the story's music with everything else; after a reload the first click or key lets the browser start it.
 
 ## Narration (`narration.ts`), ready for recordings
