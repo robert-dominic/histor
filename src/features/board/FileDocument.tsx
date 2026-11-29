@@ -15,7 +15,7 @@ import Stamp from '@/components/Stamp';
 import { Link } from 'react-router-dom';
 import { STAMP_NOTE } from '@/lib/ui-copy';
 import { STATUS_LABEL, fileNumber } from '@/lib/case-files';
-import { deckleOf, paperMarks } from '@/lib/materials';
+import { paperMarks } from '@/lib/materials';
 import type { Case, Evidence } from '@/types/case';
 
 interface FileDocumentProps {
@@ -29,6 +29,8 @@ interface FileDocumentProps {
   caseData: Case;
   /** Files like this one (reader's "Related files"), and the board's path for their links. */
   related: Evidence[];
+  /** The related files are shown elsewhere (on their own sheet), so not on this page. */
+  relatedAside?: boolean;
   board: string;
   children?: ReactNode;
 }
@@ -68,8 +70,34 @@ function RecordSeal() {
   );
 }
 
-export default function FileDocument({ evidence, number, headingRef, revealed, caseData, related, board, children }: FileDocumentProps) {
-  const deckle = deckleOf(evidence.id);
+/** The related files: links to the files that share the most theories with this one. */
+export function RelatedFiles({ related, caseData, board }: { related: Evidence[]; caseData: Case; board: string }) {
+  if (related.length === 0) {
+    return null;
+  }
+  return (
+    <nav data-file="related" aria-labelledby="file-related" className="mt-6">
+      <h3 id="file-related" className="font-voice text-xs tracking-[0.18em] text-ink/75 uppercase">
+        Related files
+      </h3>
+      <ul className="mt-1.5 flex flex-col gap-1 font-record text-[1rem] leading-snug">
+        {related.map(file => (
+          <li key={file.id}>
+            <Link
+              to={`${board}/${file.id}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-[0.12em] text-record underline decoration-record/45 underline-offset-[0.2em] hover:decoration-record focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass lg:min-h-0"
+            >
+              <span className="font-voice text-[0.75rem] text-ink/75 tabular-nums">{fileNumber(caseData.evidence.findIndex(item => item.id === file.id))}</span>
+              {file.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export default function FileDocument({ evidence, number, headingRef, revealed, caseData, related, relatedAside = false, board, children }: FileDocumentProps) {
   const marks = paperMarks(evidence.id);
   return (
     <div data-file="document" className="relative">
@@ -83,14 +111,12 @@ export default function FileDocument({ evidence, number, headingRef, revealed, c
           evidence.status === 'record' ? 'rounded-none' : 'rounded-[2px]'
         } ${evidence.status === 'disputed' ? 'pb-12 sm:pb-14' : 'pb-8'}`}
       >
-        {/* The paper itself, under the text: plain at first; a legend's yellows into the aged sheet. Its edges are torn
-            (a mask picked from the id), so its shadow is a filter on the layer around it (dread pass, 1); some sheets
-            carry a water ring, or a curled corner. */}
-        <div aria-hidden="true" className="deckle-shadow absolute inset-0 -z-10">
-          <div data-paper="plain" className={`absolute inset-0 rounded-[inherit] bg-paper ${deckle}`} />
-          {evidence.status === 'legend' && <div data-paper="aged" className={`absolute inset-0 rounded-[inherit] ${deckle}`} />}
+        {/* The paper itself, under the text: plain at first; a legend's yellows into the aged sheet. A whole sheet of
+            old paper, no torn edge; some sheets carry a water ring. */}
+        <div aria-hidden="true" className="absolute inset-0 -z-10 shadow-[0_2px_6px] shadow-black/35">
+          <div data-paper="plain" className="reader-paper absolute inset-0 rounded-[inherit]" />
+          {evidence.status === 'legend' && <div data-paper="aged" className="absolute inset-0 rounded-[inherit]" />}
           {marks.ring !== null && <span data-paper="ring" className="paper-ring" style={{ left: `${marks.ring.x}%`, top: `${marks.ring.y}%` }} />}
-          {marks.curl && <span data-paper="curl" className="paper-curl" />}
         </div>
         <PaperClip />
 
@@ -149,26 +175,7 @@ export default function FileDocument({ evidence, number, headingRef, revealed, c
           </div>
         )}
 
-        {related.length > 0 && (
-          <nav data-file="related" aria-labelledby="file-related" className="mt-6">
-            <h3 id="file-related" className="font-voice text-xs tracking-[0.18em] text-ink/75 uppercase">
-              Related files
-            </h3>
-            <ul className="mt-1.5 flex flex-col gap-1 font-record text-[1rem] leading-snug">
-              {related.map(file => (
-                <li key={file.id}>
-                  <Link
-                    to={`${board}/${file.id}`}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-[0.12em] text-record underline decoration-record/45 underline-offset-[0.2em] hover:decoration-record focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass lg:min-h-0"
-                  >
-                    <span className="font-voice text-[0.75rem] text-ink/75 tabular-nums">{fileNumber(caseData.evidence.findIndex(item => item.id === file.id))}</span>
-                    {file.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
+        {!relatedAside && <RelatedFiles related={related} caseData={caseData} board={board} />}
       </article>
 
       {/* The pin question and the links sit on their own sheet, so no text is ever on the scorched mount. */}

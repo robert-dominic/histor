@@ -5,7 +5,8 @@
 
 import type { ReactNode } from 'react';
 import PortalText from '@/features/portals/PortalText';
-import { deckleOf, pageStain } from '@/lib/materials';
+import { pageStain } from '@/lib/materials';
+import { READER_CLASSES } from '@/features/board/reader-measure';
 import type { ReaderPage as Page } from '@/lib/reader-pages';
 import type { EvidenceStatus } from '@/types/case';
 
@@ -20,10 +21,11 @@ interface ReaderPageProps {
   revealed: boolean;
   /** Under the text of the last page: the sources. */
   footer?: ReactNode;
+  /** A sheet of the pin question or the links, in place of text. */
+  notes?: ReactNode;
 }
 
-export default function ReaderPage({ id, status, page, index, count, current, revealed, footer }: ReaderPageProps) {
-  const deckle = deckleOf(`${id}-${index}`);
+export default function ReaderPage({ id, status, page, index, count, current, revealed, footer, notes }: ReaderPageProps) {
   const stain = pageStain(`${id}-${index}`);
   return (
     <article
@@ -33,20 +35,29 @@ export default function ReaderPage({ id, status, page, index, count, current, re
       data-revealed={revealed ? 'true' : undefined}
       aria-label={`Page ${index + 1} of ${count}`}
       hidden={!current}
-      className="reader-page evidence-taped relative z-[1] px-5 pt-8 pb-10 text-ink sm:px-10 sm:pt-10"
+      className={READER_CLASSES.article}
     >
-      <div aria-hidden="true" className="deckle-shadow absolute inset-0 -z-10">
-        <div data-paper="plain" className={`reader-paper absolute inset-0 bg-paper ${deckle}`} />
+      {/* A whole sheet of old paper: no torn edge, no burnt border. */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 shadow-[0_2px_6px] shadow-black/35">
+        <div data-paper="plain" className="reader-paper absolute inset-0" />
         {stain !== null && (
-          <span data-paper="stain" className="reader-stain" style={{ left: `${stain.x}%`, top: `${stain.y}%`, rotate: `${stain.turn}deg` }} />
+          <span
+            data-paper="stain"
+            className="reader-stain"
+            style={{
+              left: `${stain.x}%`,
+              top: `${stain.y}%`,
+              rotate: `${stain.turn}deg`,
+            }}
+          />
         )}
-        {status === 'legend' && <div data-paper="aged" className={`absolute inset-0 ${deckle}`} />}
+        {status === 'legend' && <div data-paper="aged" className="absolute inset-0" />}
       </div>
-      <div className="flex flex-col gap-7">
+      <div className={READER_CLASSES.stack}>
         {page.blocks.map((block, blockIndex) => (
           <section key={`${block.heading}-${blockIndex}`}>
-            <h3 className="font-voice text-xs tracking-[0.18em] text-record uppercase">{block.heading}</h3>
-            <div className="mt-2 flex flex-col gap-3 font-record text-[1.0625rem] leading-[1.65] lg:text-[1.125rem]">
+            <h3 className={READER_CLASSES.heading}>{block.heading}</h3>
+            <div className={READER_CLASSES.body}>
               {block.paragraphs.map((paragraph, paragraphIndex) => (
                 <p key={paragraphIndex} data-file-ink>
                   <PortalText text={paragraph} />
@@ -55,9 +66,10 @@ export default function ReaderPage({ id, status, page, index, count, current, re
             </div>
           </section>
         ))}
+        {notes}
         {footer}
       </div>
-      <p aria-hidden="true" className="mt-8 text-right font-voice text-[0.75rem] tracking-[0.14em] text-ink/75 tabular-nums">
+      <p aria-hidden="true" className={READER_CLASSES.count}>
         {index + 1} / {count}
       </p>
     </article>

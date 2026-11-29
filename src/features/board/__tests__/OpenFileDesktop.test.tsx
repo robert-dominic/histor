@@ -108,32 +108,32 @@ describe('the open file fits the screen', () => {
   test('the page does not scroll behind it, and the frame is at most 86% of the screen high', () => {
     renderAt(`${BASE}/files/e-lifeboat`);
     const root = dialog();
-    expect(root.className).toContain('lg:overflow-hidden');
+    expect(root.className).toContain('overflow-hidden');
     expect(root.className).toContain('lg:place-items-center');
     expect(document.documentElement.style.overflow).toBe('hidden');
     const frame = document.querySelector('[data-file="folder"]') as HTMLElement;
-    expect(frame.className).toContain('lg:max-h-[86svh]');
+    expect(frame.className).toContain('lg:h-[min(86svh,60rem)]');
   });
 
-  test('the document is the one thing that scrolls: a thin scrollbar, outside smooth scrolling', () => {
+  test('no page scrolls: the pages are cut to fit instead', () => {
     renderAt(`${BASE}/files/e-lifeboat`);
     const paper = document.querySelector('[data-file="grip"]') as HTMLElement;
-    expect(paper.hasAttribute('data-lenis-prevent')).toBe(true);
-    expect(paper.className).toContain('lg:overflow-y-auto');
-    expect(paper.className).toContain('thin-scroll');
+    expect(paper.className).toContain('overflow-hidden');
+    expect(paper.className).not.toMatch(/overflow-y-auto|thin-scroll/);
+    expect((document.querySelector('[data-file="cover-inside"]') as HTMLElement).className).not.toMatch(/overflow-y-auto|thin-scroll/);
+    expect((dialog() as HTMLElement).className).not.toContain('overflow-y-auto');
     expect(paper.contains(document.querySelector('[data-reader-page]'))).toBe(true);
   });
 });
 
 describe('the open file is big and straight', () => {
-  test('both covers are 80% of the screen wide (at most 75rem), the folder 70% to 86% of the screen high', () => {
+  test('both covers are 80% of the screen wide (at most 75rem), the folder a fixed 86% of the screen high', () => {
     renderAt(`${BASE}/files/e-lifeboat`);
     const frame = document.querySelector('[data-file="frame"]') as HTMLElement;
     expect(frame.className).toContain('lg:w-[min(80vw,75rem)]');
     expect(frame.className).toContain('lg:grid-cols-2');
     const folder = document.querySelector('[data-file="folder"]') as HTMLElement;
-    expect(folder.className).toContain('lg:min-h-[70svh]');
-    expect(folder.className).toContain('lg:max-h-[86svh]');
+    expect(folder.className).toContain('lg:h-[min(86svh,60rem)]');
   });
 
   test('the flight ends at full size and exactly 0°, with nothing left over from the Flip', () => {

@@ -973,25 +973,14 @@ html[data-landing-stage='held'] {
   -webkit-mask: url('../landing/textures/tape.svg') center / 100% 100% no-repeat;
   mask: url('../landing/textures/tape.svg') center / 100% 100% no-repeat;
 }
-/* Mounted, as on the landing's walls: a thin dark frame (blackened wood), then a narrow band of scorched paper. The
-   pages inside are paper, so their text never sits on the burnt band. */
-.evidence-mount {
-  background: url('../landing/textures/paper-burnt.webp') center / 100% 100% no-repeat, #2a1c12;
-  outline: 6px solid #17110c;
+/* The reader's book: the cover and the body are the old folder (dark brown), solid from the first frame. The pages on it
+   are whole sheets of old paper. */
+.reader-folder {
+  background:
+    url('../costume/textures/folder-old.webp') center / cover no-repeat,
+    #2a1c12;
+  outline: 4px solid #17110c;
   outline-offset: 0;
-}
-/* A legend's page is torn across its lower corner (legends are what was torn from the record). */
-[data-file="sheet"][data-status="legend"]::after {
-  content: '';
-  position: absolute;
-  z-index: 3;
-  right: -4%;
-  bottom: -4%;
-  width: 26%;
-  aspect-ratio: 1200 / 976;
-  pointer-events: none;
-  background: url('../landing/textures/tear-line.webp') center / contain no-repeat;
-  opacity: 0.7;
 }
 /* Every sheet of paper on the desk, aged by the same old paper. */
 [data-paper="plain"]::after {
@@ -1138,10 +1127,16 @@ html[data-landing-stage='held'] {
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
 }
 
-/* The reader's pages: aged paper (the old paper laid on more strongly than a plain sheet's 8%, about 20%, multiplied:
-   ink on it stays above 8:1) and a coffee stain on some pages, fixed per page. The stain sits under the text. */
+/* The reader's pages: a whole sheet of old paper (paper-old over solid paper, straight edges), a coffee stain on some pages,
+   fixed per page. The stain sits under the text. Ink on it stays above 8:1. */
+.reader-paper[data-paper="plain"] {
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-paper) 40%, transparent), color-mix(in srgb, var(--color-paper) 40%, transparent)),
+    url('../landing/textures/paper-old.webp') center / cover no-repeat,
+    var(--color-paper);
+}
 .reader-paper[data-paper="plain"]::after {
-  opacity: 0.2;
+  display: none;
 }
 .reader-stain {
   position: absolute;
