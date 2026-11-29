@@ -11,6 +11,7 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { MOTION_QUERIES, QUICK_OUT, tween } from '@/lib/motion';
 import { typeElement } from '@/lib/typewriter';
+import { finishOnPress } from '@/lib/skip-typing';
 import { pauseSmoothScroll, resumeSmoothScroll } from '@/lib/smooth-scroll';
 import { sound } from '@/lib/sound';
 import { emitStoryEvent } from '@/lib/story-events';
@@ -81,7 +82,10 @@ export default function PlayChoice({ title, caseNumber, onChoose }: PlayChoicePr
         if (buttons != null) {
           timeline.to(buttons, { opacity: 1, ...tween('paper.lift') }, (line?.end ?? 0.5) + 0.1);
         }
+        // A click or tap anywhere on the modal finishes all the typing at once.
+        const stopSkip = finishOnPress(rootRef.current, timeline);
         return () => {
+          stopSkip();
           timeline.kill();
           title?.split.revert();
           line?.split.revert();

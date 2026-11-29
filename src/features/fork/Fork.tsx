@@ -14,6 +14,7 @@ import { MOTION_QUERIES, QUICK_OUT, STEP, tween } from '@/lib/motion';
 import { emitStoryEvent } from '@/lib/story-events';
 import type { Fork as ForkData } from '@/types/case';
 import { typeElement, typeLetters } from '@/lib/typewriter';
+import { finishOnPress } from '@/lib/skip-typing';
 import CaseCard from '@/components/CaseCard';
 import StampButton from '@/components/StampButton';
 
@@ -107,7 +108,10 @@ export default function Fork({ fork, caseNumber, filesHref, open, onClose }: For
         }
       });
       timeline.fromTo('[data-fork="choices"]', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, ...tween('paper.lift') }, at);
+      // A click or tap anywhere on the modal finishes all the typing at once.
+      const stopSkip = finishOnPress(root, timeline);
       return () => {
+        stopSkip();
         split?.revert();
         splits.forEach(each => each.revert());
       };

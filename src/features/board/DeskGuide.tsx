@@ -15,6 +15,7 @@ import { hasSeenDeskGuide, isDeskGuideOff, markDeskGuideSeen, setDeskGuideOff } 
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/use-media-query';
 import { MOTION_QUERIES, QUICK_OUT, tween } from '@/lib/motion';
 import { TYPEWRITER, typeElement } from '@/lib/typewriter';
+import { finishOnPress } from '@/lib/skip-typing';
 import CaseCard from '@/components/CaseCard';
 import StampButton from '@/components/StampButton';
 
@@ -141,7 +142,10 @@ export default function DeskGuide({ caseId, caseNumber, intro, threshold, startO
           }
         });
         timeline.call(() => splits.forEach(split => split.revert()), undefined, at);
+        // A click or tap anywhere on the guide finishes all the typing at once.
+        const stopSkip = finishOnPress(panel, timeline);
         return () => {
+          stopSkip();
           timeline.kill();
           splits.forEach(split => split.revert());
         };
