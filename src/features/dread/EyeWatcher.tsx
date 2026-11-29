@@ -32,8 +32,10 @@ export default function EyeWatcher() {
     const input = () => {
       lastInput = performance.now();
     };
-    const inputs = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
-    inputs.forEach(type => window.addEventListener(type, input, { passive: true }));
+    // Captured, so nothing in the page can swallow them; scrolling counts too (the story scrolls itself in autoplay).
+    const inputs = ['pointermove', 'mousemove', 'pointerdown', 'click', 'keydown', 'wheel', 'touchstart', 'touchmove', 'scroll'] as const;
+    inputs.forEach(type => window.addEventListener(type, input, { passive: true, capture: true }));
+    input();
     let forcedFor = '';
     const tick = setInterval(() => {
       const forced = faceForced(window.location.search, import.meta.env.DEV) && forcedFor !== window.location.href;
@@ -62,7 +64,7 @@ export default function EyeWatcher() {
     window.addEventListener('histor:eye-closed', done);
     return () => {
       clearInterval(tick);
-      inputs.forEach(type => window.removeEventListener(type, input));
+      inputs.forEach(type => window.removeEventListener(type, input, { capture: true }));
       window.removeEventListener('histor:eye-closed', done);
     };
   }, []);

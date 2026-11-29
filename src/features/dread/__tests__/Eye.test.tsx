@@ -116,6 +116,41 @@ describe('the face', () => {
     stop();
   });
 
+  test.each(['/case/mary-celeste', '/case/mary-celeste/files', '/case/mary-celeste/report'])(
+    'the normal schedule mounts it on %s without the flag, with its sound, then again',
+    path => {
+      stubMatchMedia();
+      clearScreen();
+      window.history.pushState({}, '', path);
+      const heard: StoryEvent['type'][] = [];
+      const stop = onStoryEvent(event => heard.push(event.type));
+      render(<EyeWatcher />);
+      beActive(EYE.firstAfter + 1);
+      expect(document.querySelector('[data-eye-showing]')).not.toBeNull();
+      expect(heard).toContain('eye');
+      // The fade is gsap's own clock: close it as its end would.
+      act(() => {
+        window.dispatchEvent(new Event('histor:eye-closed'));
+      });
+      beActive(EYE.between[1] + EYE.firstAfter + 6);
+      expect(heard.filter(type => type === 'eye').length).toBeGreaterThanOrEqual(2);
+      stop();
+    },
+  );
+
+  test('scrolling alone (the story playing itself) counts as activity', () => {
+    stubMatchMedia();
+    clearScreen();
+    render(<EyeWatcher />);
+    for (let i = 0; i < EYE.firstAfter + 2; i += 1) {
+      window.dispatchEvent(new Event('scroll'));
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+    }
+    expect(document.querySelector('[data-eye-showing]')).not.toBeNull();
+  });
+
   test('never on the landing page or the credits', () => {
     stubMatchMedia();
     clearScreen();
