@@ -107,28 +107,27 @@ describe('the rank revealed', () => {
 });
 
 describe('the player signs the card', () => {
-  test('"Sign your case file", with "Your name"; optional: with no name the card has no signature', () => {
+  test('"Sign your name", with "Your name"; optional: with no name the card has no signature', () => {
     renderReport();
-    const field = screen.getByLabelText('Sign your case file') as HTMLInputElement;
+    const field = screen.getByLabelText('Sign your name') as HTMLInputElement;
     expect(field.placeholder).toBe('Your name');
     expect(field.value).toBe('');
     expect(reveal().querySelector<HTMLElement>('[data-sign="root"]')!.style.visibility).toBe('hidden');
     expect(reveal().querySelector('canvas')!.getAttribute('aria-label')).not.toContain('Signed');
   });
 
-  test('typing: once the player pauses, the name is on the card and saved; prefilled next time', async () => {
+  test('typing changes nothing until the player presses SIGN THE CERTIFICATE; then the name is on the card and saved', async () => {
     const { unmount } = renderReport();
-    const field = screen.getByLabelText('Sign your case file');
-    fireEvent.change(field, { target: { value: 'Ann' } });
+    const field = screen.getByLabelText('Sign your name');
     fireEvent.change(field, { target: { value: 'Ann  Lee ' } });
-    // Not every keystroke: nothing yet.
     expect(reveal().querySelector('[data-sign="name"]')!.textContent).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: /sign the certificate/i }));
     await waitFor(() => expect(reveal().querySelector('[data-sign="name"]')!.textContent).toBe('Ann Lee'), { timeout: 3000 });
     expect(localStorage.getItem('histor:player-name')).toBe('Ann Lee');
     expect(reveal().querySelector('canvas')!.getAttribute('aria-label')).toContain('This certifies that Ann Lee investigated the Mary Celeste and filed a verdict.');
     unmount();
     renderReport();
-    expect((screen.getByLabelText('Sign your case file') as HTMLInputElement).value).toBe('Ann Lee');
+    expect((screen.getByLabelText('Sign your name') as HTMLInputElement).value).toBe('Ann Lee');
     expect(reveal().querySelector('[data-sign="name"]')!.textContent).toBe('Ann Lee');
   });
 

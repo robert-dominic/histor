@@ -3,7 +3,7 @@
 // reasoning, section by section, and never scores it. Without a verdict, this page sends the user to the board.
 // It lies on the desk as typed paper under a still lamp; the paper sits above the lamp's shadow, fully readable.
 
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
@@ -43,6 +43,10 @@ export default function Report() {
   const location = useLocation();
   const [fresh] = useState(() => (location.state as { fresh?: boolean } | null)?.fresh === true);
   const [narrow, setNarrow] = useState(false);
+  // The report waits until the top text and the certificate have finished appearing, then fades in.
+  const [revealed, setRevealed] = useState(!fresh);
+  const reportRef = useRef<HTMLElement>(null);
+  const revealDone = useCallback(() => setRevealed(true), []);
   // The one jump scare (dread pass, 8): just closed, having relied on a legend, once per completion. The reveal waits
   // for it.
   const [scaring, setScaring] = useState(
@@ -57,12 +61,16 @@ export default function Report() {
 
   useGSAP(
     () => {
-      if (report.verdict === null || typeof window.matchMedia !== 'function') {
+      if (!revealed || report.verdict === null || typeof window.matchMedia !== 'function') {
         return;
       }
       const mm = gsap.matchMedia();
       mm.add(MOTION_QUERIES, context => {
         const reduced = context.conditions?.reduced === true;
+        // The report fades in once the reveal and the certificate are in (at once when it is simply shown).
+        if (fresh) {
+          gsap.fromTo(reportRef.current, { opacity: 0 }, { opacity: 1, ...tween('ink.in') });
+        }
         const timeline = gsap.timeline({ defaults: { ease: MOTION['ink.in'].ease } });
         // The standing is revealed only now: it stamps onto the verdict after a beat.
         timeline.add(stampHit('[data-report="standing"]', { reduced }), 0.6);
@@ -74,7 +82,7 @@ export default function Report() {
         );
       });
     },
-    { scope: rootRef }
+    { scope: rootRef, dependencies: [revealed] }
   );
 
   if (report.verdict === null) {
@@ -107,6 +115,7 @@ export default function Report() {
         closedOn={closedOn}
         fresh={fresh}
         onNarrow={setNarrow}
+        onDone={revealDone}
         onDownloadPdf={() =>
           setPdfNote(
             downloadReportPdf({ caseData, report, rank: caseRank(report), name: loadPlayerName(), date: dayAsDate(closedOn) })
@@ -116,7 +125,7 @@ export default function Report() {
         }
       />
       )}
-      <article className="desk-typed-paper relative z-[21] mx-auto flex max-w-3xl flex-col lg:max-w-6xl gap-8 rounded-[2px] px-5 pt-8 pb-8 text-ink sm:px-10 sm:pt-10">
+      <article ref={reportRef} hidden={!revealed} data-report="article" className="desk-typed-paper relative z-[21] mx-auto flex max-w-3xl flex-col lg:max-w-6xl gap-8 rounded-[2px] px-5 pt-8 pb-8 text-ink sm:px-10 sm:pt-10">
         <h2 id="report-title" className="font-legend text-[clamp(2rem,1.5rem+2vw,3rem)] leading-none">
           Case report
         </h2>

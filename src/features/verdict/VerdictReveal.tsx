@@ -11,6 +11,7 @@ import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 import Quill from '@/components/Quill';
+import StampButton from '@/components/StampButton';
 import CardSignature from '@/features/verdict/CardSignature';
 import { shareLink } from '@/lib/share-link';
 import ShareMenu from '@/features/verdict/ShareMenu';
@@ -22,7 +23,7 @@ import { caseRank, leadingTheories, legendsTrustedCount, verdictComparison } fro
 import type { CaseReport } from '@/lib/case-report';
 import { MOTION, MOTION_QUERIES, STEP, tween } from '@/lib/motion';
 import { createQuillWriter } from '@/lib/quill-writing';
-import { PLAYER_NAME_MAX, loadPlayerName, savePlayerName } from '@/lib/player-name';
+import { PLAYER_NAME_MAX, cleanPlayerName, loadPlayerName, savePlayerName } from '@/lib/player-name';
 import {
   SHARE_CARD,
   copyText,
@@ -63,6 +64,8 @@ interface VerdictRevealProps {
   fresh: boolean;
   /** Asks the lamp to narrow onto the reveal (true), and to open again (false). */
   onNarrow?: (narrow: boolean) => void;
+  /** Called once everything has finished appearing (at once when it is simply shown): the report below may fade in. */
+  onDone?: () => void;
   /** The action bar's Download: the case report as a PDF (Report.tsx). */
   onDownloadPdf?: () => void;
 }
@@ -70,7 +73,7 @@ interface VerdictRevealProps {
 /** How long the Copy icon's tooltip says "Link copied", in ms. */
 const COPIED_FOR_MS = 2000;
 
-export default function VerdictReveal({ report, caseId, title, years, closedOn, fresh, onNarrow, onDownloadPdf }: VerdictRevealProps) {
+export default function VerdictReveal({ report, caseId, title, years, closedOn, fresh, onNarrow, onDone, onDownloadPdf }: VerdictRevealProps) {
   const rootRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [shareNote, setShareNote] = useState('');
@@ -83,6 +86,8 @@ export default function VerdictReveal({ report, caseId, title, years, closedOn, 
     setSignature(name);
     savePlayerName(name);
   }, []);
+  /** The stamp: what is in the field goes onto the certificate (and is kept for next time). */
+  const signCertificate = () => sign(cleanPlayerName(typed));
   const leading = useMemo(() => leadingTheories(report), [report]);
   const comparison = useMemo(() => verdictComparison(report), [report]);
   const rank = useMemo(() => caseRank(report), [report]);
@@ -126,6 +131,7 @@ export default function VerdictReveal({ report, caseId, title, years, closedOn, 
     () => {
       const root = rootRef.current;
       if (root === null || !fresh || typeof window.matchMedia !== 'function') {
+        onDone?.();
         return;
       }
       const mm = gsap.matchMedia();
@@ -133,6 +139,7 @@ export default function VerdictReveal({ report, caseId, title, years, closedOn, 
         if (context.conditions?.reduced === true) {
           onNarrow?.(true);
           emitStoryEvent({ type: 'rank', rank });
+          onDone?.();
           return;
         }
         const splits: SplitText[] = [];
@@ -184,6 +191,7 @@ export default function VerdictReveal({ report, caseId, title, years, closedOn, 
         timeline.call(() => {
           onNarrow?.(false);
           splits.forEach(split => split.revert());
+          onDone?.();
         });
         return () => {
           splits.forEach(split => split.revert());
@@ -288,21 +296,35 @@ export default function VerdictReveal({ report, caseId, title, years, closedOn, 
 
       {/* The shareable card: signed, drawn here, saved or shared from the browser. Nothing is uploaded. */}
       <div data-reveal="share" data-side="share" className="flex w-full flex-col items-center gap-4 lg:items-stretch">
-        <label className="flex w-full max-w-xl flex-col gap-1.5 text-left">
-          <span className="font-voice text-[0.8125rem] tracking-[0.14em] text-night-ink/80 uppercase">Sign your case file</span>
-          <input
-            type="text"
-            name="player-name"
-            data-reveal="name"
-            value={typed}
-            onChange={event => setTyped(event.target.value)}
-            placeholder="Your name"
-            maxLength={PLAYER_NAME_MAX}
-            autoComplete="name"
-            spellCheck={false}
-            className="min-h-11 rounded-sm border border-night-ink/30 bg-night/60 px-3 font-record text-[1.0625rem] text-night-ink placeholder:text-night-ink/45 focus-visible:border-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
-          />
-        </label>
+        {/* Sign your name: a label, a visible signing line with a placeholder, and the stamp that puts the name on the certificate. */}
+        <div data-reveal="signing" className="flex w-full max-w-xl flex-col gap-2 text-left">
+          <label htmlFor="player-name" className="font-voice text-[1rem] tracking-[0.14em] text-night-ink uppercase">
+            Sign your name
+          </label>
+          <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+            <input
+              id="player-name"
+              type="text"
+              name="player-name"
+              data-reveal="name"
+              value={typed}
+              onChange={event => setTyped(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === 'Enter') {
+                  signCertificate();
+                }
+              }}
+              placeholder="Your name"
+              maxLength={PLAYER_NAME_MAX}
+              autoComplete="name"
+              spellCheck={false}
+              className="min-h-12 min-w-[12rem] flex-1 border-0 border-b-2 border-night-ink/70 bg-night/40 px-2 font-legend text-[1.75rem] text-night-ink placeholder:font-voice placeholder:text-[1.0625rem] placeholder:text-night-ink/55 focus-visible:border-brass focus-visible:outline-none"
+            />
+            <StampButton data-reveal="sign" onPress={signCertificate}>
+              Sign the certificate
+            </StampButton>
+          </div>
+        </div>
         {/* The preview, with the pen-written signature over it, in the card's own units. */}
         <div data-reveal="preview" className="relative w-full max-w-xl [container-type:inline-size]">
           <canvas
@@ -313,7 +335,7 @@ export default function VerdictReveal({ report, caseId, title, years, closedOn, 
             aria-label={certificateLabel(model)}
             className="block aspect-[1200/630] w-full rounded-[2px] shadow-lg shadow-black/50"
           />
-          <CardSignature name={typed} onSigned={sign} />
+          <CardSignature name={signature} onSigned={sign} />
         </div>
         {/* No note under the card (quick fixes, 5): the link shows the card itself now. */}
         <p aria-live="polite" data-reveal="share-note" className="min-h-5 font-voice text-[0.8125rem] text-ghost-night">
