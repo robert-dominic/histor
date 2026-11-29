@@ -92,6 +92,37 @@ describe('the jump scare', () => {
     stop();
   });
 
+  test('the swarm: 6 to 10 tinted faces on threads, one eye sound for all, they rise away at the end', () => {
+    stubMatchMedia();
+    const heard: StoryEvent['type'][] = [];
+    const stop = onStoryEvent(event => heard.push(event.type));
+    render(<JumpScare onDone={vi.fn()} />);
+    const scare = document.querySelector<HTMLElement>('[data-scare]')!;
+    const items = [...scare.querySelectorAll<HTMLElement>('[data-swarm="item"]')];
+    expect(items.length).toBeGreaterThanOrEqual(6);
+    expect(items.length).toBeLessThanOrEqual(10);
+    expect(items.every(item => ['sickly-green', 'dim-rust', 'cold-blue'].includes(item.dataset.look ?? ''))).toBe(true);
+    expect(items.every(item => item.querySelector('div.w-px') !== null)).toBe(true);
+    const timeline = gsap.getTweensOf(scare)[0].parent as gsap.core.Timeline;
+    act(() => {
+      timeline.progress(1);
+    });
+    expect(heard.filter(type => type === 'eye').length).toBe(1);
+    stop();
+  });
+
+  test('reduced motion: the swarm hangs still, no drop and no sway, and one eye sound', () => {
+    stubMatchMedia({ reducedMotion: true });
+    const heard: StoryEvent['type'][] = [];
+    const stop = onStoryEvent(event => heard.push(event.type));
+    render(<JumpScare onDone={vi.fn()} />);
+    const items = [...document.querySelectorAll<HTMLElement>('[data-swarm="item"]')];
+    expect(items.length).toBeGreaterThanOrEqual(6);
+    expect(items.every(item => gsap.getTweensOf(item).length === 0)).toBe(true);
+    expect(heard.filter(type => type === 'eye').length).toBe(1);
+    stop();
+  });
+
   test('the sting is the loudest file, still capped', () => {
     const loudest = Math.max(...Object.values(SAMPLES).map(sample => sample.level));
     expect(SAMPLES['jump-sting'].level).toBe(loudest);

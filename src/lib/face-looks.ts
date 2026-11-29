@@ -54,3 +54,30 @@ export function variantStyle(variant: FaceVariant): { transform: string; filter?
     ...(variant.look.filter === '' ? {} : { filter: variant.look.filter }),
   };
 }
+
+/** The legend swarm: 6 to 10 faces hanging from the top of the screen on threads. */
+export const SWARM = { count: [6, 10], height: [64, 150], thread: [30, 260], tilt: 8, stagger: 0.22, swayDegrees: [2, 4] } as const;
+
+export interface SwarmItem {
+  /** Where it hangs across the screen (0 to 1), the thread's length and the face's height (px). */
+  at: number;
+  thread: number;
+  height: number;
+  variant: FaceVariant;
+  sway: number;
+}
+
+export function swarmLayout(random: () => number = Math.random): SwarmItem[] {
+  const count = SWARM.count[0] + Math.min(SWARM.count[1] - SWARM.count[0], Math.floor(random() * (SWARM.count[1] - SWARM.count[0] + 1)));
+  return Array.from({ length: count }, (_, index) => {
+    const variant = pickFaceVariant(random, SWARM_LOOKS);
+    return {
+      // One slot each across the width, with a little jitter, so they spread without piling up.
+      at: (index + 0.15 + random() * 0.7) / count,
+      thread: between(SWARM.thread, random),
+      height: between(SWARM.height, random),
+      variant: { ...variant, scale: 1, tilt: (random() * 2 - 1) * SWARM.tilt },
+      sway: between(SWARM.swayDegrees, random),
+    };
+  });
+}

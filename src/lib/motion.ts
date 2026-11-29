@@ -46,6 +46,9 @@ export type TokenName =
   | 'scroll.chart'
   | 'scroll.question'
   | 'dread.cut'
+  | 'swarm.drop'
+  | 'swarm.rise'
+  | 'swarm.sway'
   | 'dread.progress'
   | 'landing.wordmark'
   | 'landing.pull'
@@ -128,6 +131,10 @@ export const MOTION: Record<TokenName, MotionToken> = {
   'dread.rise': { ease: 'sine.out', duration: 4 },
   /** The eye's lid opening, slowly; and closing. */
   'dread.lid': { ease: 'power2.inOut', duration: 1.4 },
+  /** The legend swarm: each hanging face drops on its thread, rises away at the end, and sways gently. */
+  'swarm.drop': { ease: 'power2.out', duration: 0.7 },
+  'swarm.rise': { ease: 'power2.in', duration: 0.8 },
+  'swarm.sway': { ease: 'sine.inOut', duration: 2.6 },
   /** The eye's one blink. */
   'dread.blink': { ease: 'power2.inOut', duration: 0.18 },
   /** The pupil following the cursor: heavy, a little behind. */

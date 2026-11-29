@@ -27,3 +27,21 @@ describe('face looks', () => {
     expect(variantStyle({ ...v, look: FACE_LOOKS[5] }).filter).toBeUndefined();
   });
 });
+
+describe('the swarm layout', () => {
+  test('6 to 10 faces, tinted looks, spread across the width, in range', async () => {
+    const { swarmLayout, SWARM } = await import('@/lib/face-looks');
+    const counts = new Set<number>();
+    for (let i = 0; i < 200; i += 1) {
+      const items = swarmLayout();
+      counts.add(items.length);
+      expect(items.length).toBeGreaterThanOrEqual(6);
+      expect(items.length).toBeLessThanOrEqual(10);
+      expect(items.every(item => item.variant.look.kind === 'tinted' && item.at > 0 && item.at < 1)).toBe(true);
+      expect(items.every(item => item.height >= SWARM.height[0] && item.height <= SWARM.height[1])).toBe(true);
+      const ats = items.map(item => item.at);
+      expect([...ats].sort((a, b) => a - b)).toEqual(ats);
+    }
+    expect(counts.size).toBeGreaterThan(1);
+  });
+});
