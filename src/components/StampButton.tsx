@@ -14,17 +14,15 @@ interface StampButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>,
 }
 
 export default function StampButton({ onPress, buttonRef, children, className = '', ...rest }: StampButtonProps) {
-  const localRef = useRef<HTMLButtonElement | null>(null);
   const pressed = useRef(false);
 
-  const press = () => {
+  const press = (target: HTMLButtonElement) => {
     if (pressed.current) {
       return;
     }
     pressed.current = true;
     const reduced = typeof window.matchMedia !== 'function' || window.matchMedia(MOTION_QUERIES.reduced).matches;
-    const target = localRef.current;
-    if (reduced || target === null) {
+    if (reduced) {
       emitStoryEvent({ type: 'stamp-hit' });
       onPress();
       return;
@@ -44,18 +42,11 @@ export default function StampButton({ onPress, buttonRef, children, className = 
   return (
     <button
       {...rest}
-      ref={node => {
-        localRef.current = node;
-        if (typeof buttonRef === 'function') {
-          buttonRef(node);
-        } else if (buttonRef != null) {
-          (buttonRef as { current: HTMLButtonElement | null }).current = node;
-        }
-      }}
+      ref={buttonRef}
       type="button"
       data-ui-sound="off"
       data-stamp-button=""
-      onClick={press}
+      onClick={event => press(event.currentTarget)}
       className={`stamp-button ${className}`}
     >
       {children}
