@@ -11,7 +11,6 @@
 // loaded from Google Fonts when the function first needs them (the one network use the rules allow), then kept.
 import { ImageResponse } from '@vercel/og';
 import { createElement, type ReactElement, type ReactNode } from 'react';
-import { MARK_INK, markSvg, markWidth } from '../src/lib/brand';
 import { CERTIFICATE, CERTIFICATE_PAPER, CERT_INK, certificateModel, type CertFace, type CertInput, type CertModel } from '../src/lib/certificate';
 import { SHARE_CASES } from '../src/lib/share-cases';
 import { readShareLink, titleFromCaseId, type SharedResult } from '../src/lib/share-link';
@@ -59,19 +58,11 @@ export function ogCardElement(result: SharedResult, paper = CERTIFICATE_PAPER): 
 
 export function certificateElement(model: CertModel, paper: string): ReactElement {
   const { width, height } = CERTIFICATE;
-  const markW = Math.round(markWidth(model.mark.height));
   const { stamp } = model;
   return el(
     'div',
     { position: 'relative', width, height, backgroundColor: '#0d1317' },
     createElement('img', { src: paper, width, height, 'data-og': 'paper', style: { position: 'absolute', left: 0, top: 0 } }),
-    createElement('img', {
-      src: `data:image/svg+xml,${encodeURIComponent(markSvg(MARK_INK.ink))}`,
-      width: markW,
-      height: model.mark.height,
-      'data-og': 'mark',
-      style: { position: 'absolute', left: model.mark.x, top: model.mark.top },
-    }),
     ...model.texts.map(text => {
       const box: Style =
         text.align === 'center'

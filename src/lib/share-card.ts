@@ -6,7 +6,6 @@
 // hands the file to the browser's share sheet, or copies the text.
 import { RANK_COPY } from '@/lib/ui-copy';
 import type { CaseRank } from '@/lib/case-rank';
-import { MARK_INK, MARK_PATH, MARK_VIEWBOX } from '@/lib/brand';
 import { CERTIFICATE, CERTIFICATE_PAPER, CERT_INK, certificateModel, type CertFace, type CertInput, type CertModel } from '@/lib/certificate';
 
 /** The card's size, in px: the size social sites show a link preview at. */
@@ -134,18 +133,6 @@ export function drawCertificate(context: CanvasRenderingContext2D, model: CertMo
     context.drawImage(paperImage, 0, 0, CERTIFICATE.width, CERTIFICATE.height);
   } else {
     plainSheet(context);
-  }
-  // The small mark before the top line. Where Path2D is missing (tests), it is left out.
-  if (typeof Path2D !== 'undefined') {
-    const { x, top, height } = model.mark;
-    const scale = height / MARK_VIEWBOX[3];
-    context.save();
-    context.translate(x, top);
-    context.scale(scale, scale);
-    context.translate(-MARK_VIEWBOX[0], -MARK_VIEWBOX[1]);
-    context.fillStyle = MARK_INK.ink;
-    context.fill(new Path2D(MARK_PATH), 'evenodd');
-    context.restore();
   }
   const spacing = (px: number) => {
     if ('letterSpacing' in context) {

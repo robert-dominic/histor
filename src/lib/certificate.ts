@@ -61,8 +61,6 @@ export interface CertStamp {
 }
 
 export interface CertModel {
-  /** The Histor mark: the H that starts the top line's word (the line itself reads "ISTOR · CASE FILE"). */
-  mark: { x: number; top: number; height: number };
   texts: CertText[];
   rules: CertRule[];
   stamp: CertStamp;
@@ -154,11 +152,6 @@ export const CERT_UNNAMED = 'an unnamed investigator';
 /** What the certificate says of the case itself: it is never solved. */
 export const CERT_UNSOLVED = 'The case remains unsolved.';
 
-/** The mark's width as a share of its height (brand.ts: 764 by 792). */
-const MARK_ASPECT = 764 / 792;
-/** Where the H's foot sits in the mark's height (brand.ts: the path ends at y 730 of a box from -22 to 770). */
-const MARK_FOOT = (730 + 22) / 792;
-
 /** "The Mary Celeste" reads "the Mary Celeste" in a sentence; "D. B. Cooper" stays as it is. */
 export function certCaseName(title: string): string {
   return title.replace(/^the\s+/i, 'the ');
@@ -176,10 +169,9 @@ export function certificateModel(input: CertInput): CertModel {
   const add = (text: CertText) => texts.push(text);
 
   // The top line: what this is, and its number.
-  // The mark is the H; the typed line is the rest of the word, so it reads HISTOR · CASE FILE.
+  // One line in one font: no mark before it.
   const K = L.kicker;
-  const markWidthPx = Math.round((K.markHeight * MARK_ASPECT) * 10) / 10;
-  add({ key: 'kicker', text: 'ISTOR · CASE FILE', x: L.left + markWidthPx + K.gap, top: L.topLine, size: K.size, face: 'voice', ink: 'muted', align: 'left', tracking: 3 });
+  add({ key: 'kicker', text: 'HISTOR · CASE FILE', x: L.left, top: L.topLine, size: K.size, face: 'voice', ink: 'muted', align: 'left', tracking: 3 });
   add({ key: 'number', text: number, x: L.right, top: L.topLine + 4, size: 17, face: 'voice', ink: 'muted', align: 'right', tracking: 2 });
   // The case, its years.
   add({ key: 'title', text: input.title, x: L.centre, top: L.title.top, size: fitSize(input.title, L.title.size, L.title.max, 'legend'), face: 'legend', ink: 'ink', align: 'center' });
@@ -213,7 +205,6 @@ export function certificateModel(input: CertInput): CertModel {
   const rank = RANK_COPY[input.rank].name.toUpperCase();
   const S = L.stamp;
   return {
-    mark: { x: L.left, top: Math.round((L.topLine + L.kicker.size * L.kicker.baseline - L.kicker.markHeight * MARK_FOOT) * 10) / 10, height: L.kicker.markHeight },
     texts,
     rules: [
       { key: 'signature-line', x1: L.centre - L.signatureLine.half, x2: L.centre + L.signatureLine.half, y: L.signatureLine.y, width: 1, ink: 'ink' },

@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest';
 import { CERT_LAYOUT, CERT_UNSOLVED, certCaseName, certificateLabel, certificateModel } from '@/lib/certificate';
-import { markWidth } from '@/lib/brand';
 
 const model = (name: string | undefined, rejected = false) =>
   certificateModel({ title: 'The Mary Celeste', years: '1872 – 1873', rank: 'investigator', legends: 1, verdict: { title: 'Something unnatural', rejected }, name, date: '2026-11-25' });
@@ -30,26 +29,13 @@ describe('the certificate never says the case was solved', () => {
   });
 });
 
-describe('the mark is the first letter of HISTOR', () => {
-  test('the typed line goes on with ISTOR, starting right after the mark', () => {
+describe('the top line is one line in one font', () => {
+  test('it reads HISTOR · CASE FILE from the left margin, with no mark before it', () => {
     const m = model('Ann Lee');
     const kicker = m.texts.find(text => text.key === 'kicker')!;
-    expect(kicker.text.startsWith('ISTOR')).toBe(true);
-    expect(kicker.text).not.toMatch(/^HISTOR/);
-    expect(m.mark.x).toBe(CERT_LAYOUT.left);
-    // The mark ends where the word begins: no more than a few pixels between them.
-    const gap = kicker.x - (m.mark.x + markWidth(m.mark.height));
-    expect(gap).toBeGreaterThanOrEqual(0);
-    expect(gap).toBeLessThanOrEqual(4);
-  });
-
-  test('the mark stands on the same baseline as the capitals beside it, at the same cap height', () => {
-    const m = model('Ann Lee');
-    const kicker = m.texts.find(text => text.key === 'kicker')!;
-    const K = CERT_LAYOUT.kicker;
-    const foot = m.mark.top + m.mark.height * ((730 + 22) / 792);
-    expect(Math.abs(foot - (kicker.top + kicker.size * K.baseline))).toBeLessThan(0.3);
-    const capH = m.mark.height * ((730 - 18) / 792);
-    expect(Math.abs(capH - kicker.size * K.capHeight)).toBeLessThan(0.5);
+    expect(kicker.text).toBe('HISTOR · CASE FILE');
+    expect(kicker.x).toBe(CERT_LAYOUT.left);
+    expect(kicker.face).toBe('voice');
+    expect('mark' in m).toBe(false);
   });
 });

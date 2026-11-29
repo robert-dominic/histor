@@ -98,18 +98,10 @@ describe('the case report as a PDF', () => {
 });
 
 describe('the Histor mark in the report (quick fixes, 4)', () => {
-  test('the mark is the H of HISTOR: drawn once, at the top left of page one, filled even-odd, with ISTOR beside it', () => {
+  test('the top line is HISTOR · CASE REPORT in one font, with no mark drawn', () => {
     const { pdf } = reportFor({ opened: CASE.evidence.slice(0, CASE.closeThreshold).map(e => e.id), pins: {}, verdict: CASE.theories[0].id });
-    const fills = pdf.match(/ f\*/g) ?? [];
-    expect(fills).toHaveLength(1);
-    const start = pdf.indexOf(' m ');
-    expect(start).toBeGreaterThan(-1);
-    // Its first point is near the top left corner of an A4 page, and the line goes on with ISTOR (never HISTOR).
-    expect(drawn(pdf)).toContain('ISTOR · CASE REPORT');
-    expect(drawn(pdf)).not.toContain('HISTOR · CASE REPORT');
-    const [x, y] = pdf.slice(0, start).split(/\s+/).slice(-2).map(Number);
-    expect(x).toBeLessThan(100);
-    expect(y).toBeGreaterThan(A4.height - 100);
+    expect(pdf.match(/ f\*/g) ?? []).toHaveLength(0);
+    expect(drawn(pdf)).toContain('HISTOR · CASE REPORT');
   });
 
   test('a quadratic curve becomes the matching cubic one', () => {

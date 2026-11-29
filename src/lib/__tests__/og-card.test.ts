@@ -6,7 +6,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import handler, { certificateInput, ogCardElement, readOgRequest } from '../../../api/og';
 import { sharePage } from '../../../api/r';
-import { MARK_PATH } from '@/lib/brand';
 import { certificateModel } from '@/lib/certificate';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -61,17 +60,16 @@ describe('the card image (api/og.ts)', () => {
     });
     const model = certificateModel(input);
     const element = ogCardElement(result, 'paper.jpg');
-    // The sheet first, then the mark, then every text at the model's own top.
+    // The sheet first, then every text at the model's own top.
     expect(byOg(element, 'paper')!.props.src).toBe('paper.jpg');
-    expect(byOg(element, 'mark')!.props.style).toMatchObject({ position: 'absolute', left: model.mark.x, top: model.mark.top });
-    expect(String(byOg(element, 'mark')!.props.src)).toContain(encodeURIComponent(MARK_PATH));
+    expect(byOg(element, 'mark')).toBeNull();
     for (const text of model.texts) {
       const placed = byOg(element, text.key)!;
       expect(placed.props.children, text.key).toBe(text.text);
       expect(placed.props.style, text.key).toMatchObject({ position: 'absolute', top: text.top, fontSize: text.size });
     }
     expect(texts(element)).toEqual(
-      expect.arrayContaining(['ISTOR · CASE FILE', model.number, 'This certifies that', 'Ann Lee', 'investigated the Mary Celeste and filed a verdict.', 'The case remains unsolved.', 'VERDICT', 'Drunken mutiny', 'Against the historians', 'LEGENDS TRUSTED', '2', 'INVESTIGATOR', 'Investigation ended 25 November 2026', 'histor.space'])
+      expect.arrayContaining(['HISTOR · CASE FILE', model.number, 'This certifies that', 'Ann Lee', 'investigated the Mary Celeste and filed a verdict.', 'The case remains unsolved.', 'VERDICT', 'Drunken mutiny', 'Against the historians', 'LEGENDS TRUSTED', '2', 'INVESTIGATOR', 'Investigation ended 25 November 2026', 'histor.space'])
     );
   });
 

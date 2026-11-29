@@ -12,7 +12,6 @@ import { formatCaseYears } from '@/lib/case-years';
 import { A4, COURIER_ADVANCE, PdfDocument, type PdfFont, type Rgb } from '@/lib/pdf';
 import { RANK_COPY } from '@/lib/ui-copy';
 import type { Case, EvidenceStatus, PinTarget } from '@/types/case';
-import { markWidth } from '@/lib/brand';
 import { CERT_UNSOLVED, certCaseName } from '@/lib/certificate';
 
 /** The Ash palette (design.md), as RGB. */
@@ -22,12 +21,8 @@ const MUTED: Rgb = [0x6c, 0x6a, 0x62];
 const RUST: Rgb = [0x9e, 0x33, 0x26];
 const RECORD: Rgb = [0x2b, 0x47, 0x67];
 
-/**
- * The Histor mark at the top of the report is the H of HISTOR: it starts the line, and the typed "ISTOR · CASE REPORT"
- * goes on beside it, its capitals as tall as the H (Courier's capitals are about 0.57 of its size, the mark's H about
- * 0.9 of its height).
- */
-const BRAND = { markHeight: 14, size: 22, gap: 3 } as const;
+/** The top line of the report: one line in one font. */
+const BRAND = { size: 22 } as const;
 
 /** The page's margins and the text's sizes and leading, in points. */
 const PAGE = { margin: 48, foot: 40 } as const;
@@ -153,13 +148,11 @@ class Writer {
     this.y -= 2;
   }
 
-  /** The top line: the Histor mark as the H, then the rest of the word and what this is. */
-  brandLine(rest: string) {
+  /** The top line: the word and what this is, in one font (no mark). */
+  brandLine(text: string) {
     const top = this.y;
-    this.pdf.mark(PAGE.margin, top, BRAND.markHeight, INK);
-    // The H's foot is at 0.95 of the mark's height.
-    this.pdf.text(rest, PAGE.margin + markWidth(BRAND.markHeight) + BRAND.gap, top - BRAND.markHeight * 0.95, 'courier-bold', BRAND.size, INK);
-    this.y -= BRAND.markHeight + 4;
+    this.pdf.text(text, PAGE.margin, top - BRAND.size * 0.8, 'courier-bold', BRAND.size, INK);
+    this.y -= BRAND.size + 2;
   }
 
   /** The case's title, in Times, shrunk to fit one line. */
@@ -196,8 +189,8 @@ export function buildReportPdf({ caseData, report, rank, name, date }: ReportPdf
     }
   };
 
-  // The mark as the H of HISTOR; the case, its years, who investigated, and that the case stays open.
-  writer.brandLine('ISTOR · CASE REPORT');
+  // The top line in one font; the case, its years, who investigated, and that the case stays open.
+  writer.brandLine('HISTOR · CASE REPORT');
   writer.space(4);
   writer.title(caseData.title);
   writer.space(2);

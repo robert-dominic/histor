@@ -11,7 +11,6 @@ import { useInvestigation } from '@/app/InvestigationProvider';
 import Stamp from '@/components/Stamp';
 import DeskSurface from '@/features/board/DeskSurface';
 import Lamp from '@/features/board/Lamp';
-import CaseCredits from '@/features/verdict/CaseCredits';
 import ReportSection from '@/features/verdict/ReportSection';
 import VerdictReveal from '@/features/verdict/VerdictReveal';
 import JumpScare from '@/features/dread/JumpScare';
@@ -328,10 +327,9 @@ export default function Report() {
         </nav>
       </article>
       {/* The PDF is downloaded from the action bar's icon (ui-pass brief, 3); a browser that cannot says so here. */}
-      <p aria-live="polite" className="relative z-[21] mx-auto mt-4 min-h-5 max-w-3xl text-center font-voice text-[0.8125rem] text-ghost-night lg:max-w-6xl">
+      <p aria-live="polite" hidden={!revealed || pdfNote === ''} className="relative z-[21] mx-auto mt-4 min-h-5 max-w-3xl text-center font-voice text-[0.8125rem] text-ghost-night lg:max-w-6xl">
         {pdfNote}
       </p>
-      <CaseCredits playlists={caseData.theme.playlists} />
       <Lamp still narrow={narrow} />
     </main>
   );
