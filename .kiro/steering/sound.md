@@ -16,7 +16,7 @@ inclusion: always
 - **The hook and the question screen sound the same:** the `question` loop plays underneath (from the hook screen's first line, and from the question screen's), and `question-pulse` plays as each line appears (`hook-line`, `question-line`). The generated sea and wind (`hook-ambience.ts`) and the four dread stingers (`dread-1` to `dread-4`, the `hook` events, `HOOK_SOUNDS`, `StorySection.hookSound`) are gone.
 - **Chapters:** the pen's scratch while a chapter title is written (`pen`, throttled to `SOUND.penTicksPerSecond`). The story's text itself appears silently, and so does the picture's crossfade.
 - **The file reader** opens and closes with the `click` (`reader`), both ways, like a modal; each page turn is a soft paper sound (`page-turn`: `file-pickup`, quieter, its pitch a little up going on and down going back). Its arrows and its own links are `data-ui-sound="off"`, so there is no second click.
-- **The chapter cards** write the chapter's number and title with the pen (`pen`, throttled as always).
+- **No chapter cards:** a chapter's heading is written with the pen as it scrolls into view (`pen`, throttled as always).
 - **Modals** (the play modal, the closing modal, the ? guide, the popovers) open with the `click`, and their text types in with `typewriter-key` (throttled to `SOUND.typeKeysPerSecond`). Closing is silent. The `modal` whoosh file is removed everywhere.
 - **The header's sound button mutes everything:** the effects, the narrator and the story's music.
 - Kept as before: the stamp, the file sounds, the eye, the murmur, the creak, the heartbeat, the rank's ding, the jump sting.
