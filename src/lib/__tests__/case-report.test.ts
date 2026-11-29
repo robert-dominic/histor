@@ -125,8 +125,8 @@ describe('buildCaseReport: the worked example (verdict "She was sinking")', () =
     );
   });
 
-  test('legends trusted: none here, since the legend pinned to a theory was never opened (it stays sealed)', () => {
-    expect(report.legendsTrusted).toStrictEqual([]);
+  test('legends trusted: the legend pinned to a theory counts although it was never opened, marked unread', () => {
+    expect(report.legendsTrusted.map(entry => [entry.evidenceId, entry.read])).toStrictEqual([['e-legend-breakfast', 'unread']]);
   });
 
   test('legends trusted: an opened legend pinned to a theory, with where it came from', () => {
@@ -137,6 +137,7 @@ describe('buildCaseReport: the worked example (verdict "She was sinking")', () =
         title: evidence('e-legend-breakfast').title,
         theoryId: 't-sinking',
         origin: legendOrigin('e-legend-breakfast'),
+        read: 'read',
       },
     ]);
   });
@@ -189,6 +190,7 @@ describe('buildCaseReport: no verdict', () => {
         title: evidence('e-legend-cursed').title,
         theoryId: 't-fraud',
         origin: legendOrigin('e-legend-cursed'),
+        read: 'read',
       },
     ]);
     expect(report.historiansStand.theories).toHaveLength(maryCeleste.theories.length);

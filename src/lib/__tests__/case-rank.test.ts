@@ -46,11 +46,11 @@ describe('caseRank', () => {
     expect(caseRank(reportFor(rejected.id, 2))).toBe('deckhand');
   });
 
-  test('a legend pinned without being opened was never trusted: it does not count', () => {
+  test('a legend pinned without being opened still counts: it was relied on, unread', () => {
     const state: InvestigationState = { opened: [], pins: { [legends[0].id]: rejected.id, [legends[1].id]: rejected.id }, verdict: rejected.id };
     const report = buildCaseReport(CASE, state);
-    expect(legendsTrustedCount(report)).toBe(0);
-    expect(caseRank(report)).toBe('investigator');
+    expect(legendsTrustedCount(report)).toBe(2);
+    expect(caseRank(report)).toBe('deckhand');
   });
 
   test('every rank has a name and one short line', () => {

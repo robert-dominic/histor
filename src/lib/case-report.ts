@@ -67,6 +67,8 @@ export interface LegendTrustedEntry {
   /** The theory the user pinned this legend to. */
   theoryId: string;
   origin: string;
+  /** Whether the player read the file before pinning it. A legend pinned from the floor, unread, still counts. (A word, not a boolean: the report is a mirror, not a grade.) */
+  read: 'read' | 'unread';
 }
 
 export interface TheoryStandingEntry {
@@ -199,9 +201,10 @@ export function buildCaseReport(caseData: Case, state: InvestigationState): Case
       if (chosen !== null && target === chosen.id) {
         reliedOn.push({ evidenceId, title, status: shown, reading });
       }
-      // Only an opened file can be known as a legend: a sealed one never says what it is.
-      if (evidence.status === 'legend' && target !== 'none' && opened.has(evidenceId)) {
-        legendsTrusted.push({ evidenceId, title, theoryId: target, origin: evidence.origin });
+      // A legend pinned to a theory is a legend trusted, read or not: the case is closed, so the report may now say what
+      // it was (on the desk, a sealed file never does). Pinned to "None of them" it is not relied on.
+      if (evidence.status === 'legend' && target !== 'none') {
+        legendsTrusted.push({ evidenceId, title, theoryId: target, origin: evidence.origin, read: opened.has(evidenceId) ? 'read' : 'unread' });
       }
     }
 

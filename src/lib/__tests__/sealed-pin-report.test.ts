@@ -1,7 +1,8 @@
 // src/lib/__tests__/sealed-pin-report.test.ts
 // A sealed file can be pinned without opening it (desk-fixes item 2). The case report is unchanged by that: a
 // sealed pin is read by historians the same way, but its status stays sealed (night-run 2.4): the report shows it as
-// unopened, the file still counts as never opened, and it never counts against the verdict or as a legend trusted.
+// unopened, the file still counts as never opened, and it never counts against the verdict. A sealed legend pinned as support is a legend trusted all the same: the case is
+// closed by then, and the report may say what it was.
 import { describe, expect, test } from 'vitest';
 import maryCeleste from '@/cases/mary-celeste/case';
 import { buildCaseReport } from '@/lib/case-report';
@@ -35,11 +36,13 @@ describe('the case report with a sealed pin', () => {
     expect(asOpened.reliedOn.find(entry => entry.evidenceId === sealed.id)?.status).toBe(sealed.status);
   });
 
-  test('a sealed legend is not counted as a legend trusted: that would give its status away', () => {
+  test('a sealed legend pinned as support is a legend trusted, marked unread; pinned to "None of them" it is not', () => {
     const legend = CASE.evidence.find(evidence => evidence.status === 'legend' && !threshold.includes(evidence.id))!;
     const theory = CASE.theories[0].id;
     const report = buildCaseReport(CASE, { opened: threshold, pins: { [legend.id]: theory }, verdict: theory });
-    expect(report.legendsTrusted).toEqual([]);
+    expect(report.legendsTrusted).toEqual([expect.objectContaining({ evidenceId: legend.id, theoryId: theory, read: 'unread' })]);
+    expect(buildCaseReport(CASE, { opened: threshold, pins: { [legend.id]: 'none' }, verdict: theory }).legendsTrusted).toEqual([]);
+    expect(buildCaseReport(CASE, { opened: [...threshold, legend.id], pins: { [legend.id]: theory }, verdict: theory }).legendsTrusted[0]?.read).toBe('read');
   });
 
   test('a never-opened entry carries no status', () => {

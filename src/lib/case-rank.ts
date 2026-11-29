@@ -7,7 +7,7 @@ import { RANK_COPY, REVEAL_COPY } from '@/lib/ui-copy';
 
 export type CaseRank = keyof typeof RANK_COPY;
 
-/** How many legends the player trusted: legends they opened and pinned to a theory as support. */
+/** How many legends the player trusted: legends pinned to a theory as support, opened or not. */
 export function legendsTrustedCount(report: CaseReport): number {
   return report.legendsTrusted.length;
 }

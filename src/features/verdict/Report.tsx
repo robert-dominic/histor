@@ -256,6 +256,11 @@ export default function Report() {
                     <span className="font-voice text-[0.8125rem] tracking-[0.06em] text-ink/75">Where it came from: </span>
                     {entry.origin}
                   </p>
+                  {entry.read === 'unread' && (
+                    <p data-report="legend-unread" className="mt-1 font-voice text-[0.8125rem] text-ink/75">
+                      You never opened this file. You pinned it unread.
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
