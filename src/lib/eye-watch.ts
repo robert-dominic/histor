@@ -1,15 +1,15 @@
 // src/lib/eye-watch.ts
-// When and where the face appears. Often enough to be seen: about every 20 to 40 seconds of activity (the first after
-// 20), for 3 to 5 seconds, then it fades. Activity is time with the page in view and the player doing something (an
-// input in the last 15 seconds), so it never opens on an idle screen. Where: on the story pages and the desk, peeking
-// from a random edge of the screen (left, right, top or bottom, near a corner), in a place with no text and no
-// control under it, and never while a modal (an open file included) is up. Pure parts, tested.
+// When and where the face appears. Often: about every 12 to 20 seconds of activity (the first after 8), for 3 to 5
+// seconds, then it fades. Activity is time with the page in view and the player doing something (an input in the last
+// 15 seconds), so it never opens on an idle screen. Where: any /case/ page, peeking from a random edge of the screen
+// (left, right, top or bottom, near a corner), over the floor, the board's edges or the story's picture alike; it only
+// keeps away from an open file or any modal. In development, ?face=now shows it at once. Pure parts, tested.
 
 export const EYE = {
   /** Seconds of activity before the first face. */
-  firstAfter: 20,
+  firstAfter: 8,
   /** Seconds of activity between two faces. */
-  between: [20, 40],
+  between: [12, 20],
   /** An input this recent (s) counts as activity. */
   activeWithin: 15,
   /** How long it stays, from the start of its fade-in to the start of its fade-out (s). */
@@ -63,6 +63,11 @@ export function eyeDue(activeSeconds: number, nextAt: number): boolean {
 export function nextEyeAt(now: number, random: () => number = Math.random): number {
   const [low, high] = EYE.between;
   return now + low + random() * (high - low);
+}
+
+/** Development only: `?face=now` in the address asks for the face straight away (never in a production build). */
+export function faceForced(search: string, dev: boolean): boolean {
+  return dev && new URLSearchParams(search).get('face') === 'now';
 }
 
 const CONTROL = 'a[href], button, input, select, textarea, [role="button"], [role="link"], [role="menuitem"], [tabindex]:not([tabindex="-1"]), [data-portal-trigger]';

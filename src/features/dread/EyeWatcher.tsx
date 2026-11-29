@@ -1,14 +1,15 @@
 // src/features/dread/EyeWatcher.tsx
-// The face. Every 20 to 40 seconds of activity (eye-watch.ts), on the story pages and the desk, it peeks in from a
-// random edge of the screen (left, right, top or bottom, near a corner) for 3 to 5 seconds, then fades away. It is the
-// whole picture, clear, its eye holes and mouth glowing faintly from inside and its eyes following the cursor. Never
-// over text or a control, and never while a modal (an open file, a guide, a card) is up. The eye sound comes with it.
+// The face. Every 12 to 20 seconds of activity (the first after 8; eye-watch.ts), on any /case/ page, it peeks in from
+// a random edge of the screen (left, right, top or bottom, near a corner) for 3 to 5 seconds, then fades away. It is
+// the whole picture, clear, its eye holes and mouth glowing faintly from inside and its eyes following the cursor. It
+// may lie over the floor, the board or the story's picture; it never appears while a modal (an open file, a guide, a
+// card) is up. In development, ?face=now shows it at once. The eye sound comes with it.
 // Under reduced motion it never appears. A one-second timer counts activity; nothing runs between appearances.
 import { isLoading } from '@/lib/loading';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import Face from '@/features/dread/Face';
-import { EYE, boxIsClear, eyePlacement, eyeDue, nextEyeAt, slideFrom, type EyePlacement } from '@/lib/eye-watch';
+import { EYE, eyePlacement, eyeDue, faceForced, nextEyeAt, slideFrom, type EyePlacement } from '@/lib/eye-watch';
 import { MOTION_QUERIES, tween } from '@/lib/motion';
 import { emitStoryEvent } from '@/lib/story-events';
 
@@ -33,7 +34,16 @@ export default function EyeWatcher() {
     };
     const inputs = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
     inputs.forEach(type => window.addEventListener(type, input, { passive: true }));
+    let forcedFor = '';
     const tick = setInterval(() => {
+      const forced = faceForced(window.location.search, import.meta.env.DEV) && forcedFor !== window.location.href;
+      if (forced && !open && onCasePage() && !isLoading() && document.querySelector('[aria-modal="true"]') === null) {
+        forcedFor = window.location.href;
+        open = true;
+        nextAt = nextEyeAt(active);
+        setShowing(eyePlacement({ width: window.innerWidth, height: window.innerHeight }));
+        return;
+      }
       if (document.visibilityState === 'hidden' || isLoading() || performance.now() - lastInput > EYE.activeWithin * 1000) {
         return;
       }
@@ -42,16 +52,9 @@ export default function EyeWatcher() {
         return;
       }
       const viewport = { width: window.innerWidth, height: window.innerHeight };
-      // A few tries at a random edge; the first place with nothing to read or press under it.
-      for (let attempt = 0; attempt < 8; attempt += 1) {
-        const place = eyePlacement(viewport);
-        if (boxIsClear(new DOMRect(place.left, place.top, EYE.width, EYE.height), () => false)) {
-          open = true;
-          nextAt = nextEyeAt(active);
-          setShowing(place);
-          return;
-        }
-      }
+      open = true;
+      nextAt = nextEyeAt(active);
+      setShowing(eyePlacement(viewport));
     }, 1000);
     const done = () => {
       open = false;

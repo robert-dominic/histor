@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // src/features/dread/__tests__/Eye.test.tsx
-// The face: every 20 to 40s of activity, 3 to 5s, peeking from a random edge on the story pages and the desk, where
+// The face: every 12 to 20s of activity, 3 to 5s, peeking from a random edge on the story pages and the desk, where
 // nothing is read or pressed and no modal is up; with its sound; never under reduced motion. The case data's
 // eyeZones are still validated.
 import { act, cleanup, render } from '@testing-library/react';
@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import maryCeleste from '@/cases/mary-celeste/case';
 import EyeWatcher from '@/features/dread/EyeWatcher';
 import gsap from 'gsap';
-import { EYE, boxIsClear, eyeDue, eyePlacement, nextEyeAt, slideFrom } from '@/lib/eye-watch';
+import { EYE, boxIsClear, eyeDue, faceForced, eyePlacement, nextEyeAt, slideFrom } from '@/lib/eye-watch';
 import { onStoryEvent, type StoryEvent } from '@/lib/story-events';
 import { validateCase } from '@/lib/validate-case';
 import { stubMatchMedia } from '@/test/match-media';
@@ -40,13 +40,13 @@ function beActive(seconds: number) {
 }
 
 describe('when', () => {
-  test('never in the first 20 seconds of activity, then 20 to 40 seconds apart', () => {
+  test('never in the first 8 seconds of activity, then 12 to 20 seconds apart', () => {
     expect(eyeDue(EYE.firstAfter - 1, 0)).toBe(false);
     expect(eyeDue(EYE.firstAfter, 0)).toBe(true);
     for (let i = 0; i < 50; i += 1) {
       const next = nextEyeAt(100);
-      expect(next).toBeGreaterThanOrEqual(120);
-      expect(next).toBeLessThanOrEqual(140);
+      expect(next).toBeGreaterThanOrEqual(112);
+      expect(next).toBeLessThanOrEqual(120);
     }
     expect(eyeDue(110, nextEyeAt(100, () => 0))).toBe(false);
   });
@@ -125,7 +125,7 @@ describe('the face', () => {
     expect(document.querySelector('[data-eye-showing]')).toBeNull();
   });
 
-  test('never while a modal is open, never over text or a control', () => {
+  test('never while a modal is open, but it may lie over text or a control', () => {
     stubMatchMedia();
     clearScreen();
     const dialog = document.createElement('div');
@@ -138,7 +138,19 @@ describe('the face', () => {
     const button = document.createElement('button');
     (document as unknown as { elementsFromPoint: () => Element[] }).elementsFromPoint = () => [button];
     beActive(EYE.firstAfter + 30);
-    expect(document.querySelector('[data-eye-showing]')).toBeNull();
+    expect(document.querySelector('[data-eye-showing]')).not.toBeNull();
+  });
+
+  test('?face=now forces it at once in development only', () => {
+    expect(faceForced('?face=now', true)).toBe(true);
+    expect(faceForced('?face=now', false)).toBe(false);
+    expect(faceForced('?face=later', true)).toBe(false);
+    stubMatchMedia();
+    clearScreen();
+    window.history.pushState({}, '', `${window.location.pathname}?face=now`);
+    render(<EyeWatcher />);
+    beActive(2);
+    expect(document.querySelector('[data-eye-showing]')).not.toBeNull();
   });
 
   test('never under reduced motion', () => {
