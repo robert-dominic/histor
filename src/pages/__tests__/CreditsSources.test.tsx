@@ -55,11 +55,11 @@ describe('/credits', () => {
     }
   });
 
-  test('each image credit once; the music only while it plays', () => {
+  test('each image credit once; the case's story music only while it plays (its desk tracks ship, so they are always credited)', () => {
     const credits = caseCredits(maryCeleste);
     const keys = credits.images.map(line => `${line.what}|${line.credit}`);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(credits.music).toEqual([]);
+    expect(credits.music.map(line => line.what)).toEqual((maryCeleste.theme.playlists?.desk ?? []).map(track => track.title));
   });
 });
 

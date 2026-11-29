@@ -30,7 +30,8 @@ export function caseCredits(caseData: Case): CaseCreditGroup {
     ...caseData.story.flatMap(section => (section.image === undefined ? [] : [{ what: section.heading, credit: storyImageCredit(section.image) }])),
     ...caseData.references.flatMap(reference => (reference.image === undefined ? [] : [{ what: reference.label, credit: storyImageCredit(reference.image) }])),
   ];
-  const tracks = MUSIC_ENABLED ? [...(caseData.theme.playlists?.story ?? []), ...(caseData.theme.playlists?.desk ?? [])] : [];
+  // The desk tracks ship with the app even while the case music is off, so they are always credited.
+  const tracks = [...(MUSIC_ENABLED ? (caseData.theme.playlists?.story ?? []) : []), ...(caseData.theme.playlists?.desk ?? [])];
   const music = tracks
     .filter((track, index, all) => all.findIndex(other => other.src === track.src) === index)
     .map(track => ({ what: track.title, credit: track.credit }));
@@ -44,6 +45,12 @@ export function caseCredits(caseData: Case): CaseCreditGroup {
 }
 
 /** The app's own credits: the faces, where the sound and the music come from, the libraries (licences from each package). */
+/** Every sound effect file in public/audio/sfx, each credited (a test holds this list to the folder). */
+export const SFX_FILES = [
+  'click', 'creak', 'eye', 'file-drop', 'file-open', 'file-pickup', 'heartbeat', 'jump-sting', 'murmur', 'pin',
+  'question-pulse', 'question', 'room-tone', 'stamp', 'typewriter-ding', 'typewriter-key',
+] as const;
+
 export const APP_CREDITS: { heading: string; lines: CreditLine[] }[] = [
   {
     heading: 'Fonts',
@@ -51,12 +58,15 @@ export const APP_CREDITS: { heading: string; lines: CreditLine[] }[] = [
       { what: 'Grenze Gotisch', credit: 'Omnibus-Type, via Google Fonts (SIL Open Font License)' },
       { what: 'Old Standard TT', credit: 'Alexey Kryukov, via Google Fonts (SIL Open Font License)' },
       { what: 'Special Elite', credit: 'Astigmatic, via Google Fonts (Apache License 2.0)' },
+      { what: 'Caveat (the sea chart\'s handwriting)', credit: 'Impallari Type, via Google Fonts (SIL Open Font License)' },
     ],
   },
   {
     heading: 'Sound and music',
     lines: [
       { what: 'Sound effects', credit: 'Mixkit (mixkit.co): no attribution required, credited as good practice' },
+      ...SFX_FILES.map(name => ({ what: `Effect · ${name}`, credit: 'Recording from Mixkit (mixkit.co/free-sound-effects), Mixkit Sound Effects Free License' })),
+      { what: 'Effect · pen scratch', credit: 'Generated in code for Histor (no recording)' },
       { what: 'Music', credit: 'Quiet playlists: the landing page (once the music button is pressed) and, for each case, its own story playlist (after the hook). The header\'s sound button mutes them.' },
       ...LANDING_PLAYLIST.map(track => ({ what: `Landing music · ${track.title}`, credit: track.credit })),
       ...allStoryTracks().map(({ caseId, track }) => ({ what: `Story music · ${caseId} · ${track.title}`, credit: track.credit })),
@@ -73,7 +83,7 @@ export const APP_CREDITS: { heading: string; lines: CreditLine[] }[] = [
     lines: [
       { what: 'Old paper (paper-old)', credit: 'Image by Gerd Altmann from Pixabay (Pixabay Content License)' },
       { what: 'Tear line (tear-line)', credit: 'Image by BRRT from Pixabay, image 5033206 (Pixabay Content License)' },
-      { what: 'Torn edge (torn-edge)', credit: 'Image by Clker-Free-Vector-Images from Pixabay, image 35818 (Pixabay Content License)' },
+      { what: 'Torn edge (torn-edge, torn-edge-landscape)', credit: 'Image by Clker-Free-Vector-Images from Pixabay, image 35818 (Pixabay Content License)' },
       { what: 'Torn frame (frame-torn)', credit: 'Image by H G from Pixabay, image 7353779 (Pixabay Content License)' },
       { what: 'Tape (tape)', credit: 'Image by OpenClipart-Vectors from Pixabay, image 145367 (Pixabay Content License)' },
       { what: 'Burnt paper (paper-burnt)', credit: 'Image by Susann Mielke from Pixabay, image 1162429 (Pixabay Content License)' },
@@ -83,6 +93,15 @@ export const APP_CREDITS: { heading: string; lines: CreditLine[] }[] = [
       { what: 'Cork board (cork-board)', credit: 'Image by Stefan Schweihofer from Pixabay, image 1072366 (Pixabay Content License)' },
       { what: 'Desk wood (desk-wood)', credit: 'Image by Leonhard Niederwimmer from Pixabay, image 6380185 (Pixabay Content License)' },
       { what: 'The face (face)', credit: 'Image by Ralph from Pixabay, image 2805137 (Pixabay Content License)' },
+    ],
+  },
+  {
+    // Made for Histor: the logo and the H mark (public/brand, the favicons, the touch and preview images) and the
+    // certificate's paper (scripts/certificate-paper.mjs, from the old-paper texture above).
+    heading: 'Made for Histor',
+    lines: [
+      { what: 'The Histor logo and H mark (brand, favicon, icon-192, icon-512, apple-touch-icon, og-default)', credit: 'Designed for Histor by Robert' },
+      { what: 'Certificate paper (certificate-paper)', credit: 'Made for Histor by script, from the old paper texture (Image by Gerd Altmann from Pixabay, Pixabay Content License)' },
     ],
   },
   {
