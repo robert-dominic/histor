@@ -9,9 +9,23 @@ const rule = (selector: string) => {
   return at === -1 ? '' : section.slice(at, section.indexOf('}', at));
 };
 
+describe('the reader\'s pages and book', () => {
+  it('has whole sheets of old paper on a dark old folder: no torn edge, no burnt border, no tear', () => {
+    const folder = css.slice(css.indexOf('.reader-folder {'), css.indexOf('}', css.indexOf('.reader-folder {')));
+    expect(folder).toContain('costume/textures/folder-old.webp');
+    const paper = css.slice(css.indexOf('.reader-paper[data-paper="plain"] {'), css.indexOf('}', css.indexOf('.reader-paper[data-paper="plain"] {')));
+    expect(paper).toContain('landing/textures/paper-old.webp');
+    for (const text of [folder, paper]) {
+      expect(text).not.toMatch(/paper-burnt|tear-line|torn-edge|mask/);
+    }
+    expect(css).not.toContain('evidence-mount');
+    expect(css).not.toMatch(/\[data-file="sheet"\]\[data-status="legend"\]::after/);
+  });
+});
+
 describe('the evidence look on the desk', () => {
-  it('reuses the landing textures: paper-old, paper-burnt, tape and tear-line', () => {
-    for (const texture of ['paper-old.webp', 'paper-burnt.webp', 'tape.svg', 'tear-line.webp']) {
+  it('reuses the landing textures: paper-old and tape', () => {
+    for (const texture of ['paper-old.webp', 'tape.svg']) {
       expect(section).toContain(`landing/textures/${texture}`);
     }
   });
