@@ -86,11 +86,6 @@ export default function Folder({ evidence, number, href, opened, pin }: FolderPr
           )}
         </span>
         {marks.fixing === 'tape' && <span aria-hidden="true" data-folder="tape" className="desk-folder-tape" style={{ rotate: `${marks.tilt}deg` }} />}
-        {marks.fixing === 'strip' && (
-          <span aria-hidden="true" data-folder="strip" className="desk-folder-strip" style={{ rotate: `${-marks.tilt / 4}deg` }}>
-            <span className="desk-pin absolute top-1/2 left-1 size-1.5 -translate-y-1/2 rounded-full" />
-          </span>
-        )}
       </Link>
       {pin !== undefined && (
         // Shown while the file (or its menu) has focus; reachable with Tab from the file.

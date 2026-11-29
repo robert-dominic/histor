@@ -1,6 +1,6 @@
 // src/features/board/HangingTab.tsx
 // A pinned file, hanging beneath its theory note (or lying in the set-aside tray) as a small folder tab: its
-// number and title, and a brass pin where its thread ends.
+// number and title, and a strip of tape where its thread ends.
 // Tapping the tab shows the historians' slip clipped beneath it: how historians read this pin, and a link that
 // opens the file again (D2). The desk opens the slip of the file just pinned by itself, until the next action.
 
@@ -81,9 +81,9 @@ export default function HangingTab({ evidence, number, href, reading, slipOpen, 
         className="desk-folder-old relative flex w-full items-baseline gap-2 rounded-t-[3px] rounded-b-[1px] px-3 pt-3.5 pb-2 text-left text-ink shadow-md shadow-black/60 outline-offset-2 transition-[scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brass active:scale-[0.97]"
         style={{ rotate: `${rotate}deg` }}
       >
-        {/* Taped to the board; the red thread ends at the pin on top of the tape. */}
+        {/* Taped to the board; the red thread ends at this point on the tape (nothing is drawn: no pin). */}
         <span aria-hidden="true" data-board="tab-tape" className="desk-folder-tape" style={{ top: '-0.2rem', right: 'auto', left: '0.5rem', rotate: `${-rotate * 3 - 4}deg` }} />
-        <span aria-hidden="true" data-board="tab-pin" className="desk-pin absolute top-1 left-4 size-2 rounded-full" />
+        <span aria-hidden="true" data-board="tab-pin" className="absolute top-1 left-4 size-2" />
         <span className="font-voice text-[0.6875rem] tracking-[0.14em] text-ink/80 tabular-nums">
           <span className="sr-only">File </span>
           {number}

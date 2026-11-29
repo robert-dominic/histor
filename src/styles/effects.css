@@ -1111,18 +1111,6 @@ html[data-landing-stage='held'] {
   -webkit-mask: url('../landing/textures/tape.svg') center / 100% 100% no-repeat;
   mask: url('../landing/textures/tape.svg') center / 100% 100% no-repeat;
 }
-.desk-folder-strip {
-  position: absolute;
-  z-index: 3;
-  bottom: 0.7rem;
-  left: -0.3rem;
-  width: 2.4rem;
-  height: 0.7rem;
-  pointer-events: none;
-  background: color-mix(in srgb, var(--color-paper) 85%, var(--color-brass));
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
-}
-
 /* The reader's pages: a whole sheet of old paper (paper-old over solid paper, straight edges), a coffee stain on some pages,
    fixed per page. The stain sits under the text. Ink on it stays above 8:1. */
 .reader-paper[data-paper="plain"] {

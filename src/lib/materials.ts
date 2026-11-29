@@ -22,8 +22,8 @@ export function paperMarks(id: string): { ring: { x: number; y: number } | null;
 export interface FolderMarks {
   /** A coffee stain on about two in five folders: where (percent from the top left) and how it is turned. */
   stain: { x: number; y: number; turn: number } | null;
-  /** What holds it: a strip of tape across the top right corner, a pinned strip of paper, or nothing. */
-  fixing: 'tape' | 'strip' | null;
+  /** What holds it: a strip of tape across the top right corner, or nothing (never a pin). */
+  fixing: 'tape' | null;
   /** The fixing's tilt, in degrees. */
   tilt: number;
 }
@@ -31,7 +31,7 @@ export interface FolderMarks {
 export function folderMarks(id: string): FolderMarks {
   const stain = hashUnit(id, 'f-stain') < 0.4 ? { x: 30 + hashUnit(id, 'f-stain-x') * 55, y: 30 + hashUnit(id, 'f-stain-y') * 55, turn: Math.floor(hashUnit(id, 'f-stain-r') * 360) } : null;
   const pick = hashUnit(id, 'f-fix');
-  return { stain, fixing: pick < 0.35 ? 'tape' : pick < 0.6 ? 'strip' : null, tilt: 28 + Math.floor(hashUnit(id, 'f-tilt') * 24) };
+  return { stain, fixing: pick < 0.6 ? 'tape' : null, tilt: 28 + Math.floor(hashUnit(id, 'f-tilt') * 24) };
 }
 
 /** A coffee stain on a page of the reader: about three pages in five, fixed per page by a seeded pick (run C, 4). */
