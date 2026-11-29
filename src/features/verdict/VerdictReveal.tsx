@@ -11,7 +11,6 @@ import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 import Quill from '@/components/Quill';
-import StampButton from '@/components/StampButton';
 import CardSignature from '@/features/verdict/CardSignature';
 import { shareLink } from '@/lib/share-link';
 import ShareMenu from '@/features/verdict/ShareMenu';
@@ -86,8 +85,6 @@ export default function VerdictReveal({ report, caseId, title, years, closedOn, 
     setSignature(name);
     savePlayerName(name);
   }, []);
-  /** The stamp: what is in the field goes onto the certificate (and is kept for next time). */
-  const signCertificate = () => sign(cleanPlayerName(typed));
   const leading = useMemo(() => leadingTheories(report), [report]);
   const comparison = useMemo(() => verdictComparison(report), [report]);
   const rank = useMemo(() => caseRank(report), [report]);
@@ -296,7 +293,7 @@ export default function VerdictReveal({ report, caseId, title, years, closedOn, 
 
       {/* The shareable card: signed, drawn here, saved or shared from the browser. Nothing is uploaded. */}
       <div data-reveal="share" data-side="share" className="flex w-full flex-col items-center gap-4 lg:items-stretch">
-        {/* Sign your name: a label, a visible signing line with a placeholder, and the stamp that puts the name on the certificate. */}
+        {/* Sign your name: a label, and a visible signing line with a placeholder; the name goes onto the certificate as it is typed. */}
         <div data-reveal="signing" className="flex w-full max-w-xl flex-col gap-2 text-left">
           <label htmlFor="player-name" className="font-voice text-[1rem] tracking-[0.14em] text-night-ink uppercase">
             Sign your name
@@ -308,11 +305,9 @@ export default function VerdictReveal({ report, caseId, title, years, closedOn, 
               name="player-name"
               data-reveal="name"
               value={typed}
-              onChange={event => setTyped(event.target.value)}
-              onKeyDown={event => {
-                if (event.key === 'Enter') {
-                  signCertificate();
-                }
+              onChange={event => {
+                setTyped(event.target.value);
+                sign(cleanPlayerName(event.target.value));
               }}
               placeholder="Your name"
               maxLength={PLAYER_NAME_MAX}
@@ -320,9 +315,6 @@ export default function VerdictReveal({ report, caseId, title, years, closedOn, 
               spellCheck={false}
               className="min-h-12 min-w-[12rem] flex-1 border-0 border-b-2 border-night-ink/70 bg-night/40 px-2 font-legend text-[1.75rem] text-night-ink placeholder:font-voice placeholder:text-[1.0625rem] placeholder:text-night-ink/55 focus-visible:border-brass focus-visible:outline-none"
             />
-            <StampButton data-reveal="sign" onPress={signCertificate}>
-              Sign the certificate
-            </StampButton>
           </div>
         </div>
         {/* The preview, with the pen-written signature over it, in the card's own units. */}

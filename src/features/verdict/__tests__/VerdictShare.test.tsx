@@ -116,12 +116,11 @@ describe('the player signs the card', () => {
     expect(reveal().querySelector('canvas')!.getAttribute('aria-label')).not.toContain('Signed');
   });
 
-  test('typing changes nothing until the player presses SIGN THE CERTIFICATE; then the name is on the card and saved', async () => {
+  test('typing signs the certificate live, and the name is saved; there is no sign button', async () => {
     const { unmount } = renderReport();
     const field = screen.getByLabelText('Sign your name');
     fireEvent.change(field, { target: { value: 'Ann  Lee ' } });
-    expect(reveal().querySelector('[data-sign="name"]')!.textContent).toBe('');
-    fireEvent.click(screen.getByRole('button', { name: /sign the certificate/i }));
+    expect(screen.queryByRole('button', { name: /sign the certificate/i })).toBeNull();
     await waitFor(() => expect(reveal().querySelector('[data-sign="name"]')!.textContent).toBe('Ann Lee'), { timeout: 3000 });
     expect(localStorage.getItem('histor:player-name')).toBe('Ann Lee');
     expect(reveal().querySelector('canvas')!.getAttribute('aria-label')).toContain('This certifies that Ann Lee investigated the Mary Celeste and filed a verdict.');
