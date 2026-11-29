@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import maryCeleste from '@/cases/mary-celeste/case';
 import EyeWatcher from '@/features/dread/EyeWatcher';
 import gsap from 'gsap';
-import { EYE, FACE_GLANCE, boxIsClear, eyeDue, nextEyeAt } from '@/lib/eye-watch';
+import { EYE, boxIsClear, eyeDue, nextEyeAt } from '@/lib/eye-watch';
 import { onStoryEvent, type StoryEvent } from '@/lib/story-events';
 import { validateCase } from '@/lib/validate-case';
 import { stubMatchMedia } from '@/test/match-media';
@@ -85,17 +85,15 @@ describe('the eye', () => {
     expect(eye!.className).toContain('pointer-events-none');
     expect(eye!.style.height).toBe(`${EYE.height}px`);
     expect(EYE.height).toBe(120);
-    // Hollow eyes and a nose only.
+    // The face picture, very dark, with two faint glowing eyes in its eye holes.
     const face = eye!.querySelector('[data-face="svg"]')!;
-    expect(face.querySelectorAll('ellipse').length).toBeGreaterThanOrEqual(2);
-    expect(face.querySelector('[data-face="gaze"]')).not.toBeNull();
-    // Its eyes move (quick fixes, 3): the lights look left, then right; then the eyes close slowly; then it fades.
+    expect(face.querySelector('image')).not.toBeNull();
+    expect(face.querySelector('image')!.getAttribute('style')).toContain('brightness(0.1');
     const gaze = face.querySelector('[data-face="gaze"]')!;
-    const looks = gsap.getTweensOf(gaze).sort((a, b) => a.startTime() - b.startTime());
-    expect(looks.map(look => look.vars.x)).toEqual([-FACE_GLANCE, FACE_GLANCE]);
+    expect(gaze.querySelectorAll('circle').length).toBeGreaterThanOrEqual(2);
+    // Then the eyes close slowly; then it fades.
     const close = gsap.getTweensOf(face.querySelector('[data-face="eyes"]'))[0];
     expect(close.vars).toMatchObject({ scaleY: 0.06, ease: 'power2.inOut', duration: 1.4 });
-    expect(close.startTime()).toBeGreaterThan(looks[1].startTime() + looks[1].duration());
     const fades = gsap.getTweensOf(eye).filter(tween => tween.vars.opacity === 0);
     expect(fades.at(-1)!.startTime()).toBeGreaterThanOrEqual(close.startTime() + close.duration() - 1e-6);
     stop();

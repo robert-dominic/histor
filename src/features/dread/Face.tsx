@@ -1,42 +1,77 @@
 // src/features/dread/Face.tsx
-// A face without flesh (the fix list; it was the eye of dread pass, 4 and 8): only hollow eyes and a nose, in the
-// dark. Two sockets, dark voids with the faintest pale rim, each with a dim point of light far inside that can look
-// to one side (`[data-face="gaze"]`); a nasal hollow below them. The sockets and their lights are one group
-// (`[data-face="eyes"]`) that can close, narrowing to a slit about the eyes' line (quick fixes, 3). Nothing else: no skin, no mouth, no outline of a head.
+// The face in the dark (run C, 7): the carved face picture (`src/costume/textures/face.webp`), kept very dark so it is
+// barely there, and in its two eye holes two faint glowing eyes that come alive. On a laptop they slowly follow the
+// cursor; on a touch screen they drift on their own; under reduced motion they stay still. Nothing else moves. The eyes
+// are one group (`[data-face="eyes"]`, which can close to a slit) holding the moving glows (`[data-face="gaze"]`).
 // About 120px tall where it appears in the app; the jump scare draws it at about 30% of the screen's height.
 // Decorative: hidden from screen readers.
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
+import gsap from 'gsap';
+import faceImage from '@/costume/textures/face.webp';
+import { FACE_EYES, FACE_VIEW, driftDelay, driftTarget, gazeOffset } from '@/lib/face-gaze';
+import { MOTION_QUERIES } from '@/lib/motion';
 
 export default function Face({ className = '' }: { className?: string }) {
   const id = useId().replace(/:/g, '');
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    const gaze = svg?.querySelector('[data-face="gaze"]');
+    if (svg == null || gaze == null || typeof window.matchMedia !== 'function' || window.matchMedia(MOTION_QUERIES.reduced).matches) {
+      return;
+    }
+    // A mouse: follow it, slowly. Anything else (touch): drift.
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const moveX = gsap.quickTo(gaze, 'x', { duration: 0.9, ease: 'power3.out' });
+      const moveY = gsap.quickTo(gaze, 'y', { duration: 0.9, ease: 'power3.out' });
+      const follow = (event: PointerEvent) => {
+        const box = svg.getBoundingClientRect();
+        const offset = gazeOffset({ x: event.clientX, y: event.clientY }, { x: box.left + box.width / 2, y: box.top + box.height * (FACE_EYES[0].y / FACE_VIEW.height) });
+        moveX(offset.x);
+        moveY(offset.y);
+      };
+      window.addEventListener('pointermove', follow, { passive: true });
+      return () => {
+        window.removeEventListener('pointermove', follow);
+        gsap.killTweensOf(gaze);
+      };
+    }
+    let call: gsap.core.Tween | null = null;
+    const drift = () => {
+      const to = driftTarget();
+      gsap.to(gaze, { x: to.x, y: to.y, duration: 1.4, ease: 'sine.inOut' });
+      call = gsap.delayedCall(driftDelay(), drift);
+    };
+    drift();
+    return () => {
+      call?.kill();
+      gsap.killTweensOf(gaze);
+    };
+  }, []);
+
   return (
-    <svg aria-hidden="true" viewBox="0 0 100 120" className={className} data-face="svg">
+    <svg ref={svgRef} aria-hidden="true" viewBox={`0 0 ${FACE_VIEW.width} ${FACE_VIEW.height}`} className={className} data-face="svg">
       <defs>
-        <radialGradient id={`socket-${id}`} cx="50%" cy="45%" r="60%">
-          <stop offset="0%" stopColor="#000000" />
-          <stop offset="70%" stopColor="#030405" />
-          <stop offset="100%" stopColor="#1a1f22" stopOpacity="0.85" />
-        </radialGradient>
-        <radialGradient id={`rim-${id}`} cx="50%" cy="50%" r="50%">
-          <stop offset="72%" stopColor="#a8c3d3" stopOpacity="0" />
-          <stop offset="92%" stopColor="#a8c3d3" stopOpacity="0.16" />
+        <radialGradient id={`glow-${id}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#a8c3d3" stopOpacity="0.95" />
+          <stop offset="35%" stopColor="#a8c3d3" stopOpacity="0.4" />
           <stop offset="100%" stopColor="#a8c3d3" stopOpacity="0" />
         </radialGradient>
       </defs>
-      {/* The eyes: a faint pale rim, then the void; they close about their own line. */}
+      {/* The picture, kept very dark: barely there. */}
+      <image href={faceImage} width={FACE_VIEW.width} height={FACE_VIEW.height} style={{ filter: 'brightness(0.17) contrast(1.15)' }} />
+      {/* The eyes: one faint glow inside each hole. They close about their own line. */}
       <g data-face="eyes">
-        <ellipse cx="29" cy="44" rx="17" ry="14" fill={`url(#rim-${id})`} />
-        <ellipse cx="71" cy="44" rx="17" ry="14" fill={`url(#rim-${id})`} />
-        <ellipse cx="29" cy="45" rx="14" ry="11.5" fill={`url(#socket-${id})`} transform="rotate(-6 29 45)" />
-        <ellipse cx="71" cy="45" rx="14" ry="11.5" fill={`url(#socket-${id})`} transform="rotate(6 71 45)" />
-        {/* Far inside each, a dim point of light: where it looks. */}
-        <g data-face="gaze">
-          <circle cx="29" cy="46" r="1.8" fill="#e6e1d3" opacity="0.55" />
-          <circle cx="71" cy="46" r="1.8" fill="#e6e1d3" opacity="0.55" />
+        <g data-face="gaze" opacity="0.7">
+          {FACE_EYES.map(eye => (
+            <g key={eye.x}>
+              <circle cx={eye.x} cy={eye.y} r="3.4" fill={`url(#glow-${id})`} />
+              <circle cx={eye.x} cy={eye.y} r="0.7" fill="#e6e1d3" opacity="0.85" />
+            </g>
+          ))}
         </g>
       </g>
-      {/* The nasal hollow. */}
-      <path d="M50 64 C46 72 43 80 44 86 C46 88 48 87 50 85 C52 87 54 88 56 86 C57 80 54 72 50 64 Z" fill="#020303" stroke="#a8c3d3" strokeOpacity="0.1" strokeWidth="1" />
     </svg>
   );
 }

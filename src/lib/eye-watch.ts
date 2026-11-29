@@ -29,9 +29,6 @@ export function nextEyeAt(now: number, random: () => number = Math.random): numb
   return now + low + random() * (high - low);
 }
 
-/** How far the points of light inside the sockets move when it looks to one side, in the drawing's units. */
-export const FACE_GLANCE = 8;
-
 const CONTROL = 'a[href], button, input, select, textarea, [role="button"], [role="link"], [role="menuitem"], [tabindex]:not([tabindex="-1"]), [data-portal-trigger]';
 
 /** True when nothing readable or pressable lies under the box (at its centre and near its corners). */

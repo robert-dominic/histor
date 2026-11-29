@@ -9,7 +9,6 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import Face from '@/features/dread/Face';
 import Quill from '@/components/Quill';
-import { FACE_GLANCE } from '@/lib/eye-watch';
 import { JUMP_SCARE } from '@/lib/jump-scare';
 import { MOTION_QUERIES, tween } from '@/lib/motion';
 import { createQuillWriter, splitForQuill } from '@/lib/quill-writing';
@@ -50,7 +49,6 @@ export default function JumpScare({ onDone }: { onDone: () => void }) {
         return;
       }
       const face = root.querySelector('[data-face="svg"]');
-      const gaze = root.querySelector('[data-face="gaze"]');
       const line = root.querySelector<HTMLElement>('[data-scare="line"]');
       const point = root.querySelector<HTMLElement>('[data-scare="quill"]');
       const body = root.querySelector<HTMLElement>('[data-scare="quill-body"]');
@@ -62,7 +60,6 @@ export default function JumpScare({ onDone }: { onDone: () => void }) {
       const opensAt = tween('dread.cut').duration + JUMP_SCARE.beat;
       timeline.call(() => emitStoryEvent({ type: 'jump-sting' }), undefined, opensAt);
       timeline.fromTo(face, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, ...tween('dread.blink') }, opensAt);
-      timeline.to(gaze, { x: FACE_GLANCE, ...tween('dread.gaze') }, opensAt + tween('dread.blink').duration);
       // The pen writes under it.
       let at = opensAt + tween('dread.lid').duration / 2;
       if (split !== null && point !== null && body !== null) {

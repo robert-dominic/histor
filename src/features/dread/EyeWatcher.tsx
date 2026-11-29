@@ -9,7 +9,7 @@ import { isLoading } from '@/lib/loading';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import Face from '@/features/dread/Face';
-import { EYE, FACE_GLANCE, boxIsClear, eyeDue, nextEyeAt } from '@/lib/eye-watch';
+import { EYE, boxIsClear, eyeDue, nextEyeAt } from '@/lib/eye-watch';
 import { MOTION_QUERIES, tween } from '@/lib/motion';
 import { emitStoryEvent } from '@/lib/story-events';
 
@@ -92,7 +92,6 @@ export default function EyeWatcher() {
     if (showing === null || root === null) {
       return;
     }
-    const gaze = root.querySelector('[data-face="gaze"]');
     const eyes = root.querySelector('[data-face="eyes"]');
     emitStoryEvent({ type: 'eye' });
     const [low, high] = EYE.lookFor;
@@ -106,10 +105,8 @@ export default function EyeWatcher() {
     });
     timeline
       .fromTo(root, { opacity: 0 }, { opacity: 1, ...tween('dread.lid') })
-      .to(gaze, { x: -FACE_GLANCE, ...tween('dread.gaze') })
-      .to(gaze, { x: FACE_GLANCE, ...tween('dread.gaze') }, `+=${hold}`)
-      // About the eyes' own line (the viewBox's y 45), so they narrow to a slit where they are.
-      .to(eyes, { scaleY: 0.06, svgOrigin: '50 45', ...tween('dread.lid') }, `+=${hold}`)
+      // It watches (its eyes follow the cursor), then the eyes narrow to a slit about their own line (y 41.5).
+      .to(eyes, { scaleY: 0.06, svgOrigin: '29 41.5', ...tween('dread.lid') }, `+=${hold * 2}`)
       .to(root, { opacity: 0, ...tween('dread.lid') });
     return () => {
       timeline.kill();
