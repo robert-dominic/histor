@@ -13,12 +13,14 @@ import { useGSAP } from '@gsap/react';
 import { MOTION_QUERIES, QUICK_OUT, STEP, tween } from '@/lib/motion';
 import { emitStoryEvent } from '@/lib/story-events';
 import type { Fork as ForkData } from '@/types/case';
-import { typeLetters } from '@/lib/typewriter';
+import { typeElement, typeLetters } from '@/lib/typewriter';
 
 gsap.registerPlugin(useGSAP, SplitText);
 
 /** Letters the typewriter types per second, the same rate as the legend intro's debunk. */
 const TYPE_RATE = 30;
+/** The body's lines are typed faster than the prompt. */
+const BODY_RATE = 90;
 
 const CHOICE_CLASSES =
   'inline-flex min-h-14 min-w-[14rem] items-center justify-center rounded-sm px-8 font-voice text-base tracking-[0.14em] uppercase transition-[scale,background-color,color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass active:scale-[0.97]';
@@ -90,11 +92,22 @@ export default function Fork({ fork, filesHref, open, onClose }: ForkProps) {
         gsap.set(letters, { opacity: 0 });
         typeLetters(timeline, letters, timeline.duration(), TYPE_RATE, (prompt.textContent ?? '').trim().length);
       }
-      // The lines under it come in one after another, then the button (no sound: the click is the button's own).
+      // The lines under it are typed in one after another, with the typewriter's keys.
       const lines = root.querySelectorAll<HTMLElement>('[data-fork="line"]');
-      timeline.fromTo(lines, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, ...tween('paper.lift'), stagger: STEP.base }, `>+=${STEP.fast}`);
-      timeline.fromTo('[data-fork="choices"]', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, ...tween('paper.lift') }, `>+=${STEP.fast}`);
-      return () => split?.revert();
+      const splits: SplitText[] = [];
+      let at = timeline.duration() + STEP.fast;
+      lines.forEach(line => {
+        const typed = typeElement(timeline, line, at, BODY_RATE);
+        if (typed !== null) {
+          splits.push(typed.split);
+          at = typed.end + STEP.fast;
+        }
+      });
+      timeline.fromTo('[data-fork="choices"]', { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, ...tween('paper.lift') }, at);
+      return () => {
+        split?.revert();
+        splits.forEach(each => each.revert());
+      };
     },
     { scope: rootRef, dependencies: [open], revertOnUpdate: true }
   );
