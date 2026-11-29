@@ -5,7 +5,7 @@
 
 import type { ReactNode } from 'react';
 import PortalText from '@/features/portals/PortalText';
-import { deckleOf } from '@/lib/materials';
+import { deckleOf, pageStain } from '@/lib/materials';
 import type { ReaderPage as Page } from '@/lib/reader-pages';
 import type { EvidenceStatus } from '@/types/case';
 
@@ -24,6 +24,7 @@ interface ReaderPageProps {
 
 export default function ReaderPage({ id, status, page, index, count, current, revealed, footer }: ReaderPageProps) {
   const deckle = deckleOf(`${id}-${index}`);
+  const stain = pageStain(`${id}-${index}`);
   return (
     <article
       data-reader-page={index}
@@ -35,7 +36,10 @@ export default function ReaderPage({ id, status, page, index, count, current, re
       className="reader-page evidence-taped relative z-[1] px-5 pt-8 pb-10 text-ink sm:px-10 sm:pt-10"
     >
       <div aria-hidden="true" className="deckle-shadow absolute inset-0 -z-10">
-        <div data-paper="plain" className={`absolute inset-0 bg-paper ${deckle}`} />
+        <div data-paper="plain" className={`reader-paper absolute inset-0 bg-paper ${deckle}`} />
+        {stain !== null && (
+          <span data-paper="stain" className="reader-stain" style={{ left: `${stain.x}%`, top: `${stain.y}%`, rotate: `${stain.turn}deg` }} />
+        )}
         {status === 'legend' && <div data-paper="aged" className={`absolute inset-0 ${deckle}`} />}
       </div>
       <div className="flex flex-col gap-7">
