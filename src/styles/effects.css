@@ -616,6 +616,18 @@ body::after {
   [data-draggable="true"] :is([data-file="sheet"], [data-file="reveal"], [data-file="index-card"]) :is(a[href], button) {
     cursor: pointer;
   }
+  /* The whole file is the handle: the paper inside a floor file or a pinned tab lets the pointer through to the file,
+     so the hand shows and a drag starts from any point. A pinned tab's slip is paper too, with its link still a link. */
+  [data-draggable="true"] :is(a[href], button) * {
+    pointer-events: none;
+    cursor: inherit;
+  }
+  [data-draggable="true"] [data-board="slip"] {
+    cursor: grab;
+  }
+  [data-draggable="true"] [data-board="slip"] :is(a[href], button) {
+    cursor: pointer;
+  }
   [data-dragging="true"],
   [data-dragging="true"] * {
     cursor: grabbing !important;

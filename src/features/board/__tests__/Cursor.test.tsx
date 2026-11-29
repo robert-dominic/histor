@@ -79,4 +79,10 @@ describe('the cursor', () => {
     expect(rules).toMatch(/\[data-draggable="true"\][^{]*\{\s*cursor: grab;/);
     expect(rules).toMatch(/\[data-dragging="true"\] \*\s*\{\s*cursor: grabbing !important;/);
   });
+
+  test('the paper inside a file lets the pointer through, so the whole file is the handle', () => {
+    const rules = effects.slice(effects.indexOf('/* ---- The cursor (the fix list)'));
+    expect(rules).toMatch(/\[data-draggable="true"\] :is\(a\[href\], button\) \*\s*\{\s*pointer-events: none;\s*cursor: inherit;/);
+    expect(rules).toMatch(/\[data-draggable="true"\] \[data-board="slip"\]\s*\{\s*cursor: grab;/);
+  });
 });
