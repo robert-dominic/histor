@@ -18,7 +18,7 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useInvestigation } from '@/app/InvestigationProvider';
 import FileDocument from '@/features/board/FileDocument';
-import ReaderPage from '@/features/board/ReaderPage';
+import ReaderPage, { RelatedFiles } from '@/features/board/ReaderPage';
 import { PAGE_BUDGET, paginate, type ReaderPage as Page } from '@/lib/reader-pages';
 import { measurePages, type PageRoom } from '@/features/board/reader-measure';
 import PinHint from '@/features/board/PinHint';
@@ -130,7 +130,9 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
     }
     const read = () => {
       const width = Math.round(probe.clientWidth);
-      const height = Math.round(probe.clientHeight);
+      // On a laptop the folder is as tall as its taller page, up to 86% of the screen (at most 56rem): a sheet may use
+      // that, less the folder's padding and the Back / Next row. On a phone the pile has a fixed height.
+      const height = isDesktop ? Math.round(Math.min(window.innerHeight * 0.86, 56 * 16) - 48 - 64) : Math.round(probe.clientHeight);
       setRoom(before => (before.width === width && before.height === height ? before : { width, height }));
     };
     read();
@@ -148,8 +150,8 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
       { heading: 'Who said it, and when', paragraphs: evidence.whoSaid ?? [] },
       { heading: 'How solid it is', paragraphs: evidence.howSolid ?? [] },
     ].filter(block => block.paragraphs.length > 0);
-    return measured ? measurePages(blocks, room, null) : paginate(blocks, isDesktop ? PAGE_BUDGET.desktop : PAGE_BUDGET.phone);
-  }, [evidence, isDesktop, measured, room]);
+    return measured ? measurePages(blocks, room, related.map(file => ({ number: fileNumber(caseData.evidence.findIndex(item => item.id === file.id)), title: file.title }))) : paginate(blocks, isDesktop ? PAGE_BUDGET.desktop : PAGE_BUDGET.phone);
+  }, [evidence, isDesktop, measured, room, related, caseData]);
   const [paging, setPaging] = useState({ key: sheets.length, page: 0 });
   // The sheets can be cut again (a resize): the pile starts from the top then.
   const page = paging.key === sheets.length ? Math.min(paging.page, sheets.length - 1) : 0;
@@ -538,7 +540,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
     </section>
   );
   const linksNav = (
-    <nav aria-label="Case files" className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+    <nav aria-label="Case files" className="mt-auto flex pt-6 flex-wrap items-center justify-between gap-x-6 gap-y-1">
       <Link to={board} data-ui-sound="off" onClick={() => recordFlight(evidence.id, 'out', folderRef.current)} className={`${LINK_CLASSES} text-ink/80 underline hover:text-ink`}>
         Back to the board
       </Link>
@@ -574,7 +576,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
         ref={folderRef}
         data-file="folder"
         data-flip-id={`file-${evidence.id}`}
-        className="reader-folder relative mx-auto flex max-w-3xl flex-col gap-4 rounded-[3px] p-3 shadow-[0_8px_30px] shadow-black/60 sm:p-5 lg:grid lg:h-[min(86svh,56rem)] lg:w-[min(80vw,75rem)] lg:max-w-none lg:grid-cols-2 lg:gap-5 lg:p-6"
+        className="reader-folder relative mx-auto flex max-w-3xl flex-col gap-4 rounded-[3px] p-3 shadow-[0_8px_30px] shadow-black/60 sm:p-5 lg:grid lg:max-h-[min(86svh,56rem)] lg:grid-rows-[minmax(0,1fr)] lg:w-[min(80vw,75rem)] lg:max-w-none lg:grid-cols-2 lg:gap-5 lg:p-6"
       >
         {/* The left page: always the same, never paginated. */}
         <div data-page-side="left" data-lenis-prevent className="relative min-h-0 lg:overflow-y-auto lg:overscroll-contain">
@@ -583,21 +585,18 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
             number={number}
             headingRef={headingRef}
             revealed={shownStamped || landed}
-            caseData={caseData}
-            related={related}
             sources={sources}
-            board={board}
+            footer={linksNav}
           >
             {pinSection}
-            {linksNav}
           </FileDocument>
         </div>
 
         {/* The right page: the content, a pile of sheets. Only the top sheet moves (Next, Back). */}
-        <div data-page-side="right" className="flex min-h-0 flex-col gap-3">
-          <div data-reader="pile" className="relative h-[min(30rem,62svh)] min-h-0 lg:h-auto lg:flex-1">
+        <div data-page-side="right" className="flex min-h-0 flex-col justify-start gap-3">
+          <div data-reader="pile" className="relative grid h-[min(30rem,62svh)] min-h-0 lg:h-auto lg:flex-1">
             {sheets.map((content, at) => (
-              <ReaderPage key={at} id={evidence.id} status={evidence.status} page={content} index={at} count={sheets.length} depth={at - page} revealed={shownStamped || landed} />
+              <ReaderPage key={at} id={evidence.id} status={evidence.status} page={content} index={at} count={sheets.length} depth={at - page} revealed={shownStamped || landed} footer={<RelatedFiles related={related} caseData={caseData} board={board} />} />
             ))}
             {/* An invisible copy of a sheet's size, to measure the room a sheet has. */}
             <div ref={probeRef} aria-hidden="true" className="pointer-events-none invisible absolute inset-0" />

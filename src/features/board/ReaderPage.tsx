@@ -5,18 +5,45 @@
 // ones already lifted away are `gone`. Each sheet is laid out at its final size from the first frame: the text is
 // plain markup, never split or animated (OpenFile only moves the whole sheet).
 
+import type { ReactNode } from 'react';
 import PortalText from '@/features/portals/PortalText';
 import { pageStain } from '@/lib/materials';
 import { READER_CLASSES } from '@/features/board/reader-measure';
 import type { ReaderPage as Page } from '@/lib/reader-pages';
-import type { EvidenceStatus } from '@/types/case';
+import { Link } from 'react-router-dom';
+import { fileNumber } from '@/lib/case-files';
+import type { Case, Evidence, EvidenceStatus } from '@/types/case';
 
 /** How far (px) each sheet underneath peeks out past the one above it. */
 export const SHEET_PEEK = 4;
 /** How many sheets underneath show their edge. */
 export const SHEET_EDGES = 2;
 
+/** The related files: one wrapping row of links under the content, on the last sheet. */
+export function RelatedFiles({ related, caseData, board }: { related: Evidence[]; caseData: Case; board: string }) {
+  if (related.length === 0) {
+    return null;
+  }
+  return (
+    <nav data-file="related" aria-labelledby="file-related" className={READER_CLASSES.related}>
+      <h3 id="file-related" className={READER_CLASSES.relatedHeading}>
+        Related files
+      </h3>
+      <div className={READER_CLASSES.relatedRow}>
+        {related.map(file => (
+          <Link key={file.id} to={`${board}/${file.id}`} className={READER_CLASSES.relatedLink}>
+            <span className={READER_CLASSES.relatedNumber}>{fileNumber(caseData.evidence.findIndex(item => item.id === file.id))}</span>
+            {file.title}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
 interface ReaderPageProps {
+  /** Rendered under the content when this is the last sheet. */
+  footer?: ReactNode;
   id: string;
   status: EvidenceStatus;
   page: Page;
@@ -28,7 +55,7 @@ interface ReaderPageProps {
   revealed: boolean;
 }
 
-export default function ReaderPage({ id, status, page, index, count, depth, revealed }: ReaderPageProps) {
+export default function ReaderPage({ footer, id, status, page, index, count, depth, revealed }: ReaderPageProps) {
   const stain = pageStain(`${id}-${index}`);
   const gone = depth < 0;
   const under = Math.min(Math.max(depth, 0), SHEET_EDGES);
@@ -41,7 +68,7 @@ export default function ReaderPage({ id, status, page, index, count, depth, reve
       aria-label={`Page ${index + 1} of ${count}`}
       aria-hidden={depth === 0 ? undefined : true}
       inert={depth !== 0 ? true : undefined}
-      className={`${READER_CLASSES.article} absolute inset-0 overflow-hidden`}
+      className={`${READER_CLASSES.article} overflow-hidden [grid-area:1/1]`}
       style={{
         zIndex: count - index,
         transform: under > 0 ? `translate(${under * SHEET_PEEK}px, ${under * SHEET_PEEK}px)` : undefined,
@@ -70,6 +97,7 @@ export default function ReaderPage({ id, status, page, index, count, depth, reve
           </section>
         ))}
       </div>
+      {index === count - 1 && footer}
       <p aria-hidden="true" className={READER_CLASSES.count}>
         {index + 1} / {count}
       </p>

@@ -15,6 +15,13 @@ export const READER_CLASSES = {
   stack: "flex flex-col gap-7",
   heading: "font-voice text-xs tracking-[0.18em] text-record uppercase",
   body: "mt-2 flex flex-col gap-3 font-record text-[1.0625rem] leading-[1.65] lg:text-[1.125rem]",
+  related: "mt-6",
+  relatedHeading: "font-voice text-xs tracking-[0.18em] text-ink/75 uppercase",
+  relatedRow:
+    "mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-0.5 font-record text-[1rem] leading-snug",
+  relatedLink:
+    "inline-flex min-h-9 items-center gap-2 rounded-[0.12em] text-record underline decoration-record/45 underline-offset-[0.2em] hover:decoration-record focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-record lg:min-h-0",
+  relatedNumber: "font-voice text-[0.75rem] text-ink/75 tabular-nums",
   count:
     "mt-5 text-right font-voice text-[0.75rem] tracking-[0.14em] text-ink/75 tabular-nums",
 } as const;
@@ -33,11 +40,17 @@ export function plainText(text: string): string {
     .join("");
 }
 
-/** Cuts the blocks into pages by what fits `room`; `footerHeight` is the sources card's, when the last page carries one. */
+/** One related file as the row shows it: its number and its title. */
+export interface RelatedLabel {
+  number: string;
+  title: string;
+}
+
+/** Cuts the blocks into pages by what fits `room`; `related` is the row of related files the last page carries. */
 export function measurePages(
   blocks: ReaderBlock[],
   room: PageRoom,
-  footerHeight: number | null,
+  related: RelatedLabel[],
 ): ReaderPage[] {
   const host = document.createElement("div");
   host.setAttribute("aria-hidden", "true");
@@ -65,19 +78,36 @@ export function measurePages(
       section.append(heading, body);
       stack.append(section);
     }
-    if (withFooter && footerHeight !== null) {
+    if (withFooter && related.length > 0) {
       const footer = document.createElement("div");
-      footer.style.height = `${footerHeight}px`;
-      stack.append(footer);
+      footer.className = READER_CLASSES.related;
+      const heading = document.createElement("h3");
+      heading.className = READER_CLASSES.relatedHeading;
+      heading.textContent = "Related files";
+      const row = document.createElement("div");
+      row.className = READER_CLASSES.relatedRow;
+      for (const file of related) {
+        const link = document.createElement("span");
+        link.className = READER_CLASSES.relatedLink;
+        const number = document.createElement("span");
+        number.className = READER_CLASSES.relatedNumber;
+        number.textContent = file.number;
+        link.append(number, file.title);
+        row.append(link);
+      }
+      footer.append(heading, row);
+      article.append(stack, footer);
+    } else {
+      article.append(stack);
     }
     const count = document.createElement("p");
     count.className = READER_CLASSES.count;
     count.textContent = "1 / 1";
-    article.append(stack, count);
+    article.append(count);
     return article.offsetHeight <= room.height;
   };
   try {
-    return paginateFit(blocks, fits, footerHeight !== null);
+    return paginateFit(blocks, fits, related.length > 0);
   } finally {
     host.remove();
   }

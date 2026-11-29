@@ -480,8 +480,8 @@ describe('An opened file', () => {
     expect(within(left).getByRole('heading', { name: sword.title })).toBeDefined();
     expect(left.querySelector('[data-stamp="disputed"]')?.textContent).toBe(STATUS_LABEL.disputed);
     expect(within(left).getByRole('region', { name: 'Could support' }).textContent).toContain(sword.couldSupport!);
-    expect(within(left).getByRole('navigation', { name: 'Related files' })).toBeDefined();
     const right = document.querySelector<HTMLElement>('[data-page-side="right"]')!;
+    expect(right.querySelector('[data-file="related"]')).not.toBeNull();
     for (const heading of ['What it is', 'Who said it, and when', 'How solid it is']) {
       expect(right.textContent).toContain(heading);
     }

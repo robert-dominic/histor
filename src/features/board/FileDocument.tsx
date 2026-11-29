@@ -1,7 +1,7 @@
 // src/features/board/FileDocument.tsx
 // The left page of the open file (the reader): one fixed sheet of old paper that never paginates: the file's number,
 // its title, its status stamp, "Could support" (the theories it points to), the pin (passed in as children), the
-// related files and the sources' index card. The content lives on the right-hand sheets (ReaderPage.tsx). It starts as plain paper. When the stamp lands (OpenFile sets data-revealed on the
+// sources' index card, and at its foot Back to the board and Next file (the footer). The related files are on the right page. The content lives on the right-hand sheets (ReaderPage.tsx). It starts as plain paper. When the stamp lands (OpenFile sets data-revealed on the
 // sheet), the paper becomes its status (effects.css):
 //   Record: crisp official paper, a letterhead in record ink, and an embossed seal beside the stamp.
 //   Disputed: the stamp lands smudged and a little crooked.
@@ -12,11 +12,10 @@
 import type { ReactNode, Ref } from 'react';
 import InnerCover from '@/features/board/InnerCover';
 import Stamp from '@/components/Stamp';
-import { Link } from 'react-router-dom';
 import { STAMP_NOTE } from '@/lib/ui-copy';
-import { STATUS_LABEL, fileNumber } from '@/lib/case-files';
+import { STATUS_LABEL } from '@/lib/case-files';
 import { paperMarks } from '@/lib/materials';
-import type { Case, Evidence, Source } from '@/types/case';
+import type { Evidence, Source } from '@/types/case';
 
 interface FileDocumentProps {
   evidence: Evidence;
@@ -25,13 +24,10 @@ interface FileDocumentProps {
   headingRef: Ref<HTMLHeadingElement>;
   /** Already shown as its status: a file opened before. Otherwise OpenFile reveals it when the stamp lands. */
   revealed: boolean;
-  /** The case, for the related files' numbers and the board's address. */
-  caseData: Case;
-  /** Files like this one (reader's "Related files"), and the board's path for their links. */
-  related: Evidence[];
   /** The file's sources: the index card at the foot of the page. */
   sources: Source[];
-  board: string;
+  /** The foot of the page: Back to the board and Next file. */
+  footer?: ReactNode;
   children?: ReactNode;
 }
 
@@ -70,44 +66,17 @@ function RecordSeal() {
   );
 }
 
-/** The related files: links to the files that share the most theories with this one. */
-export function RelatedFiles({ related, caseData, board }: { related: Evidence[]; caseData: Case; board: string }) {
-  if (related.length === 0) {
-    return null;
-  }
-  return (
-    <nav data-file="related" aria-labelledby="file-related" className="mt-6">
-      <h3 id="file-related" className="font-voice text-xs tracking-[0.18em] text-ink/75 uppercase">
-        Related files
-      </h3>
-      <ul className="mt-1.5 flex flex-col gap-1 font-record text-[1rem] leading-snug">
-        {related.map(file => (
-          <li key={file.id}>
-            <Link
-              to={`${board}/${file.id}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[0.12em] text-record underline decoration-record/45 underline-offset-[0.2em] hover:decoration-record focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass lg:min-h-0"
-            >
-              <span className="font-voice text-[0.75rem] text-ink/75 tabular-nums">{fileNumber(caseData.evidence.findIndex(item => item.id === file.id))}</span>
-              {file.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
-export default function FileDocument({ evidence, number, headingRef, revealed, caseData, related, sources, board, children }: FileDocumentProps) {
+export default function FileDocument({ evidence, number, headingRef, revealed, sources, footer, children }: FileDocumentProps) {
   const marks = paperMarks(evidence.id);
   return (
-    <div data-file="document" className="relative">
+    <div data-file="document" className="relative flex min-h-full flex-col">
       <article
         data-file="sheet"
         data-status={evidence.status}
         data-revealed={revealed ? 'true' : undefined}
         aria-labelledby="file-title"
         // A disputed sheet keeps room at its foot, where the second sheet overlaps it.
-        className="relative z-[1] min-h-full rounded-[2px] px-6 pt-8 pb-7 text-ink sm:px-8"
+        className="relative z-[1] flex flex-1 flex-col rounded-[2px] px-6 pt-8 pb-7 text-ink sm:px-8"
         
       >
         {/* The paper itself, under the text: plain at first; a legend's yellows into the aged sheet. A whole sheet of
@@ -173,12 +142,12 @@ export default function FileDocument({ evidence, number, headingRef, revealed, c
 
         {children}
 
-        <RelatedFiles related={related} caseData={caseData} board={board} />
         {sources.length > 0 && (
           <div className="mt-6">
             <InnerCover sources={sources} />
           </div>
         )}
+        {footer}
       </article>
     </div>
   );

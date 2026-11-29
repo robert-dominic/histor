@@ -47,8 +47,11 @@ describe('the reader, measured', () => {
     // The pin, the related files and the sources are on the left page; the sheets hold only the content.
     const left = document.querySelector('[data-page-side="left"]')!;
     expect(left.querySelector('#pin-question')).not.toBeNull();
-    expect(left.querySelector('[data-file="related"]')).not.toBeNull();
+    expect(left.querySelector('[data-file="related"]')).toBeNull();
+    expect(left.querySelector('nav[aria-label="Case files"]')).not.toBeNull();
+    const last = pages[pages.length - 1]!;
+    expect(last.querySelector('[data-file="related"]')).not.toBeNull();
     expect(left.querySelector('[data-file="index-card"]')).not.toBeNull();
-    expect(document.querySelector('[data-reader-page] #pin-question, [data-reader-page] [data-file="related"]')).toBeNull();
+    expect(document.querySelector('[data-reader-page] #pin-question')).toBeNull();
   });
 });

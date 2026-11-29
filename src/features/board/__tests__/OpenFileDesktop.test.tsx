@@ -101,7 +101,7 @@ describe('the open file fits the screen', () => {
     expect(root.className).toContain('lg:place-items-center');
     expect(document.documentElement.style.overflow).toBe('hidden');
     const folder = document.querySelector('[data-file="folder"]') as HTMLElement;
-    expect(folder.className).toContain('lg:h-[min(86svh,56rem)]');
+    expect(folder.className).toContain('lg:max-h-[min(86svh,56rem)]');
   });
 
   test('no sheet scrolls: the sheets are cut to fit instead', () => {
@@ -115,12 +115,12 @@ describe('the open file fits the screen', () => {
 });
 
 describe('the open file is big and straight', () => {
-  test('both pages are 80% of the screen wide (at most 75rem), the folder a fixed 86% of the screen high', () => {
+  test('both pages are 80% of the screen wide (at most 75rem), the folder at most 86% of the screen high', () => {
     renderAt(`${BASE}/files/e-lifeboat`);
     const folder = document.querySelector('[data-file="folder"]') as HTMLElement;
     expect(folder.className).toContain('lg:w-[min(80vw,75rem)]');
     expect(folder.className).toContain('lg:grid-cols-2');
-    expect(folder.className).toContain('lg:h-[min(86svh,56rem)]');
+    expect(folder.className).toContain('lg:max-h-[min(86svh,56rem)]');
   });
 
   test('the text is readable: the title at least 28px, the document text at least 17px', () => {
