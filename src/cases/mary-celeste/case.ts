@@ -14,8 +14,8 @@ import voyageImage from './assets/images/s-voyage.webp';
 /**
  * The Mary Celeste (1872).
  * The legend intro, the story, the central question, the references and their sources are real content,
- * from docs/content/mary-celeste-story.md and docs/content/mary-celeste-evidence.md. Image credits come from docs/content/mary-celeste-scenes.md.
- * The theories, evidence and historians' summary are real content, copied from docs/content/mary-celeste-evidence.md.
+ * from docs/content/mary-celeste-story.md. The case files are docs/content/mary-celeste-files.md.
+ * The theories, evidence and historians' summary are real content, from docs/content/mary-celeste-files.md.
  * The fork's wording comes from product.md.
  */
 // The case's music: written by `npm run music:import -- mary-celeste` (scripts/music-import.mjs). Until it has been
@@ -72,8 +72,8 @@ export const maryCeleste: Case = {
       kicker: 'November 1872',
       heading: 'The voyage',
       body: [
-        'On 7 November 1872, the Mary Celeste sailed out of New York.\nBefore leaving, Captain Briggs wrote to his mother that the ship was "in beautiful trim".',
-        'The crossing was rough, with strong winds for days.\nBut the ship made good time across the Atlantic.',
+        'A few days before leaving, Captain Briggs wrote to his mother that the ship was "in beautiful trim".',
+        'The weather was uncertain, so Briggs waited for it to improve.\nOn 7 November 1872, the Mary Celeste sailed out of New York and headed across the Atlantic.',
         "On 25 November, at eight in the morning, someone noted the ship's position.\nThe island of {{ref:santa-maria|Santa Maria}}, in the {{ref:azores|Azores}}, was six miles away.",
         'It is the last thing anyone on board ever wrote.',
         'Eight days behind them, another ship had left New York on almost the same route.\nThe {{ref:dei-gratia|Dei Gratia}}, under Captain {{ref:david-morehouse|David Morehouse}}.\nSome say he and Briggs were friends, and had dinner together the night before the Mary Celeste sailed.',
@@ -92,8 +92,8 @@ export const maryCeleste: Case = {
       heading: 'The discovery',
       body: [
         'On 4 December 1872, the crew of the Dei Gratia saw a ship on the horizon.\nShe was about 400 miles east of the Azores, halfway between the islands and Portugal.\nShe was moving strangely, drifting off course with her sails in disorder.',
-        'Captain Morehouse watched her for two hours.\nHe signalled. No one answered.',
-        'He sent his first mate, {{ref:oliver-deveau|Oliver Deveau}}, across in a small boat.\nIt was the Mary Celeste.',
+        'As she came closer, Captain Morehouse could see no one on deck.\nHe signalled. No one answered.',
+        'He sent his first mate, {{ref:oliver-deveau|Oliver Deveau}}, and his second mate, John Wright, across in a small boat.\nIt was the Mary Celeste.',
         'There was no one on board.',
         "Here is what Deveau found:\nThe ship's only {{ref:lifeboat|lifeboat}} was gone.\nThere was water in the hold, a lot of it, but not enough to sink her.\nThere was food and fresh water for six months.\nThe crew's clothes and belongings were still in their places.\nThe cargo of alcohol was almost untouched.",
         "But a few things were missing:\nthe captain's sextant and {{ref:chronometer|chronometer}}, the two instruments a ship needed to know where it was,\nand all the ship's papers except the logbook.",
