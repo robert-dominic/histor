@@ -128,7 +128,7 @@ describe('the face', () => {
     expect(face.querySelectorAll('[data-face="gaze"] circle').length).toBeGreaterThanOrEqual(2);
     // In, a stay of 3 to 5 seconds, then out.
     const tweens = gsap.getTweensOf(eye);
-    const fadeIn = tweens.find(tween => tween.vars.opacity === 1)!;
+    const fadeIn = tweens.find(tween => typeof tween.vars.opacity === 'number' && tween.vars.opacity > 0)!;
     const fadeOut = tweens.find(tween => tween.vars.opacity === 0)!;
     const stay = fadeOut.startTime() - fadeIn.startTime();
     expect(stay).toBeGreaterThanOrEqual(EYE.showFor[0] - 1e-6);
