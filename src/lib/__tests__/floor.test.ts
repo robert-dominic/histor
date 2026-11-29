@@ -21,8 +21,8 @@ function floorAt(screenWidth: number, screenHeight: number) {
 }
 
 describe('floorLayout with the Mary Celeste files', () => {
-  test('there are 23 files to place', () => {
-    expect(IDS).toHaveLength(23);
+  test('there are 26 files to place', () => {
+    expect(IDS).toHaveLength(26);
   });
 
   test.each([
@@ -30,7 +30,7 @@ describe('floorLayout with the Mary Celeste files', () => {
     [1440, 900],
     [1280, 720],
     [1920, 1080],
-  ])('at a %i×%i screen the 23 folders lie apart, in rows, shrunk to fit the smaller floor (every label in view)', (width, height) => {
+  ])('at a %i×%i screen the 26 folders lie apart, in rows, shrunk to fit the smaller floor (every label in view)', (width, height) => {
     const floor = floorAt(width, height);
     const layout = floorLayout(IDS, floor, FOLDER);
     expect(layout.apart).toBe(true);
@@ -116,8 +116,8 @@ describe('placeOnFloor: what the player moves', () => {
   });
 
   test('a folder dropped at the edge is kept inside the floor', () => {
-    const places = placeOnFloor(layout, floor, FOLDER, new Map([['e-galley', { fx: 1, fy: 1 }]]));
-    const galley = places.find(place => place.id === 'e-galley')!;
+    const places = placeOnFloor(layout, floor, FOLDER, new Map([['e-papers', { fx: 1, fy: 1 }]]));
+    const galley = places.find(place => place.id === 'e-papers')!;
     expect(galley.x + FOLDER.width / 2 + (FOLDER.width * layout.scale) / 2).toBeLessThanOrEqual(floor.width + 0.01);
     expect(galley.y + FOLDER.height / 2 + (FOLDER.height * layout.scale) / 2).toBeLessThanOrEqual(floor.height + 0.01);
   });

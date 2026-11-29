@@ -41,7 +41,7 @@ const ids = (entries: { evidenceId: string }[]) => entries.map(entry => entry.ev
 /** The design's worked example. */
 const workedExample = state(
   ['e-water', 'e-lifeboat'],
-  { 'e-sword': 't-mutiny', 'e-legend-breakfast': 't-sinking', 'e-lifeboat': 't-sinking', 'e-findings': 'none' },
+  { 'e-sword': 't-mutiny', 'e-legend-breakfast': 't-sinking', 'e-lifeboat': 't-sinking', 'e-cargo-food': 'none' },
   't-sinking'
 );
 
@@ -70,21 +70,21 @@ describe('buildCaseReport: the worked example (verdict "She was sinking")', () =
         note: evidence('e-lifeboat').reading.note,
       },
       {
-        evidenceId: 'e-findings',
-        title: evidence('e-findings').title,
+        evidenceId: 'e-cargo-food',
+        title: evidence('e-cargo-food').title,
         // Pinned without being opened: its status stays sealed (night-run 2.4).
         status: null,
         target: 'none',
         // It supports no theory, so "None of them" agrees.
         reading: 'agree',
-        note: evidence('e-findings').reading.note,
+        note: evidence('e-cargo-food').reading.note,
       },
       {
         evidenceId: 'e-sword',
         title: evidence('e-sword').title,
         status: null,
         target: 't-mutiny',
-        reading: 'disagree',
+        reading: 'agree',
         note: evidence('e-sword').reading.note,
       },
       {
@@ -117,7 +117,7 @@ describe('buildCaseReport: the worked example (verdict "She was sinking")', () =
 
   test('never opened: the unopened files linked to the verdict, in case order', () => {
     expect(report.neverOpened).toStrictEqual(
-      ['e-instruments', 'e-last-note', 'e-pump', 'e-belongings', 'e-course-change'].map(id => ({
+      ['e-pump', 'e-belongings', 'e-instruments', 'e-papers', 'e-last-note', 'e-hatches', 'e-ropes', 'e-chronometer'].map(id => ({
         evidenceId: id,
         title: evidence(id).title,
         link: 'supports',
@@ -142,12 +142,12 @@ describe('buildCaseReport: the worked example (verdict "She was sinking")', () =
   });
 });
 
-describe('buildCaseReport: a verdict the evidence counts against ("Drunken mutiny")', () => {
-  const report = buildCaseReport(maryCeleste, state(['e-sword', 'e-cargo-food'], {}, 't-mutiny'));
+describe('buildCaseReport: a verdict the evidence counts against ("Insurance fraud")', () => {
+  const report = buildCaseReport(maryCeleste, state(['e-letter', 'e-lifeboat'], {}, 't-fraud'));
 
   test('against your verdict: the opened files that weaken it, in case order', () => {
     expect(report.againstVerdict).toStrictEqual(
-      ['e-cargo-food', 'e-sword'].map(id => ({
+      ['e-letter'].map(id => ({
         evidenceId: id,
         title: evidence(id).title,
         status: evidence(id).status,
@@ -156,41 +156,39 @@ describe('buildCaseReport: a verdict the evidence counts against ("Drunken mutin
     );
   });
 
-  test('never opened: files that support it and files that weaken it, in case order', () => {
-    expect(report.neverOpened).toStrictEqual([
-      { evidenceId: 'e-lifeboat', title: evidence('e-lifeboat').title, link: 'supports' },
-      { evidenceId: 'e-findings', title: evidence('e-findings').title, link: 'weakens' },
-      { evidenceId: 'e-bow-marks', title: evidence('e-bow-marks').title, link: 'weakens' },
-    ]);
+  test('never opened: the unopened files that support it, in case order', () => {
+    expect(report.neverOpened).toStrictEqual(
+      ['e-papers', 'e-reward', 'e-dinner'].map(id => ({ evidenceId: id, title: evidence(id).title, link: 'supports' }))
+    );
   });
 
   test('a file that was opened is never listed as never opened', () => {
-    expect(ids(report.neverOpened)).not.toContain('e-sword');
-    expect(ids(report.neverOpened)).not.toContain('e-cargo-food');
+    expect(ids(report.neverOpened)).not.toContain('e-letter');
+    expect(ids(report.neverOpened)).not.toContain('e-lifeboat');
   });
 });
 
 describe('buildCaseReport: no verdict', () => {
-  const pins: Record<string, PinTarget> = { 'e-lifeboat': 't-sinking', 'e-legend-towed': 't-fraud' };
+  const pins: Record<string, PinTarget> = { 'e-lifeboat': 't-sinking', 'e-legend-cursed': 't-fraud' };
 
   test.each([
     ['no verdict yet', null],
     ['a verdict that is not in the case', 't-not-in-case'],
   ])('%s: the verdict parts are empty, the rest is still filled', (_label, verdict) => {
-    const report = buildCaseReport(maryCeleste, state(['e-lifeboat', 'e-legend-towed'], pins, verdict));
+    const report = buildCaseReport(maryCeleste, state(['e-lifeboat', 'e-legend-cursed'], pins, verdict));
 
     expect(report.verdict).toBeNull();
     expect(report.reliedOn).toStrictEqual([]);
     expect(report.againstVerdict).toStrictEqual([]);
     expect(report.neverOpened).toStrictEqual([]);
 
-    expect(ids(report.pins)).toStrictEqual(['e-lifeboat', 'e-legend-towed']);
+    expect(ids(report.pins)).toStrictEqual(['e-lifeboat', 'e-legend-cursed']);
     expect(report.legendsTrusted).toStrictEqual([
       {
-        evidenceId: 'e-legend-towed',
-        title: evidence('e-legend-towed').title,
+        evidenceId: 'e-legend-cursed',
+        title: evidence('e-legend-cursed').title,
         theoryId: 't-fraud',
-        origin: legendOrigin('e-legend-towed'),
+        origin: legendOrigin('e-legend-cursed'),
       },
     ]);
     expect(report.historiansStand.theories).toHaveLength(maryCeleste.theories.length);
@@ -199,10 +197,10 @@ describe('buildCaseReport: no verdict', () => {
 
 describe('buildCaseReport: legends and ignored ids', () => {
   test('a legend pinned to "None of them" is a pin, but not a legend trusted', () => {
-    const report = buildCaseReport(maryCeleste, state([], { 'e-legend-cat': 'none' }, 't-sinking'));
+    const report = buildCaseReport(maryCeleste, state([], { 'e-legend-ghost': 'none' }, 't-sinking'));
 
     expect(report.pins).toHaveLength(1);
-    expect(report.pins[0]).toMatchObject({ evidenceId: 'e-legend-cat', target: 'none', reading: 'agree' });
+    expect(report.pins[0]).toMatchObject({ evidenceId: 'e-legend-ghost', target: 'none', reading: 'agree' });
     expect(report.legendsTrusted).toStrictEqual([]);
   });
 

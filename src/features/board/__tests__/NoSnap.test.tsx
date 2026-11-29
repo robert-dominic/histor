@@ -91,8 +91,8 @@ describe('slips', () => {
     localStorage.setItem(
       KEY,
       JSON.stringify({
-        opened: ['e-sword', 'e-galley'],
-        pins: { 'e-sword': CASE.theories[2].id, 'e-galley': CASE.theories[2].id },
+        opened: ['e-sword', 'e-papers'],
+        pins: { 'e-sword': CASE.theories[2].id, 'e-papers': CASE.theories[2].id },
         verdict: null,
       })
     );

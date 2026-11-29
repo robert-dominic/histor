@@ -117,7 +117,7 @@ describe('Draggables on the floor', () => {
   test('every folder is draggable for a mouse with full motion', () => {
     stubMedia();
     renderFloor();
-    expect(folders()).toHaveLength(23);
+    expect(folders()).toHaveLength(26);
     for (const folder of folders()) {
       expect(Draggable.get(folder)).toBeDefined();
     }
@@ -219,7 +219,7 @@ describe('Draggables on the floor', () => {
     expect(dropped.get(id)?.fx).toBeCloseTo((200 + 92) / 1100, 3);
     expect(dropped.get(id)?.fy).toBeCloseTo((60 + 65) / 380, 3);
     expect(Number(gsap.getProperty(folder, 'x'))).toBeCloseTo(200, 0);
-    expect(Number(folder.style.zIndex)).toBeGreaterThanOrEqual(23);
+    expect(Number(folder.style.zIndex)).toBeGreaterThanOrEqual(26);
     expect(onDrop).not.toHaveBeenCalled();
     expect(
       folders()
@@ -254,15 +254,15 @@ describe('Draggables on the floor', () => {
             layout={deskLayout(CASE, EMPTY)}
             filesHref={`${BASE}/files`}
             theories={CASE.theories}
-            dropped={new Map([['e-galley', { fx: 0.5, fy: 0.5 }]])}
+            dropped={new Map([['e-papers', { fx: 0.5, fy: 0.5 }]])}
             onRearrange={onRearrange}
             onDrop={onDrop}
           />
         </main>
       </MemoryRouter>
     );
-    expect(Number(gsap.getProperty(folderOf('e-galley'), 'x'))).toBeCloseTo(550 - 92, 3);
-    expect(Number(gsap.getProperty(folderOf('e-galley'), 'y'))).toBeCloseTo(190 - 65, 3);
+    expect(Number(gsap.getProperty(folderOf('e-papers'), 'x'))).toBeCloseTo(550 - 92, 3);
+    expect(Number(gsap.getProperty(folderOf('e-papers'), 'y'))).toBeCloseTo(190 - 65, 3);
   });
 });
 
@@ -295,15 +295,15 @@ describe('a drop in the whole app', () => {
 
   test('a folder dropped on the floor is kept under its own key, the investigation untouched, and a reload keeps it', () => {
     const view = renderDesk();
-    const folder = folderOf('e-galley');
+    const folder = folderOf('e-papers');
     gsap.set(folder, { x: 200, y: 60 });
     act(() => dragTo(folder, document.querySelector('[data-board="floor"]')).over());
     const stored = JSON.parse(localStorage.getItem(floorKey(CASE.id)) ?? '[]') as [string, DroppedSpot][];
-    expect(stored.map(([id]) => id)).toEqual(['e-galley']);
+    expect(stored.map(([id]) => id)).toEqual(['e-papers']);
     expect(saved() ?? { opened: [], pins: {} }).toMatchObject({ opened: [], pins: {} });
     view.unmount();
     renderDesk();
-    expect(Number(gsap.getProperty(folderOf('e-galley'), 'x'))).toBeCloseTo(200, 0);
+    expect(Number(gsap.getProperty(folderOf('e-papers'), 'x'))).toBeCloseTo(200, 0);
   });
 
   test('a sealed folder on a note is pinned at once: no file opens, and it stays sealed', async () => {

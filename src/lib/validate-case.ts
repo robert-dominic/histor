@@ -642,7 +642,7 @@ function excerpt(s: string, max = EXCERPT_MAX): string {
 
 /**
  * Every Markup_Field of the case, in order: story[i].body[j], story[i].hook,
- * evidence[i].detail[j], references[i].profile[j]. Only string values are returned.
+ * evidence[i].detail[j], evidence[i].whoSaid[j], evidence[i].howSolid[j], references[i].profile[j]. Only string values are returned.
  */
 function markupFields(c: Case): MarkupField[] {
   const out: MarkupField[] = [];
@@ -666,6 +666,14 @@ function markupFields(c: Case): MarkupField[] {
         ev.detail.forEach((text, j) => {
           if (typeof text === 'string') out.push({ location: `evidence[${i}].detail[${j}]`, text });
         });
+      }
+      for (const key of ['whoSaid', 'howSolid'] as const) {
+        const paragraphs = ev?.[key];
+        if (Array.isArray(paragraphs)) {
+          paragraphs.forEach((text, j) => {
+            if (typeof text === 'string') out.push({ location: `evidence[${i}].${key}[${j}]`, text });
+          });
+        }
       }
     });
   }

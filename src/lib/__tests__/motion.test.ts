@@ -85,7 +85,7 @@ describe('motion tokens', () => {
 
 describe('ghostDuration', () => {
   test('is between 2 and 4 seconds, and the same for the same key', () => {
-    for (const key of ['a', 'e-galley', 'e-lifeboat', 'legend-paper', '']) {
+    for (const key of ['a', 'e-papers', 'e-lifeboat', 'legend-paper', '']) {
       const d = ghostDuration(key);
       expect(d).toBeGreaterThanOrEqual(2);
       expect(d).toBeLessThanOrEqual(4);

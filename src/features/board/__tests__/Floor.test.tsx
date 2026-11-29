@@ -94,10 +94,10 @@ afterEach(() => {
 });
 
 describe('Floor', () => {
-  test('23 sealed folders lie on the floor, each a link with its number and title, and no status', () => {
+  test('26 sealed folders lie on the floor, each a link with its number and title, and no status', () => {
     stubMouse();
     renderFloor();
-    expect(folders()).toHaveLength(23);
+    expect(folders()).toHaveLength(26);
     for (const folder of folders()) {
       expect(folder.querySelector('a[href]')).not.toBeNull();
       expect(folder.dataset.opened).toBe('false');
@@ -133,7 +133,7 @@ describe('Floor', () => {
   test('a pinned file is not on the floor', () => {
     stubMouse();
     renderFloor({ opened: ['e-lifeboat'], pins: { 'e-lifeboat': maryCeleste.theories[0].id }, verdict: null });
-    expect(folders()).toHaveLength(22);
+    expect(folders()).toHaveLength(25);
     expect(document.querySelector('[data-evidence-id="e-lifeboat"]')).toBeNull();
   });
 

@@ -14,9 +14,9 @@ const ids = (list: { id: string }[]) => list.map(item => item.id);
 
 describe('hashUnit and scatter', () => {
   test('the same for the same id, different for different ids, always in range', () => {
-    expect(hashUnit('e-galley')).toBe(hashUnit('e-galley'));
-    expect(hashUnit('e-galley')).not.toBe(hashUnit('e-sword'));
-    expect(hashUnit('e-galley', 'x')).not.toBe(hashUnit('e-galley', 'y'));
+    expect(hashUnit('e-papers')).toBe(hashUnit('e-papers'));
+    expect(hashUnit('e-papers')).not.toBe(hashUnit('e-sword'));
+    expect(hashUnit('e-papers', 'x')).not.toBe(hashUnit('e-papers', 'y'));
     for (const evidence of maryCeleste.evidence) {
       const value = hashUnit(evidence.id);
       expect(value).toBeGreaterThanOrEqual(0);
@@ -50,28 +50,28 @@ describe('deskLayout', () => {
   test('opened and pinned to a theory: on the board; to "none": aside; opened only: on top of the pile', () => {
     const layout = deskLayout(
       maryCeleste,
-      state(['e-galley', 'e-lifeboat', 'e-sword', 'e-findings'], { 'e-lifeboat': 't-sinking', 'e-sword': 't-mutiny', 'e-findings': 'none' })
+      state(['e-papers', 'e-lifeboat', 'e-sword', 'e-last-voyage'], { 'e-lifeboat': 't-sinking', 'e-sword': 't-mutiny', 'e-last-voyage': 'none' })
     );
 
     expect(ids(layout.byTheory.get('t-sinking') ?? [])).toEqual(['e-lifeboat']);
     expect(ids(layout.byTheory.get('t-mutiny') ?? [])).toEqual(['e-sword']);
-    expect(ids(layout.aside)).toEqual(['e-findings']);
-    expect(layout.pile[layout.pile.length - 1].id).toBe('e-galley');
-    expect(layout.folders.find(folder => folder.evidence.id === 'e-galley')?.place).toEqual({ kind: 'pile', opened: true });
+    expect(ids(layout.aside)).toEqual(['e-last-voyage']);
+    expect(layout.pile[layout.pile.length - 1].id).toBe('e-papers');
+    expect(layout.folders.find(folder => folder.evidence.id === 'e-papers')?.place).toEqual({ kind: 'pile', opened: true });
     expect(layout.openedCount).toBe(4);
   });
 
   test('a sealed file can be pinned: it hangs on the board, still sealed, and does not count as opened', () => {
-    const layout = deskLayout(maryCeleste, state([], { 'e-lifeboat': 't-sinking', 'e-galley': 'none' }));
+    const layout = deskLayout(maryCeleste, state([], { 'e-lifeboat': 't-sinking', 'e-papers': 'none' }));
 
     expect(ids(layout.byTheory.get('t-sinking') ?? [])).toEqual(['e-lifeboat']);
-    expect(ids(layout.aside)).toEqual(['e-galley']);
+    expect(ids(layout.aside)).toEqual(['e-papers']);
     expect(layout.folders.find(folder => folder.evidence.id === 'e-lifeboat')?.place).toEqual({
       kind: 'board',
       theoryId: 't-sinking',
       opened: false,
     });
-    expect(layout.folders.find(folder => folder.evidence.id === 'e-galley')?.place).toEqual({ kind: 'aside', opened: false });
+    expect(layout.folders.find(folder => folder.evidence.id === 'e-papers')?.place).toEqual({ kind: 'aside', opened: false });
     expect(layout.openedCount).toBe(0);
     expect(layout.pile.map(evidence => evidence.id)).not.toContain('e-lifeboat');
   });

@@ -185,11 +185,11 @@ describe('The board', () => {
     expect(folderFor('e-sword').querySelector('[data-stamp="disputed"]')?.textContent).toBe(STATUS_LABEL.disputed);
   });
 
-  test('the pile: 23 sealed manila folders, each with its number and a typed title, and no status', () => {
+  test('the pile: 26 sealed manila folders, each with its number and a typed title, and no status', () => {
     renderAt(`${BASE}/files`);
 
     const pile = folders();
-    expect(pile).toHaveLength(23);
+    expect(pile).toHaveLength(26);
     pile.forEach((folder, index) => {
       expect(folder.closest('[data-board="pile"]')).not.toBeNull();
       expect(folder.textContent).toContain(String(index + 1).padStart(2, '0'));
@@ -200,13 +200,13 @@ describe('The board', () => {
   });
 
   test('a file set aside ("None of them") goes to the tray, not the board', () => {
-    seed({ opened: ['e-findings'], pins: { 'e-findings': 'none' }, verdict: null });
+    seed({ opened: ['e-last-voyage'], pins: { 'e-last-voyage': 'none' }, verdict: null });
     renderAt(`${BASE}/files`);
 
     const tray = document.querySelector('[data-board="aside"]') as HTMLElement;
-    expect(within(tray).getByRole('button', { name: new RegExp(evidence('e-findings').title) })).toBeDefined();
-    expect(document.querySelector('[data-board="tabs"] [data-evidence-id="e-findings"]')).toBeNull();
-    expect(document.querySelector('[data-board="pile"] [data-evidence-id="e-findings"]')).toBeNull();
+    expect(within(tray).getByRole('button', { name: new RegExp(evidence('e-last-voyage').title) })).toBeDefined();
+    expect(document.querySelector('[data-board="tabs"] [data-evidence-id="e-last-voyage"]')).toBeNull();
+    expect(document.querySelector('[data-board="pile"] [data-evidence-id="e-last-voyage"]')).toBeNull();
   });
 
   test('the board: five paper notes from the data, each pinned and tilted the same way every time', () => {
@@ -229,7 +229,7 @@ describe('The board', () => {
   test('files pinned to a theory hang beneath its note, in case order, sealed ones too', () => {
     seed({
       opened: ['e-water', 'e-lifeboat', 'e-sword'],
-      pins: { 'e-water': 't-sinking', 'e-lifeboat': 't-sinking', 'e-sword': 't-mutiny', 'e-galley': 't-sinking' },
+      pins: { 'e-water': 't-sinking', 'e-lifeboat': 't-sinking', 'e-sword': 't-mutiny', 'e-papers': 't-sinking' },
       verdict: null,
     });
     renderAt(`${BASE}/files`);
@@ -238,13 +238,13 @@ describe('The board', () => {
       [...document.querySelectorAll<HTMLElement>(`[data-board="tabs"][data-theory-id="${id}"] [data-board="tab"]`)].map(
         tab => tab.dataset.evidenceId
       );
-    expect(tabs('t-sinking').sort()).toEqual(['e-galley', 'e-lifeboat', 'e-water']);
+    expect(tabs('t-sinking').sort()).toEqual(['e-lifeboat', 'e-papers', 'e-water']);
     expect(tabs('t-mutiny')).toEqual(['e-sword']);
     expect(tabs('t-fraud')).toEqual([]);
     const threads = [...document.querySelectorAll<SVGPathElement>('[data-board="threads"] path')];
-    expect(threads.map(path => path.dataset.evidenceId).sort()).toEqual(['e-galley', 'e-lifeboat', 'e-sword', 'e-water']);
+    expect(threads.map(path => path.dataset.evidenceId).sort()).toEqual(['e-lifeboat', 'e-papers', 'e-sword', 'e-water']);
     // A sealed pin does not count as opened.
-    expect(JSON.parse(localStorage.getItem(`histor:case:${CASE.id}`) ?? '{}').opened).not.toContain('e-galley');
+    expect(JSON.parse(localStorage.getItem(`histor:case:${CASE.id}`) ?? '{}').opened).not.toContain('e-papers');
   });
 
   test('says how many files are open, and how many more it takes to close the case', () => {
@@ -420,23 +420,23 @@ describe('An opened file', () => {
 
     // Tapping the tab shows it again; tapping it once more hides it.
     fireEvent.click(tab().querySelector('button')!);
-    expect(tab().querySelector('[data-board="reading"]')?.textContent).toBe('Historians disagree');
+    expect(tab().querySelector('[data-board="reading"]')?.textContent).toBe('Historians agree');
     expect(tab().querySelector('button')?.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(tab().querySelector('button')!);
     await waitFor(() => expect(tab().querySelector('[data-board="slip"]')).toBeNull());
   });
 
   test('"None of them" sets the file aside: it goes to the tray, with its slip', () => {
-    renderAt(`${BASE}/files/e-findings`);
+    renderAt(`${BASE}/files/e-last-voyage`);
     fireEvent.click(screen.getByRole('button', { name: 'Pin to…' }));
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'None of them' }));
 
-    expect(saved().pins).toStrictEqual({ 'e-findings': 'none' });
+    expect(saved().pins).toStrictEqual({ 'e-last-voyage': 'none' });
     const tray = document.querySelector<HTMLElement>('[data-board="aside"]')!;
-    const tab = tray.querySelector<HTMLElement>('[data-board="tab"][data-evidence-id="e-findings"]')!;
+    const tab = tray.querySelector<HTMLElement>('[data-board="tab"][data-evidence-id="e-last-voyage"]')!;
     expect(tab).not.toBeNull();
     expect(tab.querySelector('[data-board="slip"]')).not.toBeNull();
-    expect(document.querySelector('[data-board="tabs"] [data-evidence-id="e-findings"]')).toBeNull();
+    expect(document.querySelector('[data-board="tabs"] [data-evidence-id="e-last-voyage"]')).toBeNull();
   });
 
   test('the Pin menu works with the keyboard', async () => {
@@ -507,7 +507,7 @@ describe('An opened file', () => {
     renderAt(`${BASE}/files/e-sword`);
 
     expect(document.querySelector('[data-file="pinned-to"]')?.textContent).toBe(`Pinned to ${theory('t-mutiny').title}`);
-    expect(document.querySelector('[data-file="reading"]')?.textContent).toBe('Historians disagree');
+    expect(document.querySelector('[data-file="reading"]')?.textContent).toBe('Historians agree');
     fireEvent.click(screen.getByRole('button', { name: 'Pin to…' }));
     expect(screen.getByRole('menuitemradio', { name: theory('t-mutiny').title }).getAttribute('aria-checked')).toBe('true');
 
@@ -515,7 +515,7 @@ describe('An opened file', () => {
 
     expect(saved().pins).toStrictEqual({ 'e-sword': 'none' });
     const tab = document.querySelector<HTMLElement>('[data-board="aside"] [data-board="tab"][data-evidence-id="e-sword"]')!;
-    expect(tab.querySelector('[data-board="reading"]')?.textContent).toBe('Historians agree');
+    expect(tab.querySelector('[data-board="reading"]')?.textContent).toBe('Historians disagree');
     expect(document.querySelector('[data-board="tabs"][data-theory-id="t-mutiny"]')).toBeNull();
   });
 
@@ -762,12 +762,13 @@ describe('The reveal', () => {
 describe('The case report', () => {
   /** A fixed investigation: a verdict, pins that agree, disagree and see no link, a trusted legend. */
   const fixed: InvestigationState = {
-    opened: ['e-water', 'e-lifeboat', 'e-sword', 'e-legend-breakfast', 'e-findings', 'e-cargo-food'],
+    opened: ['e-water', 'e-lifeboat', 'e-letter', 'e-sword', 'e-legend-breakfast', 'e-last-voyage', 'e-cargo-food'],
     pins: {
       'e-lifeboat': 't-sinking',
+      'e-letter': 't-fraud',
       'e-sword': 't-mutiny',
       'e-legend-breakfast': 't-sinking',
-      'e-findings': 'none',
+      'e-last-voyage': 'none',
     },
     verdict: 't-sinking',
   };
@@ -828,17 +829,18 @@ describe('The case report', () => {
 
     expect([...pins.querySelectorAll('li')].map(item => item.dataset.reading)).toStrictEqual([
       'agree',
-      'agree',
       'disagree',
+      'agree',
+      'agree',
       'no-link',
     ]);
-    expect(pins.textContent).toContain(evidence('e-sword').reading.note);
+    expect(pins.textContent).toContain(evidence('e-letter').reading.note);
 
     expect(against.textContent).toContain('None of the files you opened count against it.');
 
     const missed = within(neverOpened).getAllByRole('link');
     expect(missed.map(link => link.getAttribute('href'))).toStrictEqual(
-      ['e-instruments', 'e-last-note', 'e-pump', 'e-belongings', 'e-course-change'].map(id => `${BASE}/files/${id}`)
+      ['e-pump', 'e-belongings', 'e-instruments', 'e-papers', 'e-last-note', 'e-hatches', 'e-ropes', 'e-chronometer'].map(id => `${BASE}/files/${id}`)
     );
 
     expect(legends.textContent).toContain('You trusted a legend. Happens to the best of us.');
@@ -855,12 +857,11 @@ describe('The case report', () => {
   });
 
   test('a verdict the opened files count against lists them; no trusted legend gets its own line', () => {
-    seed({ opened: ['e-sword', 'e-cargo-food'], pins: { 'e-sword': 't-mutiny' }, verdict: 't-mutiny' });
+    seed({ opened: ['e-letter', 'e-sword'], pins: { 'e-letter': 't-fraud' }, verdict: 't-fraud' });
     renderAt(`${BASE}/report`);
 
     const against = document.querySelector<HTMLElement>('section[data-report="against"]')!;
-    expect(against.textContent).toContain(evidence('e-cargo-food').title);
-    expect(against.textContent).toContain(evidence('e-sword').title);
+    expect(against.textContent).toContain(evidence('e-letter').title);
     expect(document.querySelector('[data-report="legends-line"]')?.textContent).toBe('Not one legend got past you.');
   });
 

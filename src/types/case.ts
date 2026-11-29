@@ -86,8 +86,14 @@ interface EvidenceBase {
   id: string;
   /** Short claim shown on the closed file, e.g. "The only lifeboat was gone". */
   title: string;
-  /** Full detail shown when the file is opened. One string per paragraph. */
+  /** "What it is": the file's content, shown when it is opened. One string per paragraph. */
   detail: string[];
+  /** "Who said it, and when": the source of the claim. One string per paragraph. */
+  whoSaid?: string[];
+  /** "How solid it is": why the claim is trusted, or not. One string per paragraph. */
+  howSolid?: string[];
+  /** "Could support": the theories the file points to, by their titles, with a line on how. */
+  couldSupport?: string;
   /** Source ids. At least one, enforced by the type. */
   sources: NonEmptyArray<string>;
   reading: Reading;

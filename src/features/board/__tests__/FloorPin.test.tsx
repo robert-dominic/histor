@@ -74,13 +74,13 @@ describe('pinning a floor file without dragging', () => {
 
   test('"None of them" works the same way', () => {
     renderDesk();
-    const button = within(folderOf('e-galley')).getByRole('button', { name: /Pin to…/ });
+    const button = within(folderOf('e-papers')).getByRole('button', { name: /Pin to…/ });
     act(() => {
       fireEvent.click(button);
     });
     act(() => {
       fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitemradio', { name: 'None of them' }));
     });
-    expect(JSON.parse(localStorage.getItem(KEY) ?? 'null').pins).toEqual({ 'e-galley': 'none' });
+    expect(JSON.parse(localStorage.getItem(KEY) ?? 'null').pins).toEqual({ 'e-papers': 'none' });
   });
 });

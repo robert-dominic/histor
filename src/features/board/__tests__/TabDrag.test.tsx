@@ -222,7 +222,7 @@ describe('threads and the other tabs when a pin changes', () => {
   });
 
   test('the other tabs move to their new places with Flip, using the layout token', () => {
-    seed({ 'e-lifeboat': A, 'e-sword': A, 'e-galley': A });
+    seed({ 'e-lifeboat': A, 'e-sword': A, 'e-papers': A });
     const from = vi.spyOn(Flip, 'from').mockImplementation(() => gsap.timeline());
     renderDesk();
     drop(tab('e-lifeboat'), noteOf(B));
@@ -231,7 +231,7 @@ describe('threads and the other tabs when a pin changes', () => {
     expect(layoutMoves[0][1]).toMatchObject({ ease: 'power2.inOut', duration: 0.5 });
     const moved = (layoutMoves[0][1] as { targets: HTMLElement[] }).targets.map(el => el.dataset.evidenceId);
     expect(moved).toContain('e-sword');
-    expect(moved).toContain('e-galley');
+    expect(moved).toContain('e-papers');
     expect(moved).not.toContain('e-lifeboat');
   });
 });
