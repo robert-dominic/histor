@@ -58,8 +58,8 @@ describe('the page a shared link answers with (api/r.ts)', () => {
     expect(html).toContain('<meta property="og:description" content="Investigator. Trusted 2 legends. The case is still unsolved. Can you tell legend from history?" />');
     expect(html).toMatch(/<meta property="og:image" content="https:\/\/histor\.space\/[^"]+" \/>/);
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
-    expect(html).toContain('<meta http-equiv="refresh" content="0; url=/case/mary-celeste" />');
-    expect(html).toContain('location.replace("/case/mary-celeste")');
+    expect(html).toContain('<meta http-equiv="refresh" content="0; url=/result/mary-celeste?n=Ann&amp;r=investigator&amp;l=2" />');
+    expect(html).toContain('location.replace("/result/mary-celeste?n=Ann&r=investigator&l=2")');
   });
 
   test('nothing can be injected: a hostile name is cleaned and escaped; a hostile case id goes home', () => {
@@ -73,5 +73,6 @@ describe('the page a shared link answers with (api/r.ts)', () => {
     const invalid = sharePage('https://histor.space/api/r?path=mary-celeste&r=admiral&l=7');
     expect(invalid).toContain('content="Histor"');
     expect(invalid).toContain('url=/case/mary-celeste');
+    expect(invalid).not.toContain('url=/"');
   });
 });

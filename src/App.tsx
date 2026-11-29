@@ -15,6 +15,7 @@ import Credits from '@/pages/Credits';
 import Sources from '@/pages/Sources';
 import DevSound from '@/pages/DevSound';
 import NotFound from '@/pages/NotFound';
+import SharedResult from '@/pages/SharedResult';
 import { startSound } from '@/lib/sound';
 import EyeWatcher from '@/features/dread/EyeWatcher';
 
@@ -34,6 +35,9 @@ export default function App() {
           {/* Every credit, and every source, case by case (the fix list). */}
           <Route path="/credits" element={<Credits />} />
           <Route path="/sources" element={<Sources />} />
+          {/* A shared result: the person's own certificate, read from the link. */}
+          <Route path="/result/:caseId" element={<SharedResult />} />
+          <Route path="/r/:caseId" element={<SharedResult />} />
           {/* One layout for the whole investigation, so its state carries from screen to screen. */}
           <Route element={<CaseInvestigation />}>
             {/* The desk stays on screen while a file is open: the file is shown over it. Same URLs as before. */}

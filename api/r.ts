@@ -3,7 +3,7 @@
 // read the preview from the page they are given and run no JavaScript, so this answers with a tiny page: its
 // og:title, og:description and og:image (and the twitter:card tags), and an instant redirect to the case for people
 // (a meta refresh, and a script). Every value is checked (src/lib/share-link.ts) and escaped: nothing can be injected.
-import { SHARE_ORIGIN, isShareCaseId, readShareLink, shareCopy } from '../src/lib/share-link';
+import { SHARE_ORIGIN, isShareCaseId, readShareLink, shareCopy, shareLink } from '../src/lib/share-link';
 
 export const config = { runtime: 'edge' };
 
@@ -48,7 +48,9 @@ export function sharePage(requestUrl: string): string {
   ]
     .map(([name, content]) => `<meta name="${name}" content="${escape(content)}" />`)
     .join('\n    ');
-  const href = escape(target);
+  // People go to the certificate itself, read from the link (the SPA's /result page), never to the landing page.
+  const destination = result === null ? target : `/result/${encodeURIComponent(caseId)}${new URL(shareLink(result)).search}`;
+  const href = escape(destination);
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -58,7 +60,7 @@ export function sharePage(requestUrl: string): string {
     ${tags}
     ${twitter}
     <meta http-equiv="refresh" content="0; url=${href}" />
-    <script>location.replace(${JSON.stringify(target)});</script>
+    <script>location.replace(${JSON.stringify(destination)});</script>
   </head>
   <body>
     <p><a href="${href}">Open the case on Histor</a></p>
