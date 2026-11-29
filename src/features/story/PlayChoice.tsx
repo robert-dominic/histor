@@ -158,21 +158,26 @@ export default function PlayChoice({ title, caseNumber, onChoose }: PlayChoicePr
             The real story, as the record tells it. Let it play, or read it at your own pace.
           </span>
         </p>
-        <div data-choice="buttons" className="mt-9 flex flex-col items-center justify-center gap-5">
-          <StampButton buttonRef={playRef} data-story-control="" data-last={String(last === 'play')} onPress={() => choose('play')}>
+        {/* Two equal stamp buttons in one row; stacked only under 520px. */}
+        <div data-choice="buttons" className="mt-9 flex flex-col items-stretch justify-center gap-5 min-[520px]:flex-row min-[520px]:gap-6">
+          <StampButton
+            buttonRef={playRef}
+            data-story-control=""
+            data-last={String(last === 'play')}
+            onPress={() => choose('play')}
+            className="min-[520px]:flex-1 !text-[1rem] sm:!text-[1.0625rem]"
+          >
             Play the story
           </StampButton>
-          <button
-            ref={readRef}
-            type="button"
+          <StampButton
+            buttonRef={readRef}
             data-story-control=""
-            data-ui-sound="off"
-            onClick={() => choose('read')}
             data-last={String(last === 'read')}
-            className="typed-link"
+            onPress={() => choose('read')}
+            className="min-[520px]:flex-1 !text-[1rem] sm:!text-[1.0625rem]"
           >
             Read at my own pace
-          </button>
+          </StampButton>
         </div>
         <div data-choice="sound" className="mt-7 flex items-center justify-center gap-7">
           <SoundSwitch label="Sound" inputRef={soundRef} checked={soundOn} onChange={setSoundOn} />

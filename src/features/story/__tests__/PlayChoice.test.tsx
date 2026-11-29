@@ -93,6 +93,9 @@ describe('PlayChoice', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Read at my own pace' }));
     expect(onChoose).not.toHaveBeenCalled();
     act(() => finish());
+    // The stamp press is a timeline of its own; its end starts the modal's exit.
+    act(() => gsap.globalTimeline.getChildren(false, true, true).forEach(child => child.progress(1)));
+    act(() => finish());
     expect(onChoose).toHaveBeenCalledWith('read');
   });
 
