@@ -20,6 +20,7 @@ export const SHARE_CASES: Record<string, ShareCase> = {
       't-mutiny': { title: 'Drunken mutiny', rejected: true },
       't-salvage-murder': { title: 'Murder for salvage', rejected: true },
       't-fraud': { title: 'Insurance fraud', rejected: true },
+      't-unnatural': { title: 'Something unnatural', rejected: true },
     },
   },
 };

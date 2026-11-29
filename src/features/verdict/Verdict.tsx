@@ -1,7 +1,7 @@
 // src/features/verdict/Verdict.tsx
 // "Which theory do you believe?" The user picks one theory, then holds to close the case.
 // Before enough files are open, this page sends the user back to the board.
-// The five theories lie as notes on the desk, under a still lamp. When the hold completes, the chosen note is
+// The theories lie as notes on the desk, under a still lamp. When the hold completes, the chosen note is
 // stamped "Chosen" (a rubber ink stamp, `stamp.hit`), and then the case closes.
 // Reduced motion: a plain confirm button instead of the hold, and the stamp simply appears.
 import { useEffect, useRef, useState } from 'react';

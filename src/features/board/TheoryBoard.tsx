@@ -143,7 +143,8 @@ export default function TheoryBoard({ caseData, layout, filesHref, slips, fitted
       {/* The threads run behind the paper, so they show in the gaps between a note and its files. */}
       <Threads threads={threads} perTheory={fitted} fresh={slips.fresh} />
       <div
-        className={`relative flex snap-x gap-5 overflow-x-auto pb-2 lg:grid lg:grid-cols-5 lg:overflow-visible lg:pb-0 ${fitted ? 'lg:h-full lg:min-h-0' : ''}`}
+        style={{ '--theory-count': caseData.theories.length } as React.CSSProperties}
+        className={`relative flex snap-x gap-5 overflow-x-auto pb-2 lg:grid lg:grid-cols-[repeat(var(--theory-count),minmax(0,1fr))] lg:overflow-visible lg:pb-0 ${fitted ? 'lg:h-full lg:min-h-0' : ''}`}
       >
         {caseData.theories.map(theory => (
           <div

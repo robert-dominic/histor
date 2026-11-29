@@ -7,6 +7,5 @@ export const FILES_THEORY_MAP: Record<string, { ids: string[]; title: string }> 
   'Mutiny or murder': { ids: ['t-mutiny'], title: 'Drunken mutiny' },
   // A plot for insurance or salvage money: the insurance fraud theory and the salvage one.
   'Fraud or conspiracy': { ids: ['t-fraud', 't-salvage-murder'], title: 'Insurance fraud or Murder for salvage' },
-  // No theory on the board: a file that points here supports nothing on it.
-  'Something unnatural': { ids: [], title: 'Something unnatural' },
+  'Something unnatural': { ids: ['t-unnatural'], title: 'Something unnatural' },
 };

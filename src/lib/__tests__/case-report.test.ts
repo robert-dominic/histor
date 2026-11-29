@@ -200,7 +200,7 @@ describe('buildCaseReport: legends and ignored ids', () => {
     const report = buildCaseReport(maryCeleste, state([], { 'e-legend-ghost': 'none' }, 't-sinking'));
 
     expect(report.pins).toHaveLength(1);
-    expect(report.pins[0]).toMatchObject({ evidenceId: 'e-legend-ghost', target: 'none', reading: 'agree' });
+    expect(report.pins[0]).toMatchObject({ evidenceId: 'e-legend-ghost', target: 'none', reading: 'disagree' });
     expect(report.legendsTrusted).toStrictEqual([]);
   });
 
@@ -245,6 +245,7 @@ describe('buildCaseReport: where historians stand', () => {
       't-mutiny',
       't-salvage-murder',
       't-fraud',
+      't-unnatural',
     ]);
   });
 
