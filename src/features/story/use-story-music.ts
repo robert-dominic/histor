@@ -1,15 +1,15 @@
 // src/features/story/use-story-music.ts
-// The story's music (src/lib/story-music.ts): starts, fading in, once `active` (the hook has gone) and while the sound
+// The case's story music (src/lib/story-music.ts, the tracks of its own folder): starts, fading in, once `active` (the hook has gone) and while the sound
 // is on, and stops when the header's sound button turns the sound off. A reload has no gesture yet, so the browser may
 // refuse the first play: the first click or key then lets it through. Nothing plays for an empty playlist.
 import { useEffect } from 'react';
 import { LandingMusic } from '@/lib/landing-music';
 import { sound } from '@/lib/sound';
 import type { SoundEngine } from '@/lib/sound/engine';
-import { STORY_MUSIC_VOLUME, STORY_PLAYLIST } from '@/lib/story-music';
+import { STORY_MUSIC_VOLUME } from '@/lib/story-music';
 import type { Track } from '@/types/case';
 
-export function useStoryMusic(active: boolean, tracks: readonly Track[] = STORY_PLAYLIST, engine: SoundEngine = sound): void {
+export function useStoryMusic(active: boolean, tracks: readonly Track[], engine: SoundEngine = sound): void {
   useEffect(() => {
     if (!active || tracks.length === 0) {
       return;

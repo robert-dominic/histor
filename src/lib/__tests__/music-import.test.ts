@@ -67,6 +67,20 @@ describe('the two playlists', () => {
     expect(creditFor(credits, 'Deep-Sea.mp3')).toEqual({ credit: 'Universfield (Pixabay)' });
     expect(creditFor(credits, '01.wav')).toEqual({ title: 'Calm Water', credit: 'Someone (Pixabay)' });
     expect(creditFor(credits, 'other.mp3')).toBeUndefined();
-    expect(libraryModule({ landing: [], story: [] })).toContain('landing: []');
+    expect(libraryModule({ landing: [], story: {} })).toContain('landing: []');
+    const withCase = libraryModule({ landing: [], story: { 'mary-celeste': [{ src: '/audio/music/story/mary-celeste/a.mp3', title: 'A', credit: 'X' }] } });
+    expect(withCase).toContain("'mary-celeste': [");
+    expect(withCase).toContain('/audio/music/story/mary-celeste/a.mp3');
+  });
+});
+
+describe('story music per case', () => {
+  test('a case plays its own folder; a case with none plays nothing', async () => {
+    const { storyPlaylist } = await import('@/lib/story-music');
+    const { MUSIC_LIBRARY } = await import('@/lib/music-library');
+    expect(storyPlaylist('mary-celeste')).toEqual(MUSIC_LIBRARY.story['mary-celeste']);
+    expect(storyPlaylist('mary-celeste').every(track => track.src.startsWith('/audio/music/story/mary-celeste/'))).toBe(true);
+    expect(storyPlaylist('no-such-case')).toEqual([]);
+    expect(storyPlaylist(undefined)).toEqual([]);
   });
 });

@@ -128,9 +128,9 @@ export interface LibraryTrack {
   credit: string;
 }
 
-/** Where a converted track of a playlist is served from. */
-export function librarySrc(place: LibraryPlace, fileName: string): string {
-  return `/audio/music/${place}/${fileName}`;
+/** Where a converted track of a playlist is served from. A story track lives in its case's own folder. */
+export function librarySrc(place: LibraryPlace, fileName: string, caseId?: string): string {
+  return place === 'story' && caseId !== undefined ? `/audio/music/story/${caseId}/${fileName}` : `/audio/music/${place}/${fileName}`;
 }
 
 /**
@@ -160,20 +160,20 @@ export function creditFor(credits: Map<string, { title?: string; credit: string 
 }
 
 /** The generated `src/lib/music-library.ts`: both playlists, with their credits (also listed on /credits). */
-export function libraryModule(library: Record<LibraryPlace, LibraryTrack[]>): string {
+export function libraryModule(library: { landing: LibraryTrack[]; story: Record<string, LibraryTrack[]> }): string {
   const list = (tracks: LibraryTrack[]) =>
     tracks.length === 0
       ? '[]'
       : `[\n${tracks.map(track => `    { src: ${quote(track.src)}, title: ${quote(track.title)}, credit: ${quote(track.credit)} },`).join('\n')}\n  ]`;
   return `// src/lib/music-library.ts
 // Written by \`npm run music:import\` (scripts/music-import.mjs) from the tracks in histor-media/music/landing and
-// histor-media/music/story, with the credits from the credits.txt in each. Do not edit by hand: run it again.
-// An empty list means that playlist plays nothing.
+// histor-media/music/story/<case-id>, with the credits from the credits.txt in each. Do not edit by hand: run it again.
+// An empty list, or a case with no folder, plays nothing.
 import type { Track } from '@/types/case';
 
-export const MUSIC_LIBRARY: Record<'landing' | 'story', Track[]> = {
+export const MUSIC_LIBRARY: { landing: Track[]; story: Record<string, Track[]> } = {
   landing: ${list(library.landing)},
-  story: ${list(library.story)},
+  story: {${Object.entries(library.story).sort(([a], [b]) => a.localeCompare(b)).map(([id, tracks]) => `\n    ${quote(id)}: ${list(tracks).replace(/\n/g, '\n  ')},`).join('')}${Object.keys(library.story).length > 0 ? '\n  ' : ''}},
 };
 `;
 }

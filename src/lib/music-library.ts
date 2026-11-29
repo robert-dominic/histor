@@ -1,10 +1,10 @@
 // src/lib/music-library.ts
 // Written by `npm run music:import` (scripts/music-import.mjs) from the tracks in histor-media/music/landing and
-// histor-media/music/story, with the credits from the credits.txt in each. Do not edit by hand: run it again.
-// An empty list means that playlist plays nothing.
+// histor-media/music/story/<case-id>, with the credits from the credits.txt in each. Do not edit by hand: run it again.
+// An empty list, or a case with no folder, plays nothing.
 import type { Track } from '@/types/case';
 
-export const MUSIC_LIBRARY: Record<'landing' | 'story', Track[]> = {
+export const MUSIC_LIBRARY: { landing: Track[]; story: Record<string, Track[]> } = {
   landing: [
     { src: '/audio/music/landing/01.mp3', title: '01', credit: 'Music by Nikita Kondrashev (Leberch) from Pixabay (https://pixabay.com/users/leberch-42823964/, track 355604)' },
     { src: '/audio/music/landing/02.mp3', title: '02', credit: 'Music by Viacheslav Starostin from Pixabay (https://pixabay.com/users/viacheslavstarostin-50153119/, track 473843)' },
@@ -17,10 +17,12 @@ export const MUSIC_LIBRARY: Record<'landing' | 'story', Track[]> = {
     { src: '/audio/music/landing/09.mp3', title: '09', credit: 'Music by Nikita Kondrashev (Leberch) from Pixabay (https://pixabay.com/users/leberch-42823964/, track 611639)' },
     { src: '/audio/music/landing/10.mp3', title: '10', credit: 'Music by AlexGrohl from Pixabay (https://pixabay.com/users/alexgrohl-25289918/, track 629166)' },
   ],
-  story: [
-    { src: '/audio/music/story/deep-sea.mp3', title: 'Deep Sea', credit: 'Universfield (Pixabay)' },
-    { src: '/audio/music/story/detective.mp3', title: 'Detective', credit: 'Viacheslav Starostin (Pixabay)' },
-    { src: '/audio/music/story/sub-suspense.mp3', title: 'Sub Suspense', credit: 'Sub_Clair (Pixabay)' },
-    { src: '/audio/music/story/suspense.mp3', title: 'Suspense', credit: 'Leberch (Nikita Kondrashev) (Pixabay)' },
-  ],
+  story: {
+    'mary-celeste': [
+      { src: '/audio/music/story/mary-celeste/deep-sea.mp3', title: 'Deep Sea', credit: 'Universfield (Pixabay)' },
+      { src: '/audio/music/story/mary-celeste/detective.mp3', title: 'Detective', credit: 'Viacheslav Starostin (Pixabay)' },
+      { src: '/audio/music/story/mary-celeste/sub-suspense.mp3', title: 'Sub Suspense', credit: 'Sub_Clair (Pixabay)' },
+      { src: '/audio/music/story/mary-celeste/suspense.mp3', title: 'Suspense', credit: 'Leberch (Nikita Kondrashev) (Pixabay)' },
+    ],
+  },
 };

@@ -4,7 +4,7 @@
 // fonts, the sound and music sources, the libraries). Pure.
 import { exhibits } from '@/cases';
 import { LANDING_PLAYLIST } from '@/landing/music';
-import { STORY_PLAYLIST } from '@/lib/story-music';
+import { allStoryTracks } from '@/lib/story-music';
 import { storyImageCredit } from '@/lib/image-credit';
 import { MUSIC_ENABLED } from '@/lib/sound/levels';
 import { SOUND_CREDIT } from '@/lib/sound-credit';
@@ -57,9 +57,9 @@ export const APP_CREDITS: { heading: string; lines: CreditLine[] }[] = [
     heading: 'Sound and music',
     lines: [
       { what: 'Sound effects', credit: 'Mixkit (mixkit.co): no attribution required, credited as good practice' },
-      { what: 'Music', credit: 'Two quiet playlists, each from its own folder: the landing page (once the music button is pressed) and the story (after the hook). The header\'s sound button mutes them.' },
+      { what: 'Music', credit: 'Quiet playlists: the landing page (once the music button is pressed) and, for each case, its own story playlist (after the hook). The header\'s sound button mutes them.' },
       ...LANDING_PLAYLIST.map(track => ({ what: `Landing music · ${track.title}`, credit: track.credit })),
-      ...STORY_PLAYLIST.map(track => ({ what: `Story music · ${track.title}`, credit: track.credit })),
+      ...allStoryTracks().map(({ caseId, track }) => ({ what: `Story music · ${caseId} · ${track.title}`, credit: track.credit })),
     ],
   },
   {
