@@ -12,6 +12,9 @@ export const FACE_EYES = [
   { x: 36, y: 41.5 },
 ] as const;
 
+/** The mouth's centre and size in the drawing: it glows faintly from inside. */
+export const FACE_MOUTH = { x: 27.7, y: 66, rx: 3.6, ry: 10 } as const;
+
 /** How far the glows may travel from the middle of their holes (drawing units), so they stay inside. */
 export const GAZE_RANGE = { x: 1.6, y: 1.2 } as const;
 

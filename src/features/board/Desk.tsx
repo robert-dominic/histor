@@ -528,13 +528,6 @@ function DeskScreen() {
         <Lamp />
         {/* The lamp dips when a Legend stamp lands; opened legends twitch now and then (dread pass, 5). */}
         {!loading && <LegendTwitch />}
-        {/* The desk's own dark places for the face (dread pass, 4): its bottom corners, tall enough for it. */}
-        {desktop && (
-          <>
-            <span aria-hidden="true" data-eye-zone="desk" className="pointer-events-none absolute bottom-2 left-2 h-36 w-32" />
-            <span aria-hidden="true" data-eye-zone="desk" className="pointer-events-none absolute right-2 bottom-2 h-36 w-32" />
-          </>
-        )}
       </main>
       {!fileOpen && !loading && (
         <DeskGuide

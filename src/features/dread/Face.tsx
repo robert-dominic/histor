@@ -1,6 +1,7 @@
 // src/features/dread/Face.tsx
-// The face in the dark (run C, 7): the carved face picture (`src/costume/textures/face.webp`), kept very dark so it is
-// barely there, and in its two eye holes two faint glowing eyes that come alive. On a laptop they slowly follow the
+// The face in the dark (run C, 7): the carved face picture (`src/costume/textures/face.webp`), shown whole and clear
+// (its stem, its colour and its mouth all visible), with its eye holes and its mouth glowing faintly from inside, and in
+// the two eye holes two glowing eyes that come alive. On a laptop they slowly follow the
 // cursor; on a touch screen they drift on their own; under reduced motion they stay still. Nothing else moves. The eyes
 // are one group (`[data-face="eyes"]`, which can close to a slit) holding the moving glows (`[data-face="gaze"]`).
 // About 120px tall where it appears in the app; the jump scare draws it at about 30% of the screen's height.
@@ -8,7 +9,7 @@
 import { useEffect, useId, useRef } from 'react';
 import gsap from 'gsap';
 import faceImage from '@/costume/textures/face.webp';
-import { FACE_EYES, FACE_VIEW, driftDelay, driftTarget, gazeOffset } from '@/lib/face-gaze';
+import { FACE_EYES, FACE_MOUTH, FACE_VIEW, driftDelay, driftTarget, gazeOffset } from '@/lib/face-gaze';
 import { MOTION_QUERIES, tween } from '@/lib/motion';
 
 export default function Face({ className = '' }: { className?: string }) {
@@ -58,12 +59,19 @@ export default function Face({ className = '' }: { className?: string }) {
           <stop offset="35%" stopColor="#a8c3d3" stopOpacity="0.4" />
           <stop offset="100%" stopColor="#a8c3d3" stopOpacity="0" />
         </radialGradient>
+        <radialGradient id={`mouth-${id}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#c49a5a" stopOpacity="0.85" />
+          <stop offset="60%" stopColor="#c49a5a" stopOpacity="0.3" />
+          <stop offset="100%" stopColor="#c49a5a" stopOpacity="0" />
+        </radialGradient>
       </defs>
-      {/* The picture, kept very dark: barely there. */}
-      <image href={faceImage} width={FACE_VIEW.width} height={FACE_VIEW.height} style={{ filter: 'brightness(0.17) contrast(1.15)' }} />
+      {/* The picture, whole and clear. */}
+      <image href={faceImage} width={FACE_VIEW.width} height={FACE_VIEW.height} />
+      {/* The mouth glows faintly from inside. */}
+      <ellipse data-face="mouth" cx={FACE_MOUTH.x} cy={FACE_MOUTH.y} rx={FACE_MOUTH.rx} ry={FACE_MOUTH.ry} fill={`url(#mouth-${id})`} opacity="0.7" />
       {/* The eyes: one faint glow inside each hole. They close about their own line. */}
       <g data-face="eyes">
-        <g data-face="gaze" opacity="0.7">
+        <g data-face="gaze" opacity="0.85">
           {FACE_EYES.map(eye => (
             <g key={eye.x}>
               <circle cx={eye.x} cy={eye.y} r="3.4" fill={`url(#glow-${id})`} />

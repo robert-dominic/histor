@@ -1,40 +1,25 @@
 // src/features/dread/EyeWatcher.tsx
-// The face in the dark (dread pass, 4; the fix list). Rarely (eye-watch.ts: never in the first 30 seconds of activity,
-// then once every 60 to 120 seconds of it at most), a face without flesh, hollow eyes and a nose only, about 120px
-// tall, appears in an empty dark place: a zone of a story image (`StorySection.eyeZones`) or one of the desk's corners
-// (`[data-eye-zone]`), never over text or a control, and only where it fits. It fades in out of the dark, looks to one
-// side, and fades away. A barely audible breath comes with it (the `eye` event). Under reduced motion it never appears.
-// A one-second timer counts activity; nothing runs between appearances.
+// The face. Every 20 to 40 seconds of activity (eye-watch.ts), on the story pages and the desk, it peeks in from a
+// random edge of the screen (left, right, top or bottom, near a corner) for 3 to 5 seconds, then fades away. It is the
+// whole picture, clear, its eye holes and mouth glowing faintly from inside and its eyes following the cursor. Never
+// over text or a control, and never while a modal (an open file, a guide, a card) is up. The eye sound comes with it.
+// Under reduced motion it never appears. A one-second timer counts activity; nothing runs between appearances.
 import { isLoading } from '@/lib/loading';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import Face from '@/features/dread/Face';
-import { EYE, boxIsClear, eyeDue, nextEyeAt } from '@/lib/eye-watch';
+import { EYE, boxIsClear, eyePlacement, eyeDue, nextEyeAt, slideFrom, type EyePlacement } from '@/lib/eye-watch';
 import { MOTION_QUERIES, tween } from '@/lib/motion';
 import { emitStoryEvent } from '@/lib/story-events';
 
-interface Showing {
-  left: number;
-  top: number;
-}
-
-/** A zone that is on screen, big enough for the face, and in a scene that is showing. */
-function visibleZone(zone: HTMLElement): DOMRect | null {
-  const scene = zone.closest<HTMLElement>('[data-story="chapter"]');
-  if (scene !== null && scene.dataset.active !== 'true') {
-    return null;
-  }
-  const box = zone.getBoundingClientRect();
-  const fits = box.width >= EYE.width && box.height >= EYE.height;
-  const onScreen = box.top >= 0 && box.left >= 0 && box.bottom <= window.innerHeight && box.right <= window.innerWidth;
-  return fits && onScreen ? box : null;
-}
+/** The pages it may appear on: a case's story and its desk. */
+const onCasePage = () => window.location.pathname.startsWith('/case/');
 
 export default function EyeWatcher() {
-  const [showing, setShowing] = useState<Showing | null>(null);
+  const [showing, setShowing] = useState<EyePlacement | null>(null);
   const faceRef = useRef<HTMLDivElement>(null);
 
-  // Activity, counted once a second; the face when it is due and an empty dark zone is on screen.
+  // Activity, counted once a second; the face when it is due and a clear place at an edge is found.
   useEffect(() => {
     if (typeof window.matchMedia !== 'function' || window.matchMedia(MOTION_QUERIES.reduced).matches) {
       return;
@@ -53,26 +38,20 @@ export default function EyeWatcher() {
         return;
       }
       active += 1;
-      if (open || !eyeDue(active, nextAt) || document.querySelector('[aria-modal="true"]') !== null) {
+      if (open || !onCasePage() || !eyeDue(active, nextAt) || document.querySelector('[aria-modal="true"]') !== null) {
         return;
       }
-      const zones = [...document.querySelectorAll<HTMLElement>('[data-eye-zone]')]
-        .map(zone => ({ zone, box: visibleZone(zone) }))
-        .filter((entry): entry is { zone: HTMLElement; box: DOMRect } => entry.box !== null);
-      const pick = zones[Math.floor(Math.random() * zones.length)];
-      if (pick === undefined) {
-        return;
+      const viewport = { width: window.innerWidth, height: window.innerHeight };
+      // A few tries at a random edge; the first place with nothing to read or press under it.
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        const place = eyePlacement(viewport);
+        if (boxIsClear(new DOMRect(place.left, place.top, EYE.width, EYE.height), () => false)) {
+          open = true;
+          nextAt = nextEyeAt(active);
+          setShowing(place);
+          return;
+        }
       }
-      const left = pick.box.left + (pick.box.width - EYE.width) / 2;
-      const top = pick.box.top + (pick.box.height - EYE.height) / 2;
-      // Never over text or a control: anything under it with text of its own, or that can be pressed, rules it out
-      // (the written story page included, though screen readers skip it).
-      if (!boxIsClear(new DOMRect(left, top, EYE.width, EYE.height), element => pick.zone.contains(element))) {
-        return;
-      }
-      open = true;
-      nextAt = nextEyeAt(active);
-      setShowing({ left, top });
     }, 1000);
     const done = () => {
       open = false;
@@ -85,18 +64,18 @@ export default function EyeWatcher() {
     };
   }, []);
 
-  // One showing (quick fixes, 3): it comes out of the dark; the points of light look left, then right; the eyes close
-  // slowly; then it fades.
+  // One showing: it slides in a little from its edge as it fades in, stays 3 to 5 seconds (its eyes follow the
+  // cursor), then slides back and fades.
   useEffect(() => {
     const root = faceRef.current;
     if (showing === null || root === null) {
       return;
     }
-    const eyes = root.querySelector('[data-face="eyes"]');
     emitStoryEvent({ type: 'eye' });
-    const [low, high] = EYE.lookFor;
-    // Each look holds half the time it watches.
-    const hold = (low + Math.random() * (high - low)) / 2;
+    const [low, high] = EYE.showFor;
+    const stay = low + Math.random() * (high - low);
+    const from = slideFrom(showing.edge);
+    const fade = tween('dread.lid');
     const timeline = gsap.timeline({
       onComplete: () => {
         setShowing(null);
@@ -104,10 +83,8 @@ export default function EyeWatcher() {
       },
     });
     timeline
-      .fromTo(root, { opacity: 0 }, { opacity: 1, ...tween('dread.lid') })
-      // It watches (its eyes follow the cursor), then the eyes narrow to a slit about their own line (y 41.5).
-      .to(eyes, { scaleY: 0.06, svgOrigin: '29 41.5', ...tween('dread.lid') }, `+=${hold * 2}`)
-      .to(root, { opacity: 0, ...tween('dread.lid') });
+      .fromTo(root, { opacity: 0, ...from }, { opacity: 1, x: 0, y: 0, ...fade })
+      .to(root, { opacity: 0, ...from, ...fade }, `+=${Math.max(0, stay - fade.duration)}`);
     return () => {
       timeline.kill();
     };
@@ -121,6 +98,7 @@ export default function EyeWatcher() {
       ref={faceRef}
       aria-hidden="true"
       data-eye-showing=""
+      data-eye-edge={showing.edge}
       className="pointer-events-none fixed z-[44] opacity-0"
       style={{ left: showing.left, top: showing.top, width: EYE.width, height: EYE.height }}
     >

@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 // src/features/dread/__tests__/Eye.test.tsx
-// The eye (dread pass, 4): rare (never in the first 30s of activity, then 60 to 120s apart), only in a safe zone that
-// is on screen and holds no text or control; it opens, follows, blinks, closes, with its sound; never under reduced
-// motion. Zones come from the case data (validated) and the desk.
+// The face: every 20 to 40s of activity, 3 to 5s, peeking from a random edge on the story pages and the desk, where
+// nothing is read or pressed and no modal is up; with its sound; never under reduced motion. The case data's
+// eyeZones are still validated.
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import maryCeleste from '@/cases/mary-celeste/case';
 import EyeWatcher from '@/features/dread/EyeWatcher';
 import gsap from 'gsap';
-import { EYE, boxIsClear, eyeDue, nextEyeAt } from '@/lib/eye-watch';
+import { EYE, boxIsClear, eyeDue, eyePlacement, nextEyeAt, slideFrom } from '@/lib/eye-watch';
 import { onStoryEvent, type StoryEvent } from '@/lib/story-events';
 import { validateCase } from '@/lib/validate-case';
 import { stubMatchMedia } from '@/test/match-media';
@@ -22,13 +22,12 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-/** A zone on screen, with nothing under it but itself. */
-function zone() {
-  const element = document.createElement('span');
-  element.dataset.eyeZone = 'desk';
-  document.body.append(element);
-  vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 300, 160, 160));
-  return element;
+/** Nothing under any place at an edge but the page itself, on a case page. */
+function clearScreen() {
+  window.history.pushState({}, '', '/case/mary-celeste/files');
+  const page = document.createElement('div');
+  document.body.append(page);
+  (document as unknown as { elementsFromPoint: () => Element[] }).elementsFromPoint = () => [page];
 }
 /** Seconds of activity: a pointer moving every second. */
 function beActive(seconds: number) {
@@ -41,15 +40,15 @@ function beActive(seconds: number) {
 }
 
 describe('when', () => {
-  test('never in the first 30 seconds of activity, then 60 to 120 seconds apart', () => {
+  test('never in the first 20 seconds of activity, then 20 to 40 seconds apart', () => {
     expect(eyeDue(EYE.firstAfter - 1, 0)).toBe(false);
     expect(eyeDue(EYE.firstAfter, 0)).toBe(true);
     for (let i = 0; i < 50; i += 1) {
       const next = nextEyeAt(100);
-      expect(next).toBeGreaterThanOrEqual(160);
-      expect(next).toBeLessThanOrEqual(220);
+      expect(next).toBeGreaterThanOrEqual(120);
+      expect(next).toBeLessThanOrEqual(140);
     }
-    expect(eyeDue(150, nextEyeAt(100, () => 0))).toBe(false);
+    expect(eyeDue(110, nextEyeAt(100, () => 0))).toBe(false);
   });
 
   test('never over text or a control', () => {
@@ -67,11 +66,28 @@ describe('when', () => {
   });
 });
 
-describe('the eye', () => {
-  test('a face without flesh, about 120px tall, in a clear dark zone after 30s of activity, with its sound (the fix list)', () => {
+describe('where', () => {
+  test('a random edge, near a corner, always inside the screen', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 200; i += 1) {
+      const place = eyePlacement({ width: 1440, height: 900 });
+      seen.add(place.edge);
+      expect(place.left).toBeGreaterThanOrEqual(0);
+      expect(place.top).toBeGreaterThanOrEqual(0);
+      expect(place.left + EYE.width).toBeLessThanOrEqual(1440);
+      expect(place.top + EYE.height).toBeLessThanOrEqual(900);
+    }
+    expect([...seen].sort()).toEqual(['bottom', 'left', 'right', 'top']);
+    expect(eyePlacement({ width: 1440, height: 900 }, () => 0).edge).toBe('left');
+    expect(slideFrom('left').x).toBeLessThan(0);
+    expect(slideFrom('bottom').y).toBeGreaterThan(0);
+  });
+});
+
+describe('the face', () => {
+  test('whole and clear, 3 to 5 seconds, with its sound, glowing eyes and mouth', () => {
     stubMatchMedia();
-    const element = zone();
-    (document as unknown as { elementsFromPoint: () => Element[] }).elementsFromPoint = () => [element];
+    clearScreen();
     const heard: StoryEvent['type'][] = [];
     const stop = onStoryEvent(event => heard.push(event.type));
     render(<EyeWatcher />);
@@ -83,40 +99,53 @@ describe('the eye', () => {
     expect(heard).toContain('eye');
     expect(eye!.getAttribute('aria-hidden')).toBe('true');
     expect(eye!.className).toContain('pointer-events-none');
-    expect(eye!.style.height).toBe(`${EYE.height}px`);
-    expect(EYE.height).toBe(120);
-    // The face picture, very dark, with two faint glowing eyes in its eye holes.
+    expect(['left', 'right', 'top', 'bottom']).toContain(eye!.dataset.eyeEdge);
     const face = eye!.querySelector('[data-face="svg"]')!;
+    // The picture is shown whole: no darkening filter.
     expect(face.querySelector('image')).not.toBeNull();
-    expect(face.querySelector('image')!.getAttribute('style')).toContain('brightness(0.1');
-    const gaze = face.querySelector('[data-face="gaze"]')!;
-    expect(gaze.querySelectorAll('circle').length).toBeGreaterThanOrEqual(2);
-    // Then the eyes close slowly; then it fades.
-    const close = gsap.getTweensOf(face.querySelector('[data-face="eyes"]'))[0];
-    expect(close.vars).toMatchObject({ scaleY: 0.06, ease: 'power2.inOut', duration: 1.4 });
-    const fades = gsap.getTweensOf(eye).filter(tween => tween.vars.opacity === 0);
-    expect(fades.at(-1)!.startTime()).toBeGreaterThanOrEqual(close.startTime() + close.duration() - 1e-6);
+    expect(face.querySelector('image')!.getAttribute('style')).toBeNull();
+    expect(face.querySelector('[data-face="mouth"]')).not.toBeNull();
+    expect(face.querySelectorAll('[data-face="gaze"] circle').length).toBeGreaterThanOrEqual(2);
+    // In, a stay of 3 to 5 seconds, then out.
+    const tweens = gsap.getTweensOf(eye);
+    const fadeIn = tweens.find(tween => tween.vars.opacity === 1)!;
+    const fadeOut = tweens.find(tween => tween.vars.opacity === 0)!;
+    const stay = fadeOut.startTime() - fadeIn.startTime();
+    expect(stay).toBeGreaterThanOrEqual(EYE.showFor[0] - 1e-6);
+    expect(stay).toBeLessThanOrEqual(EYE.showFor[1] + 1e-6);
     stop();
+  });
+
+  test('never on the landing page or the credits', () => {
+    stubMatchMedia();
+    clearScreen();
+    window.history.pushState({}, '', '/credits');
+    render(<EyeWatcher />);
+    beActive(EYE.firstAfter + 30);
+    expect(document.querySelector('[data-eye-showing]')).toBeNull();
+  });
+
+  test('never while a modal is open, never over text or a control', () => {
+    stubMatchMedia();
+    clearScreen();
+    const dialog = document.createElement('div');
+    dialog.setAttribute('aria-modal', 'true');
+    document.body.append(dialog);
+    render(<EyeWatcher />);
+    beActive(EYE.firstAfter + 30);
+    expect(document.querySelector('[data-eye-showing]')).toBeNull();
+    dialog.remove();
+    const button = document.createElement('button');
+    (document as unknown as { elementsFromPoint: () => Element[] }).elementsFromPoint = () => [button];
+    beActive(EYE.firstAfter + 30);
+    expect(document.querySelector('[data-eye-showing]')).toBeNull();
   });
 
   test('never under reduced motion', () => {
     stubMatchMedia({ reducedMotion: true });
-    const element = zone();
-    (document as unknown as { elementsFromPoint: () => Element[] }).elementsFromPoint = () => [element];
+    clearScreen();
     render(<EyeWatcher />);
     beActive(EYE.firstAfter + 130);
-    expect(document.querySelector('[data-eye-showing]')).toBeNull();
-  });
-});
-
-describe('only where it fits', () => {
-  test('a zone smaller than the face is never used', () => {
-    stubMatchMedia();
-    const element = zone();
-    vi.mocked(element.getBoundingClientRect).mockReturnValue(new DOMRect(20, 300, 160, 60));
-    (document as unknown as { elementsFromPoint: () => Element[] }).elementsFromPoint = () => [element];
-    render(<EyeWatcher />);
-    beActive(EYE.firstAfter + 5);
     expect(document.querySelector('[data-eye-showing]')).toBeNull();
   });
 });

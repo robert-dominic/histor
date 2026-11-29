@@ -1,29 +1,65 @@
 // src/lib/eye-watch.ts
-// When the face appears (dread pass, 4; a face without flesh since the fix list: hollow eyes and a nose): rarely. Never in the first 30 seconds of activity, then at most once every 60 to
-// 120 seconds of it. Activity is time with the page in view and the player doing something (an input in the last
-// 15 seconds), so it never opens on an idle screen. Where: a zone marked `[data-eye-zone]` that is on screen, in a
-// scene that is showing, and that holds no text and no control. Pure parts, tested.
+// When and where the face appears. Often enough to be seen: about every 20 to 40 seconds of activity (the first after
+// 20), for 3 to 5 seconds, then it fades. Activity is time with the page in view and the player doing something (an
+// input in the last 15 seconds), so it never opens on an idle screen. Where: on the story pages and the desk, peeking
+// from a random edge of the screen (left, right, top or bottom, near a corner), in a place with no text and no
+// control under it, and never while a modal (an open file included) is up. Pure parts, tested.
 
 export const EYE = {
-  /** Seconds of activity before the first eye. */
-  firstAfter: 30,
-  /** Seconds of activity between two eyes. */
-  between: [60, 120],
+  /** Seconds of activity before the first face. */
+  firstAfter: 20,
+  /** Seconds of activity between two faces. */
+  between: [20, 40],
   /** An input this recent (s) counts as activity. */
   activeWithin: 15,
-  /** How long it looks to one side, before it fades (s). */
-  lookFor: [2, 3],
-  /** Its size: this tall (px), and this wide; a zone smaller than that is not used. */
+  /** How long it stays, from the start of its fade-in to the start of its fade-out (s). */
+  showFor: [3, 5],
+  /** Its size: this tall (px), and this wide (the picture's own proportions, 61 by 100). */
   height: 120,
-  width: 100,
+  width: 73,
+  /** How far from the screen's edge it sits (px), and how far it slides in from it. */
+  margin: 8,
+  slide: 28,
 } as const;
 
-/** Whether an eye may open now: enough activity, and enough since the last. */
+export type EyeEdge = 'left' | 'right' | 'top' | 'bottom';
+export interface EyePlacement {
+  edge: EyeEdge;
+  left: number;
+  top: number;
+}
+
+/** A random edge, and a place near one of its two corners. `random` gives 0 to 1. */
+export function eyePlacement(viewport: { width: number; height: number }, random: () => number = Math.random): EyePlacement {
+  const edges: EyeEdge[] = ['left', 'right', 'top', 'bottom'];
+  const edge = edges[Math.min(3, Math.floor(random() * 4))];
+  // Near one end or the other of the edge: a corner.
+  const along = random() < 0.5 ? random() * 0.25 : 0.75 + random() * 0.25;
+  const { margin } = EYE;
+  const free = (room: number, size: number) => margin + along * Math.max(0, room - size - margin * 2);
+  switch (edge) {
+    case 'left':
+      return { edge, left: margin, top: free(viewport.height, EYE.height) };
+    case 'right':
+      return { edge, left: viewport.width - EYE.width - margin, top: free(viewport.height, EYE.height) };
+    case 'top':
+      return { edge, left: free(viewport.width, EYE.width), top: margin };
+    default:
+      return { edge, left: free(viewport.width, EYE.width), top: viewport.height - EYE.height - margin };
+  }
+}
+
+/** Where the face slides in from: a little toward its edge. */
+export function slideFrom(edge: EyeEdge): { x: number; y: number } {
+  return { left: { x: -EYE.slide, y: 0 }, right: { x: EYE.slide, y: 0 }, top: { x: 0, y: -EYE.slide }, bottom: { x: 0, y: EYE.slide } }[edge];
+}
+
+/** Whether a face may appear now: enough activity, and enough since the last. */
 export function eyeDue(activeSeconds: number, nextAt: number): boolean {
   return activeSeconds >= Math.max(EYE.firstAfter, nextAt);
 }
 
-/** The next time (in seconds of activity) an eye may open, after one at `now`. */
+/** The next time (in seconds of activity) a face may appear, after one at `now`. */
 export function nextEyeAt(now: number, random: () => number = Math.random): number {
   const [low, high] = EYE.between;
   return now + low + random() * (high - low);
