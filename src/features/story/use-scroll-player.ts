@@ -5,6 +5,7 @@
 // it plays; nothing runs when it is paused. Position is written with `jumpToY`, so the smooth scroller follows.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { jumpToY } from '@/lib/smooth-scroll';
+import { setStoryReading } from '@/lib/story-reading';
 import { SCROLL_PACE } from '@/lib/story-pages';
 
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
@@ -69,6 +70,12 @@ export function useScrollPlayer(
   }, [enabled, pause]);
 
   const toggle = useCallback(() => (playingRef.current ? pause() : play()), [pause, play]);
+
+  // The face keeps away while the story reads itself.
+  useEffect(() => {
+    setStoryReading(playing);
+    return () => setStoryReading(false);
+  }, [playing]);
 
   // Any scroll or touch of the reader's own pauses it.
   useEffect(() => {

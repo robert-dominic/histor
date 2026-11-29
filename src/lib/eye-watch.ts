@@ -6,10 +6,11 @@
 // keeps away from an open file or any modal. In development, ?face=now shows it at once. Pure parts, tested.
 
 export const EYE = {
-  /** Seconds of activity before the first face. */
-  firstAfter: 8,
-  /** Seconds of activity between two faces. */
-  between: [12, 20],
+  /** Seconds of activity before the first face (the gaps after it are longer). */
+  firstAfter: 30,
+  /** Seconds of activity between two faces, on the story and on the desk (doubled on a phone). */
+  betweenStory: [60, 90],
+  betweenDesk: [30, 60],
   /** An input this recent (s) counts as activity. */
   activeWithin: 15,
   /** How long it stays, from the start of its fade-in to the start of its fade-out (s). */
@@ -60,9 +61,10 @@ export function eyeDue(activeSeconds: number, nextAt: number): boolean {
 }
 
 /** The next time (in seconds of activity) a face may appear, after one at `now`. */
-export function nextEyeAt(now: number, random: () => number = Math.random): number {
-  const [low, high] = EYE.between;
-  return now + low + random() * (high - low);
+export function nextEyeAt(now: number, random: () => number = Math.random, desk = false, phone = false): number {
+  const [low, high] = desk ? EYE.betweenDesk : EYE.betweenStory;
+  const scale = phone ? 2 : 1;
+  return now + (low + random() * (high - low)) * scale;
 }
 
 /** Development only: `?face=now` in the address asks for the face straight away (never in a production build). */

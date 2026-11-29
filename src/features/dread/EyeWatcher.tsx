@@ -11,9 +11,13 @@ import gsap from 'gsap';
 import Face from '@/features/dread/Face';
 import { EYE, eyePlacement, eyeDue, faceForced, nextEyeAt, slideFrom, type EyePlacement } from '@/lib/eye-watch';
 import { MOTION_QUERIES, tween } from '@/lib/motion';
+import { isStoryReading } from '@/lib/story-reading';
+import { narrator } from '@/lib/sound';
 import { emitStoryEvent } from '@/lib/story-events';
 
 /** The pages it may appear on: a case's story and its desk. Never the results page (/case/:id/report). */
+const onDesk = () => /\/files(\/|$)/.test(window.location.pathname);
+const isPhone = () => window.innerWidth < 768;
 const onCasePage = () => window.location.pathname.startsWith('/case/') && !/\/report\/?$/.test(window.location.pathname);
 
 export default function EyeWatcher() {
@@ -42,7 +46,7 @@ export default function EyeWatcher() {
       if (forced && !open && onCasePage() && !isLoading() && document.querySelector('[aria-modal="true"]') === null) {
         forcedFor = window.location.href;
         open = true;
-        nextAt = nextEyeAt(active);
+        nextAt = nextEyeAt(active, Math.random, onDesk(), isPhone());
         setShowing(eyePlacement({ width: window.innerWidth, height: window.innerHeight }));
         return;
       }
@@ -50,12 +54,13 @@ export default function EyeWatcher() {
         return;
       }
       active += 1;
-      if (open || !onCasePage() || !eyeDue(active, nextAt) || document.querySelector('[aria-modal="true"]') !== null) {
+      // Never while the story reads itself (autoplay) or a narration clip plays.
+      if (open || !onCasePage() || isStoryReading() || narrator.playing !== null || !eyeDue(active, nextAt) || document.querySelector('[aria-modal="true"]') !== null) {
         return;
       }
       const viewport = { width: window.innerWidth, height: window.innerHeight };
       open = true;
-      nextAt = nextEyeAt(active);
+      nextAt = nextEyeAt(active, Math.random, onDesk(), isPhone());
       setShowing(eyePlacement(viewport));
     }, 1000);
     const done = () => {

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import maryCeleste from '@/cases/mary-celeste/case';
 import EyeWatcher from '@/features/dread/EyeWatcher';
 import gsap from 'gsap';
+import { setStoryReading } from '@/lib/story-reading';
 import { EYE, boxIsClear, eyeDue, faceForced, eyePlacement, nextEyeAt, slideFrom } from '@/lib/eye-watch';
 import { onStoryEvent, type StoryEvent } from '@/lib/story-events';
 import { validateCase } from '@/lib/validate-case';
@@ -40,15 +41,34 @@ function beActive(seconds: number) {
 }
 
 describe('when', () => {
-  test('never in the first 8 seconds of activity, then 12 to 20 seconds apart', () => {
+  test('the gaps: 60 to 90s on the story, 30 to 60s on the desk, doubled on a phone', () => {
     expect(eyeDue(EYE.firstAfter - 1, 0)).toBe(false);
     expect(eyeDue(EYE.firstAfter, 0)).toBe(true);
     for (let i = 0; i < 50; i += 1) {
-      const next = nextEyeAt(100);
-      expect(next).toBeGreaterThanOrEqual(112);
-      expect(next).toBeLessThanOrEqual(120);
+      const story = nextEyeAt(100);
+      expect(story).toBeGreaterThanOrEqual(160);
+      expect(story).toBeLessThanOrEqual(190);
+      const desk = nextEyeAt(100, Math.random, true);
+      expect(desk).toBeGreaterThanOrEqual(130);
+      expect(desk).toBeLessThanOrEqual(160);
+      const phone = nextEyeAt(100, Math.random, true, true);
+      expect(phone).toBeGreaterThanOrEqual(160);
+      expect(phone).toBeLessThanOrEqual(220);
     }
-    expect(eyeDue(110, nextEyeAt(100, () => 0))).toBe(false);
+    expect(eyeDue(150, nextEyeAt(100, () => 0))).toBe(false);
+  });
+
+  test('never while the story reads itself or a narration clip plays', () => {
+    stubMatchMedia();
+    clearScreen();
+    window.history.pushState({}, '', '/case/mary-celeste');
+    setStoryReading(true);
+    render(<EyeWatcher />);
+    beActive(EYE.firstAfter + 5);
+    expect(document.querySelector('[data-eye-showing]')).toBeNull();
+    setStoryReading(false);
+    beActive(2);
+    expect(document.querySelector('[data-eye-showing]')).not.toBeNull();
   });
 
   test('never over text or a control', () => {
@@ -121,7 +141,7 @@ describe('the face', () => {
     clearScreen();
     window.history.pushState({}, '', '/case/mary-celeste/report?face=now');
     render(<EyeWatcher />);
-    beActive(EYE.between[1] + EYE.firstAfter + 6);
+    beActive(EYE.betweenStory[1] + EYE.firstAfter + 6);
     expect(document.querySelector('[data-eye-showing]')).toBeNull();
   });
 
@@ -141,7 +161,7 @@ describe('the face', () => {
       act(() => {
         window.dispatchEvent(new Event('histor:eye-closed'));
       });
-      beActive(EYE.between[1] + EYE.firstAfter + 6);
+      beActive(EYE.betweenStory[1] + EYE.firstAfter + 6);
       expect(heard.filter(type => type === 'eye').length).toBeGreaterThanOrEqual(2);
       stop();
     },
