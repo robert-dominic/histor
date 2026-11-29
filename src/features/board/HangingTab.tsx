@@ -78,7 +78,7 @@ export default function HangingTab({ evidence, number, href, reading, slipOpen, 
         aria-expanded={slipOpen}
         aria-controls={slipId}
         onClick={() => onToggleSlip(evidence.id)}
-        className="desk-folder-old evidence-scorched relative flex w-full items-baseline gap-2 rounded-t-[3px] rounded-b-[1px] px-3 pt-3.5 pb-2 text-left text-ink shadow-md shadow-black/60 outline-offset-2 transition-[scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brass active:scale-[0.97]"
+        className="desk-folder-old relative flex w-full items-baseline gap-2 rounded-t-[3px] rounded-b-[1px] px-3 pt-3.5 pb-2 text-left text-ink shadow-md shadow-black/60 outline-offset-2 transition-[scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brass active:scale-[0.97]"
         style={{ rotate: `${rotate}deg` }}
       >
         {/* Taped to the board; the red thread ends at the pin on top of the tape. */}
@@ -95,7 +95,7 @@ export default function HangingTab({ evidence, number, href, reading, slipOpen, 
           <div
             ref={slipRef}
             data-board="slip"
-            className="desk-slip evidence-aged deckle-2 relative mx-1.5 -mt-px rounded-b-[2px] px-3 pt-2.5 pb-3 text-ink shadow-lg shadow-black/50"
+            className="desk-slip evidence-aged relative mx-1.5 -mt-px rounded-b-[2px] px-3 pt-2.5 pb-3 text-ink shadow-lg shadow-black/50"
           >
             {/* A small brass clip holds the slip to the tab. */}
             <span aria-hidden="true" className="absolute -top-1 right-4 h-3 w-1.5 rounded-[1px] bg-brass/80" />

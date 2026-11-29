@@ -1077,18 +1077,13 @@ html[data-landing-stage='held'] {
 
 /* ---- Ragged folders (run C, 4) ----
    The desk's folders use the old folder texture (a light wash over it keeps the label and the stamp at 4.5:1), a
-   torn edge (torn-edge-landscape.svg as a mask, a little past the box so nothing readable is cut), a coffee stain on
-   some, and tape or a pinned strip. All fixed per file (`folderMarks`). The shadow is a drop-shadow filter on the
-   link, since a mask cuts a box-shadow. Nothing animates. */
+   plain straight edges (no torn mask), a coffee stain on
+   some, and tape or a pinned strip. All fixed per file (`folderMarks`). The shadow is a drop-shadow filter on the link. Nothing animates. */
 .desk-folder-old {
   background:
     linear-gradient(color-mix(in srgb, var(--color-paper) 28%, transparent), color-mix(in srgb, var(--color-paper) 28%, transparent)),
     url('../costume/textures/folder-old.webp') center / cover no-repeat,
     var(--color-paper);
-}
-.desk-folder-torn {
-  -webkit-mask: url('../landing/textures/torn-edge-landscape.svg') center / 102% 102% no-repeat;
-  mask: url('../landing/textures/torn-edge-landscape.svg') center / 102% 102% no-repeat;
 }
 .desk-folder-link {
   filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));

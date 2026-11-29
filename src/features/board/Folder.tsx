@@ -66,7 +66,7 @@ export default function Folder({ evidence, number, href, opened, pin }: FolderPr
           <span className="sr-only">File </span>
           {number}
         </span>
-        <span className="desk-folder-old desk-folder-torn evidence-scorched relative flex min-h-[6.5rem] flex-col justify-between gap-2 rounded-[3px] rounded-tl-none px-3.5 pt-3 pb-3 lg:h-full lg:min-h-0 lg:gap-1 lg:px-2 lg:pt-2 lg:pb-2">
+        <span className="desk-folder-old relative flex min-h-[6.5rem] flex-col justify-between gap-2 rounded-[2px] rounded-tl-none px-3.5 pt-3 pb-3 lg:h-full lg:min-h-0 lg:gap-1 lg:px-2 lg:pt-2 lg:pb-2">
           {marks.stain !== null && (
             <span
               aria-hidden="true"
