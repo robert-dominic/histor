@@ -18,8 +18,11 @@ export function finishHook(): void {
  */
 export function enterCase(choice: 'Read at my own pace' | 'Play the story' = 'Read at my own pace'): void {
   fireEvent.click(screen.getByRole('button', { name: choice }));
-  act(() => {
-    gsap.globalTimeline.getChildren(true, true, true).forEach(child => child.progress(1));
-  });
+  // The stamp press, then the modal's exit: two passes.
+  for (let pass = 0; pass < 2; pass += 1) {
+    act(() => {
+      gsap.globalTimeline.getChildren(true, true, true).forEach(child => child.progress(1));
+    });
+  }
   finishHook();
 }

@@ -128,9 +128,11 @@ describe('Case page: open case', () => {
   test('choosing opens the hook, with its lines and dateline and a Skip; the story is under it only once it dissolves', () => {
     renderCasePage(`/case/${openEntry.id}`);
     fireEvent.click(screen.getByRole('button', { name: 'Read at my own pace' }));
-    act(() => {
-      gsap.globalTimeline.getChildren(true, true, true).forEach(child => child.progress(1));
-    });
+    for (let pass = 0; pass < 2; pass += 1) {
+      act(() => {
+        gsap.globalTimeline.getChildren(true, true, true).forEach(child => child.progress(1));
+      });
+    }
 
     const { lines, dateline } = openEntry.data.hook;
     const hook = screen.getByRole('region', { name: 'The hook' });

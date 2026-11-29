@@ -55,7 +55,7 @@ describe('/credits', () => {
     }
   });
 
-  test('each image credit once; the case's story music only while it plays (its desk tracks ship, so they are always credited)', () => {
+  test('each image credit once; the case story music only while it plays, its desk tracks always', () => {
     const credits = caseCredits(maryCeleste);
     const keys = credits.images.map(line => `${line.what}|${line.credit}`);
     expect(new Set(keys).size).toBe(keys.length);

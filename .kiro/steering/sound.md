@@ -15,7 +15,7 @@ inclusion: always
 - **The entry gate.** The play modal is the first thing on entering a case from anywhere else. Its click is the first gesture: it unlocks the sound, and then the hook plays with sound. There is no separate "Click anywhere for sound" hint in the story. On a reload there is no modal and no hook: the sound waits for the reader's first click or key.
 - **The hook and the question screen sound the same:** the `question` loop plays underneath (from the hook screen's first line, and from the question screen's), and `question-pulse` plays as each line appears (`hook-line`, `question-line`). The generated sea and wind (`hook-ambience.ts`) and the four dread stingers (`dread-1` to `dread-4`, the `hook` events, `HOOK_SOUNDS`, `StorySection.hookSound`) are gone.
 - **Chapters:** the pen's scratch while a chapter title is written (`pen`, throttled to `SOUND.penTicksPerSecond`). The story's text itself appears silently, and so does the picture's crossfade.
-- **The file reader** opens and closes with the `click` (`reader`), both ways, like a modal; each page turn is a soft paper sound (`page-turn`: `file-pickup`, quieter, its pitch a little up going on and down going back). Its arrows and its own links are `data-ui-sound="off"`, so there is no second click.
+- **The file reader** opens and closes with the `click` (`reader`), both ways, like a modal; each sheet turned (Next or Back) is a soft paper sound (`page-turn`: `file-pickup`, quieter, its pitch a little up going on and down going back). Its Next and Back buttons and its own links are `data-ui-sound="off"`, so there is no second click.
 - **No chapter cards:** a chapter's heading is written with the pen as it scrolls into view (`pen`, throttled as always).
 - **Modals** (the play modal, the closing modal, the ? guide, the popovers) open with the `click`, and their text types in with `typewriter-key` (throttled to `SOUND.typeKeysPerSecond`). Closing is silent. The `modal` whoosh file is removed everywhere.
 - **The header's sound button mutes everything:** the effects, the narrator and the story's music.
@@ -49,7 +49,7 @@ inclusion: always
 | `stamp` | **Every** stamp: Record, Disputed, Legend (the files' and the legend intro's), UNSOLVED, Close the case, Chosen, the report's standing. `stampHit` (motion.ts) sends `stamp-hit` as it presses in. | stamp |
 | `question` | Held under the hook screen and the question screen (a loop) | question |
 | `room-tone` | The desk's atmosphere (a loop) | loop |
-| `file-pickup` | Picking up a file (`folder-lift`); a page of the reader turning (`page-turn`, quieter) | file |
+| `file-pickup` | Picking up a file (`folder-lift`); a sheet of the reader turning (`page-turn`, quieter) | file |
 | `file-open` | A file opening (`flip` open; closing, the same, quieter) | file |
 | `pin` | Pinning to a theory or "None of them" | file |
 | `file-drop` | A file dropped on the floor (`folder-land`) | file |

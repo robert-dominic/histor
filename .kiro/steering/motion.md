@@ -42,7 +42,7 @@ Linear is only for constant motion and scroll-scrubbed timelines. Never use the 
 
 Motion gives the UI its life, so it is never a one-off. An entrance plays every time its moment is reached, not only the first time:
 - **The story:** stepping back plays each step's entrance too: the page re-written by the pen (`PageWriter.restart`), the crew list written again, the hook snapping in, a line of the question playing in. Going back runs `STORY_PACE.backSpeed` (1.5×) faster than forward. Any gesture, forward or back, finishes the pen at once and stays on the page.
-- **The desk:** every opening of a file plays its full reveal (the nib writing the title, the text settling, the stamp's moment, "You almost believed this." for a legend), a file read before as well. A click or a key skips it.
+- **The desk:** every opening of a file plays the same short opening (the folder fades in and rises 20px over 0.35s) and the stamp's moment, a file read before as well. No text is animated in the reader.
 
 ## 3. No instant visual changes
 
@@ -87,7 +87,7 @@ The dread is rare, slow and quiet, and has a purpose (`design.md`, "Dread"). Its
 | Token | Ease | Duration | Use |
 | --- | --- | --- | --- |
 | `dread.rise` | `sine.out` | 4s (3 to 5s per line) | A ghost line rising and drifting like smoke, dissolving |
-| `dread.lid` | `power2.inOut` | 1.4s | The face coming out of the dark, its eyes closing slowly, and its fading |
+| `dread.lid` | `power2.inOut` | 1.4s | The face fading in as it slides in from its edge, and out again |
 | `dread.blink` | `power2.inOut` | 0.18s | The eye's one blink; the jump scare's eye snapping open |
 | `dread.gaze` | `power3.out` | 0.7s | The face's points of light looking left, then right: heavy |
 | `dread.flicker` | `sine.inOut` | 0.09s per stutter | The lamp dipping as a Legend stamp lands: about a second |
@@ -96,7 +96,7 @@ The dread is rare, slow and quiet, and has a purpose (`design.md`, "Dread"). Its
 | `dread.cut` | `power4.in` | 0.08s | The one jump scare's cut to black |
 | `dread.progress` | `power2.out` | 0.4s | The preloader's progress line catching up |
 
-- **Rarity is a rule, not a mood:** the eye at most once every 60–120s of activity, never in the first 30s; ghost lines every 4–8s, at most two; a twitch every 10–20s; the shadow once per visit; the jump scare once per case completion, and only for a player who relied on a legend.
+- **Rarity is a rule, not a mood:** the face about every 20–40s of activity (first after 20s) for 3–5s, from a random screen edge; ghost lines every 4–8s, at most two; a twitch every 10–20s; the shadow once per visit; the jump scare once per case completion, and only for a player who relied on a legend.
 - **Cheap:** transforms and opacity only (the grain steps by transform); timers, never a frame loop, when nothing is happening.
 - **Reduced motion:** the grain is still, no ghost lines, no eye, no twitch, no lamp dip, no shadow; the jump scare has no cut and no sting, its line simply appears; the preloader simply fades.
 
