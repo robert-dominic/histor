@@ -1,23 +1,20 @@
 // src/features/story/PlayChoice.tsx
-// How to hear the story: a modal over a darkened screen, after the legend intro, each time the reader goes on from
-// it into the story. The pen writes the case's title, one short line, then two big choices: "Play the story" or
-// "Read at my pace". The reader must choose: the story does not start until they do, and Escape means "Read at my
-// pace". The focus stays inside while it is open and goes back where it was afterwards.
-// One small switch under the choices, "Sound", ticked unless turned off before (the music is off: sound-files brief,
-// 3): the choice's click is the gesture that starts the sound. The choice is remembered (`histor:story-mode`): the modal shows
-// only to a reader who has never chosen (ui-pass brief, 2).
-// Reduced motion: it simply appears, with no writing and no movement.
+// The entry gate of a case: the first thing shown on entering it from anywhere else (the landing page, a link, the
+// header), every time. A modal over a darkened screen: the case's title and one short line typed in (the typewriter's
+// keys), then two big choices, "Play the story" and "Read at my own pace". The last choice is highlighted. The reader
+// must choose: nothing else starts until they do, and Escape means "Read at my own pace". Its click unlocks the sound,
+// so the hook that follows plays with sound. Opening it makes the click. The focus stays inside while it is open and
+// goes back where it was afterwards. One small switch under the choices, "Sound". The last choice is remembered
+// (`histor:story-mode`) only to be highlighted. Reduced motion: it simply appears, with no typing and no movement.
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import Quill from '@/components/Quill';
 import { MOTION_QUERIES, QUICK_OUT, tween } from '@/lib/motion';
-import { createQuillWriter, splitForQuill } from '@/lib/quill-writing';
+import { typeElement } from '@/lib/typewriter';
 import { pauseSmoothScroll, resumeSmoothScroll } from '@/lib/smooth-scroll';
 import { sound } from '@/lib/sound';
 import { emitStoryEvent } from '@/lib/story-events';
-import { STORY_PACE } from '@/lib/story-pages';
-import { saveStoryMode } from '@/lib/story-mode';
+import { loadStoryMode, saveStoryMode } from '@/lib/story-mode';
 
 gsap.registerPlugin(useGSAP);
 
@@ -28,6 +25,9 @@ interface PlayChoiceProps {
   title: string;
   onChoose: (mode: PlayMode) => void;
 }
+
+const LAST_CLASSES = 'border border-brass bg-brass text-night hover:bg-transparent hover:text-brass';
+const OTHER_CLASSES = 'border border-night-ink/40 text-night-ink hover:border-night-ink';
 
 const CHOICE_CLASSES =
   'inline-flex min-h-14 min-w-[14rem] items-center justify-center rounded-sm px-8 font-voice text-base tracking-[0.14em] uppercase transition-[scale,background-color,color] duration-(--motion-hover-duration) ease-(--motion-hover-ease) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass active:scale-[0.97]';
@@ -40,6 +40,8 @@ export default function PlayChoice({ title, onChoose }: PlayChoiceProps) {
   const soundRef = useRef<HTMLInputElement>(null);
   const choosingRef = useRef(false);
   const [soundOn, setSoundOn] = useState(() => sound.isOn('effects'));
+  /** The choice made last time, highlighted. */
+  const [last] = useState<PlayMode>(() => loadStoryMode()?.mode ?? 'play');
 
   // While it is open the page does not scroll: the story starts only once the reader has chosen. The focus goes
   // into it, and back where it was when it closes.
@@ -49,14 +51,14 @@ export default function PlayChoice({ title, onChoose }: PlayChoiceProps) {
     const overflow = html.style.overflow;
     html.style.overflow = 'hidden';
     pauseSmoothScroll();
-    playRef.current?.focus({ preventScroll: true });
+    (last === 'read' ? readRef : playRef).current?.focus({ preventScroll: true });
     emitStoryEvent({ type: 'modal', name: 'play-choice', open: true });
     return () => {
       html.style.overflow = overflow;
       resumeSmoothScroll();
       before?.focus?.({ preventScroll: true });
     };
-  }, []);
+  }, [last]);
 
   useGSAP(
     () => {
@@ -71,15 +73,24 @@ export default function PlayChoice({ title, onChoose }: PlayChoiceProps) {
         const timeline = gsap.timeline();
         timeline.fromTo('[data-choice="backdrop"]', { opacity: 0 }, { opacity: 1, ...tween('paper.lift') }, 0);
         timeline.fromTo(panelRef.current, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, ...tween('paper.lift') }, 0);
-        const heading = rootRef.current?.querySelector<HTMLElement>('[data-choice="title"]');
-        const point = rootRef.current?.querySelector<HTMLElement>('[data-choice="quill"]');
-        const body = rootRef.current?.querySelector<HTMLElement>('[data-choice="quill-body"]');
-        if (heading != null && point != null && body != null) {
-          const split = splitForQuill(heading);
-          const letters = split.chars as HTMLElement[];
-          createQuillWriter(point, body).write(timeline, letters, tween('paper.lift').duration, letters.length / STORY_PACE.headingSeconds);
-          return () => split.revert();
+        const buttons = rootRef.current?.querySelector<HTMLElement>('[data-choice="buttons"]');
+        if (buttons != null) {
+          gsap.set(buttons, { opacity: 0 });
         }
+        // The text types in with the typewriter's keys: the title, then the line.
+        const title = typeElement(timeline, rootRef.current?.querySelector<HTMLElement>('[data-choice="title"]'), 0.25, 24);
+        const line = typeElement(timeline, rootRef.current?.querySelector<HTMLElement>('[data-choice="line"]'), (title?.end ?? 0.25) + 0.15, 70);
+        if (buttons != null) {
+          timeline.to(buttons, { opacity: 1, duration: 0.4, ease: 'power1.out' }, (line?.end ?? 0.5) + 0.1);
+        }
+        return () => {
+          timeline.kill();
+          title?.split.revert();
+          line?.split.revert();
+          if (buttons != null) {
+            gsap.set(buttons, { clearProps: 'opacity' });
+          }
+        };
       });
     },
     { scope: rootRef }
@@ -94,7 +105,7 @@ export default function PlayChoice({ title, onChoose }: PlayChoiceProps) {
     emitStoryEvent({ type: 'modal', name: 'play-choice', open: false });
     // This click (or key) is the gesture that may start the sound.
     sound.setOn('effects', soundOn);
-    // Remembered: the modal never shows again; the story starts in this mode (ui-pass brief, 2).
+    // Remembered only to highlight it next time (the modal itself shows on every entry).
     saveStoryMode({ mode, sound: soundOn });
     sound.unlock();
     const root = rootRef.current;
@@ -136,20 +147,23 @@ export default function PlayChoice({ title, onChoose }: PlayChoiceProps) {
           <span className="sr-only">{title}</span>
           <span aria-hidden="true" className="relative inline-block">
             <span data-choice="title">{title}</span>
-            <Quill attribute="data-choice" sizeClassName="h-[clamp(2.5rem,4vw,3.5rem)]" />
           </span>
         </h2>
-        <p className="mx-auto mt-5 max-w-[30rem] font-record text-[1.1875rem] leading-normal text-night-ink/90">
-          The real story, as the record tells it. Let it play, or read it at your own pace.
+        <p className="mx-auto mt-5 max-w-[30rem] font-voice text-[1.0625rem] leading-normal text-night-ink/90">
+          <span className="sr-only">The real story, as the record tells it. Let it play, or read it at your own pace.</span>
+          <span aria-hidden="true" data-choice="line">
+            The real story, as the record tells it. Let it play, or read it at your own pace.
+          </span>
         </p>
-        <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <div data-choice="buttons" className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <button
             ref={playRef}
             type="button"
             data-story-control=""
             data-ui-sound="off"
             onClick={() => choose('play')}
-            className={`${CHOICE_CLASSES} border border-brass bg-brass text-night hover:bg-transparent hover:text-brass`}
+            data-last={String(last === 'play')}
+            className={`${CHOICE_CLASSES} ${last === 'play' ? LAST_CLASSES : OTHER_CLASSES}`}
           >
             Play the story
           </button>
@@ -159,9 +173,10 @@ export default function PlayChoice({ title, onChoose }: PlayChoiceProps) {
             data-story-control=""
             data-ui-sound="off"
             onClick={() => choose('read')}
-            className={`${CHOICE_CLASSES} border border-night-ink/40 text-night-ink hover:border-night-ink`}
+            data-last={String(last === 'read')}
+            className={`${CHOICE_CLASSES} ${last === 'read' ? LAST_CLASSES : OTHER_CLASSES}`}
           >
-            Read at my pace
+            Read at my own pace
           </button>
         </div>
         <div data-choice="sound" className="mt-7 flex items-center justify-center gap-7">

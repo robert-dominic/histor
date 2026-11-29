@@ -1,9 +1,11 @@
 // src/pages/Case.tsx
-// One case, looked up from the route. An open case starts with its hook screen, on every visit. As the hook dissolves
-// the story comes up under it, and the play choice opens once it has gone. The case header shows the case's title
-// once the story starts (Story.tsx).
+// One case, looked up from the route. Entering it from anywhere else (the landing page, a link, the header) shows the
+// play modal first, every time ("Play the story" / "Read at my own pace"); its click unlocks the sound, and then the
+// hook plays, with sound. As the hook dissolves the story comes up under it, and "Play the story" starts it scrolling.
+// A reload skips both and puts the reader back exactly where they were (src/lib/story-position.ts, sessionStorage).
+// The case header shows the case's title once the story starts (ScrollStory.tsx).
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { InvestigationProvider } from '@/app/InvestigationProvider';
 import CaseHeader, { type StoryStartState } from '@/components/CaseHeader';
@@ -13,10 +15,10 @@ import { loadersEnabled } from '@/lib/preloader';
 import { getCaseById } from '@/cases';
 import HookScreen from '@/features/hook/HookScreen';
 import PlayChoice, { type PlayMode } from '@/features/story/PlayChoice';
-import Story from '@/features/story/Story';
+import ScrollStory from '@/features/story/ScrollStory';
+import { clearCaseLive, isCaseReload, loadPosition, markCaseLive } from '@/lib/story-position';
 import { formatCaseYears } from '@/lib/case-years';
 import { emitStoryEvent } from '@/lib/story-events';
-import { loadStoryMode } from '@/lib/story-mode';
 import { validateCase } from '@/lib/validate-case';
 
 export default function Case() {
@@ -33,29 +35,26 @@ export default function Case() {
     emitStoryEvent({ type: 'place', place: 'story', ambience, playlists });
     return () => emitStoryEvent({ type: 'place', place: 'away' });
   }, [ambience, playlists]);
-  /** The play choice is open: the hook has gone and the reader must choose how to hear the story. */
-  const [choosingFor, setChoosingFor] = useState<string | null>(null);
   /** The reader's choice, each time it is made: the story starts with it. */
   const [startRaw, setStart] = useState<{ mode: PlayMode; token: number; visit: string } | null>(null);
-  /** The reader's saved choice (ui-pass brief, 2): once made, the modal never shows again. Read once per page. */
-  const [savedMode] = useState(() => (caseData === undefined ? null : loadStoryMode()));
   // The header's title was clicked (review-fixes brief, 5): back to the start, which is the hook. Each visit of the page
   // (the case, and each press of the title) has its own key: the hook, the play choice and the story belong to it, so
   // pressing the title starts them over without anything having to be reset.
   const storyStart = (useLocation().state as Partial<StoryStartState> | null)?.storyStart;
   const visitKey = `${caseData?.id ?? ''}:${storyStart ?? 0}`;
-
-  /**
-   * Time for the reader to choose: the modal, for someone who has never chosen; otherwise the story starts at once,
-   * at its very beginning, in the saved mode.
-   */
-  const openChoice = useCallback(() => {
-    if (savedMode !== null) {
-      setStart(current => ({ mode: savedMode.mode, token: (current?.token ?? 0) + 1, visit: visitKey }));
+  // A reload of the case's page (not an entry): no modal, no hook, back to the exact place. Read once.
+  const caseId = caseData?.id;
+  const [reload] = useState(() => caseId !== undefined && isCaseReload(caseId));
+  const [restore] = useState(() => (reload && caseId !== undefined ? loadPosition(caseId) : null));
+  const skipEntry = reload && storyStart === undefined;
+  // The page is "live" while it is open: leaving it by any link makes the next arrival an entry again.
+  useEffect(() => {
+    if (caseId === undefined) {
       return;
     }
-    setChoosingFor(visitKey);
-  }, [savedMode, visitKey]);
+    markCaseLive(caseId);
+    return () => clearCaseLive(caseId);
+  }, [caseId]);
 
   const title = caseData?.title;
   const year = caseData?.year;
@@ -71,14 +70,17 @@ export default function Case() {
   // The page's own loader (below) says when it has gone; until then nothing starts.
   const [loaded, setLoaded] = useState(() => !loadersEnabled());
   const loading = useLoading() || !loaded;
-  const choosing = choosingFor === visitKey;
   /** The reader's choice for this visit only. */
   const start = startRaw?.visit === visitKey ? startRaw : null;
-  const hookOf = hookPhase?.visit === visitKey ? hookPhase.phase : null;
+  const hookOf = skipEntry ? 'gone' : hookPhase?.visit === visitKey ? hookPhase.phase : null;
+  /** The entry gate: the play modal, before anything else, until the reader has chosen. */
+  const showGate = !loading && caseData !== undefined && !skipEntry && start === null;
   /** The story is mounted once the hook starts to dissolve (it shows through), and stays. */
   const showStory = !loading && hookOf !== null;
-  /** The hook is on screen from the loader's end until it has dissolved. */
-  const showHook = !loading && caseData !== undefined && hookOf !== 'gone';
+  /** The hook is on screen from the choice until it has dissolved. */
+  const showHook = !loading && caseData !== undefined && !skipEntry && start !== null && hookOf !== 'gone';
+  /** "Play the story": the page scrolls by itself once the hook has gone. */
+  const autoplay = start?.mode === 'play' && hookOf === 'gone' ? { token: start.token } : null;
 
   // The hook is always the first screen, on every visit and from every path. The page always opens at its top, with
   // the browser's own scroll restoration off while it is here.
@@ -146,14 +148,13 @@ export default function Case() {
     <InvestigationProvider key={caseData.id} caseData={caseData}>
       {/* The title stays at the top for the whole page. It is hidden until the story starts (Story.tsx). */}
       {headerCard !== undefined && (
-        <CaseHeader caseId={caseData.id} title={headerCard.title} years={headerCard.years} unsolved={headerCard.unsolved} startHidden soundHint={!(choosing && showStory)} />
+        <CaseHeader caseId={caseData.id} title={headerCard.title} years={headerCard.years} unsolved={headerCard.unsolved} startHidden soundHint={false} />
       )}
-      {/* After the hook: how to hear the story. The reader must choose; Escape means "Read at my pace". */}
-      {choosing && showStory && (
+      {/* The entry gate: how to hear the story. The reader must choose; Escape means "Read at my own pace". */}
+      {showGate && (
         <PlayChoice
           title={caseData.title}
           onChoose={mode => {
-            setChoosingFor(null);
             setStart(current => ({ mode, token: (current?.token ?? 0) + 1, visit: visitKey }));
           }}
         />
@@ -169,16 +170,14 @@ export default function Case() {
             hook={caseData.hook}
             image={caseData.story[0]?.image}
             onEnded={() => setHookPhase({ visit: visitKey, phase: 'dissolving' })}
-            onDone={() => {
-              setHookPhase({ visit: visitKey, phase: 'gone' });
-              openChoice();
-            }}
+            onDone={() => setHookPhase({ visit: visitKey, phase: 'gone' })}
           />
         )}
         {showStory && (
           <div>
-            <Story
+            <ScrollStory
               key={visitKey}
+              caseId={caseData.id}
               story={caseData.story}
               centralQuestion={caseData.centralQuestion}
               centralQuestionEmphasis={caseData.centralQuestionEmphasis}
@@ -187,7 +186,8 @@ export default function Case() {
               references={caseData.references}
               sources={caseData.sources}
               voyage={caseData.voyage}
-              start={start}
+              autoplay={autoplay}
+              restore={restore}
               fork={{ fork: caseData.fork, filesHref: `/case/${caseData.id}/files` }}
             />
           </div>
