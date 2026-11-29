@@ -92,7 +92,10 @@ export const CERT_LAYOUT = {
   topLine: 82,
   // The mark is the H of HISTOR: it stands where the word's first letter would, as tall as the capitals beside it, and
   // the typed line goes on with "ISTOR".
-  kicker: { size: 24, markHeight: 19, gap: 2 },
+  // Special Elite in a line box of height 1: its baseline sits about 0.84 of the size below the box's top and its
+  // capitals are about 0.69 tall. The mark's H fills 0.899 of its height with its foot at 0.9495, so the H stands on the
+  // same baseline with the same cap height (markHeight is derived from them).
+  kicker: { size: 24, baseline: 0.84, capHeight: 0.69, markHeight: 18.4, gap: 2 },
   title: { top: 116, size: 60, max: 860 },
   years: 190,
   certifies: 234,
@@ -153,6 +156,8 @@ export const CERT_UNSOLVED = 'The case remains unsolved.';
 
 /** The mark's width as a share of its height (brand.ts: 764 by 792). */
 const MARK_ASPECT = 764 / 792;
+/** Where the H's foot sits in the mark's height (brand.ts: the path ends at y 730 of a box from -22 to 770). */
+const MARK_FOOT = (730 + 22) / 792;
 
 /** "The Mary Celeste" reads "the Mary Celeste" in a sentence; "D. B. Cooper" stays as it is. */
 export function certCaseName(title: string): string {
@@ -208,7 +213,7 @@ export function certificateModel(input: CertInput): CertModel {
   const rank = RANK_COPY[input.rank].name.toUpperCase();
   const S = L.stamp;
   return {
-    mark: { x: L.left, top: Math.round((L.topLine + L.kicker.size * 0.56 - L.kicker.markHeight / 2) * 10) / 10, height: L.kicker.markHeight },
+    mark: { x: L.left, top: Math.round((L.topLine + L.kicker.size * L.kicker.baseline - L.kicker.markHeight * MARK_FOOT) * 10) / 10, height: L.kicker.markHeight },
     texts,
     rules: [
       { key: 'signature-line', x1: L.centre - L.signatureLine.half, x2: L.centre + L.signatureLine.half, y: L.signatureLine.y, width: 1, ink: 'ink' },

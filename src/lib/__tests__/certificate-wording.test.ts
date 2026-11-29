@@ -43,11 +43,13 @@ describe('the mark is the first letter of HISTOR', () => {
     expect(gap).toBeLessThanOrEqual(4);
   });
 
-  test('the mark stands level with the capitals beside it', () => {
+  test('the mark stands on the same baseline as the capitals beside it, at the same cap height', () => {
     const m = model('Ann Lee');
     const kicker = m.texts.find(text => text.key === 'kicker')!;
-    const markMiddle = m.mark.top + m.mark.height / 2;
-    const capsMiddle = kicker.top + kicker.size * 0.56;
-    expect(Math.abs(markMiddle - capsMiddle)).toBeLessThan(1);
+    const K = CERT_LAYOUT.kicker;
+    const foot = m.mark.top + m.mark.height * ((730 + 22) / 792);
+    expect(Math.abs(foot - (kicker.top + kicker.size * K.baseline))).toBeLessThan(0.3);
+    const capH = m.mark.height * ((730 - 18) / 792);
+    expect(Math.abs(capH - kicker.size * K.capHeight)).toBeLessThan(0.5);
   });
 });
