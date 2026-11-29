@@ -125,3 +125,20 @@ export function penPlan(letters: number, words: number): PenPlan {
     ? { unit: 'letter', rate: letterRate, seconds }
     : { unit: 'word', rate: words / seconds, seconds };
 }
+
+/**
+ * The scrolling story's own timings (the story is a page that scrolls freely: no steps, no snapping).
+ * Every value of its motion is here.
+ */
+export const SCROLL_PACE = {
+  /** The picture crossfade under reduced motion (seconds); the full one is the `scroll.picture` token. */
+  crossfadeReduced: 0.3,
+  /** A chapter's heading is written one letter at a time: seconds a letter. */
+  headingLetter: 0.055,
+  /** "Play the story" scrolls the page at this pace (px a second), a comfortable reading speed. */
+  autoplayPxPerSecond: 46,
+  /** How long the question's line is held, after it has come in, before the closing modal opens (seconds). */
+  questionHold: 2.6,
+  /** The reader's place is saved (sessionStorage) at most this often (ms) while they scroll. */
+  positionEveryMs: 250,
+} as const;

@@ -34,6 +34,10 @@ export type TokenName =
   | 'dread.flicker'
   | 'dread.twitch'
   | 'dread.drift'
+  | 'scroll.group'
+  | 'scroll.picture'
+  | 'scroll.chart'
+  | 'scroll.question'
   | 'dread.cut'
   | 'dread.progress'
   | 'landing.wordmark'
@@ -117,6 +121,14 @@ export const MOTION: Record<TokenName, MotionToken> = {
   /** The shadow drifting across the deck: constant, slow. */
   'dread.drift': { ease: 'none', duration: 7 },
   /** The one jump scare: the cut to black. */
+  /** The scrolling story: a group of lines fading and rising in as it scrolls into view. `y` is the rise. */
+  'scroll.group': { ease: 'power2.out', duration: 1.1, y: 28 },
+  /** The scrolling story: the picture's slow crossfade as a chapter scrolls in. */
+  'scroll.picture': { ease: 'power1.inOut', duration: 1.8 },
+  /** The scrolling story: the small chart drawing as far as the chapter on screen. */
+  'scroll.chart': { ease: 'power1.inOut', duration: 1.4 },
+  /** The scrolling story: the question's line coming in on black. */
+  'scroll.question': { ease: 'power2.out', duration: 1.4, y: 12 },
   'dread.cut': { ease: 'power4.in', duration: 0.08 },
   /** The preloader's progress line, catching up with what has loaded. */
   'dread.progress': { ease: 'power2.out', duration: 0.4 },

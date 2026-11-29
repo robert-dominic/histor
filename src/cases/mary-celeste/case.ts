@@ -145,6 +145,11 @@ export const maryCeleste: Case = {
     },
   ],
 
+  // The question screen, after the last chapter and before the closing modal: one line on black.
+  centralQuestion: 'So what happened to the ten people on the Mary Celeste?',
+  centralQuestionLines: ['So what happened to the ten people on the Mary Celeste?'],
+  centralQuestionEmphasis: ['the ten people'],
+
   // The closing modal, over the last chapter (docs/content/mary-celeste-story.md, "Closing modal").
   fork: {
     prompt: "The story ends here. The case doesn't.",
