@@ -19,6 +19,8 @@ import { formatCaseYears } from '@/lib/case-years';
 import { READING_LABEL, STANDING_LABEL, STATUS_LABEL, fileNumber, pinTargetTitle } from '@/lib/case-files';
 import { buildCaseReport } from '@/lib/case-report';
 import { caseRank } from '@/lib/case-rank';
+import { useStoryMusic } from '@/features/story/use-story-music';
+import { RESULT_MUSIC_VOLUME, storyPlaylist } from '@/lib/story-music';
 import { loadPlayerName } from '@/lib/player-name';
 import { downloadReportPdf } from '@/lib/report-pdf';
 import { MOTION, MOTION_QUERIES, STEP, stampHit, tween } from '@/lib/motion';
@@ -35,6 +37,8 @@ const ACTION_CLASSES =
 export default function Report() {
   const { state, dispatch, caseData } = useInvestigation();
   const navigate = useNavigate();
+  // The case's story playlist, calmer (about 10%), fading in; the header's sound button mutes it.
+  useStoryMusic(caseData !== undefined, storyPlaylist(caseData?.id), undefined, RESULT_MUSIC_VOLUME);
   const rootRef = useRef<HTMLElement>(null);
   const [confirming, setConfirming] = useState(false);
   const [pdfNote, setPdfNote] = useState('');

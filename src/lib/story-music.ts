@@ -18,3 +18,5 @@ export function allStoryTracks(): { caseId: string; track: Track }[] {
 
 /** How loud the story's music is: about 15%. */
 export const STORY_MUSIC_VOLUME = 0.15;
+/** The results page: the same playlist, calmer. */
+export const RESULT_MUSIC_VOLUME = 0.1;

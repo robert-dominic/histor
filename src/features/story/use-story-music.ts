@@ -9,12 +9,12 @@ import type { SoundEngine } from '@/lib/sound/engine';
 import { STORY_MUSIC_VOLUME } from '@/lib/story-music';
 import type { Track } from '@/types/case';
 
-export function useStoryMusic(active: boolean, tracks: readonly Track[], engine: SoundEngine = sound): void {
+export function useStoryMusic(active: boolean, tracks: readonly Track[], engine: SoundEngine = sound, volume: number = STORY_MUSIC_VOLUME): void {
   useEffect(() => {
     if (!active || tracks.length === 0) {
       return;
     }
-    const music = new LandingMusic(tracks, undefined, Math.random, STORY_MUSIC_VOLUME);
+    const music = new LandingMusic(tracks, undefined, Math.random, volume);
     /** Plays while the sound is on, stops when it is turned off. */
     const follow = () => (engine.isOn('effects') ? music.start() : music.stop());
     follow();
@@ -28,5 +28,5 @@ export function useStoryMusic(active: boolean, tracks: readonly Track[], engine:
       window.removeEventListener('keydown', retry);
       music.destroy();
     };
-  }, [active, tracks, engine]);
+  }, [active, tracks, engine, volume]);
 }
