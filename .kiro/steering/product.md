@@ -64,7 +64,7 @@ Writing rules for the story:
 
 ### 5. The board
 Two kinds of objects: theories and evidence.
-- **Theories** sit across the top, 5 for the Mary Celeste. Each shows its name and one-line claim. How historians rate it stays hidden until the verdict.
+- **Theories** sit across the top, 6 for the Mary Celeste (the sixth, "Something unnatural", is the legend's own; historians ruled it out, so choosing it as the verdict is siding against them). Each shows its name and one-line claim. How historians rate it stays hidden until the verdict.
 - **Evidence** is shown as case files: a set of numbered files lying on the floor of the desk. Every file starts unexamined.
 - Opening a file opens it like a book (the reader): on the left page its tag, title, "Could support" and related files; on the right page its content, turned page by page when it is long (on a phone, one page at a time, swiped upward). Its status is revealed with a stamp (Record, Disputed or Legend).
 - At the end of each file the app asks: "Which theory does this point to?" The user picks a theory, or "None of them." The app then reveals how historians read that piece of evidence, so the user learns as they go.
@@ -73,8 +73,13 @@ Two kinds of objects: theories and evidence.
 - The report never reveals an unopened file: a file pinned without being opened shows as "Sealed".
 - The investigation needs a laptop-sized screen: below 1024px wide it shows a gate, with a "Continue anyway" link.
 
+#### The case card and the chart (run C)
+- The play modal, the closing modal and the desk's first modal are one design, the **case card**: scorched paper with a torn edge, a coffee ring, tape, a stamped heading with the case number (`Case.caseNumber`, e.g. "CASE No. 1872-MC"), typed text, and a **stamp button** (a rust rubber-stamp mark with the action in capitals; pressing it plays the stamp sound with a quick press, then continues). A second choice is a plain typed link.
+- The story's map is an old **sea chart** drawn in code from the case's `voyage` data: aged paper, brown-ink coasts, a compass rose, a dotted route, handwritten labels that never overlap (leader lines where needed), the active point's label full size, and a magnified **inset** for a crowded area (`voyage.inset`).
+- The desk wears **costume textures** (old folders with torn edges and stains, a cork board, dark wood), and the **face** in the dark has two faint eyes that follow the cursor (drift on touch, still under reduced motion). Details in design.md.
+
 ### 6. The verdict
-When the user has opened enough files (6 files, set per case by closeThreshold), "Close the case" unlocks. The user picks the theory they believe. Then **the reveal**: the lamp narrows, the app types "Most historians lean toward…", the pen writes in the leading theories one by one, and one line compares them with the user's choice ("You stand with the historians.", or "Historians ruled this one out:" with the reason). A typed **rank card** follows (`caseRank`, from the report only: Historian, Investigator or Deckhand, each with one line of the app's voice), and a **shareable card** (a 1200×630 image: the case closed, the rank, the legends trusted, the player's signature if they sign it, histor.space) that "Save the card" downloads and "Share" hands to the browser's share sheet; direct links share the words and the link on X, Facebook, LinkedIn, WhatsApp, Reddit and Telegram, or "Copy link". Nothing is uploaded. Then the **case report**:
+When the user has opened enough files (6 files, set per case by closeThreshold), "Close the case" unlocks. The user picks the theory they believe. Then **the reveal**: the lamp narrows, the app types "Most historians lean toward…", the pen writes in the leading theories one by one, and one line compares them with the user's choice ("You stand with the historians.", or "Historians ruled this one out:" with the reason). A typed **rank card** follows (`caseRank`, from the report only: Historian, Investigator or Deckhand, each with one line of the app's voice), and a **shareable card** (a 1200×630 image: the investigation filed, never "solved": "The case remains unsolved.", the rank, the legends trusted, the player's signature if they sign it, histor.space) that "Save the card" downloads and "Share" hands to the browser's share sheet; direct links share the words and the link on X, Facebook, LinkedIn, WhatsApp, Reddit and Telegram, or "Copy link". Nothing is uploaded. Then the **case report**:
 - their verdict
 - the evidence they relied on
 - important evidence they never opened
