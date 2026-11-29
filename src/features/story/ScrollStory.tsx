@@ -26,7 +26,6 @@ import ScrollPlayControl from '@/features/story/ScrollPlayControl';
 import StoryRail from '@/features/story/StoryRail';
 import VoyageChart from '@/features/story/VoyageChart';
 import { useScrollPlayer } from '@/features/story/use-scroll-player';
-import { CHAPTER_CARD, chapterCardText } from '@/lib/chapter-card';
 import { dayNightStep, imageGrade } from '@/lib/day-night';
 import { imageSources } from '@/lib/image-sources';
 import { storyImageCredit } from '@/lib/image-credit';
@@ -129,12 +128,6 @@ export default function ScrollStory({
     const el = questionRef.current;
     return el === null ? Math.max(0, document.documentElement.scrollHeight - window.innerHeight) : el.getBoundingClientRect().top + window.scrollY;
   }, []);
-  /** The scroll ranges (page y) where a chapter card is pinned: "Play the story" crosses them faster. */
-  const pinRanges = useRef<[number, number][]>([]);
-  const cardPace = useCallback((y: number) => {
-    const inside = pinRanges.current.some(([from, to]) => y >= from - 1 && y < to);
-    return inside ? (window.innerHeight * CHAPTER_CARD.pinScreens) / CHAPTER_CARD.autoplaySeconds : undefined;
-  }, []);
   const player = useScrollPlayer(
     !reducedMotion && canAnimate,
     questionTop,
@@ -142,8 +135,7 @@ export default function ScrollStory({
       if (!hasQuestion) {
         openFork();
       }
-    },
-    cardPace
+    }
   );
   const { play: startPlaying, pause: pausePlaying } = player;
 
@@ -351,57 +343,7 @@ export default function ScrollStory({
         showPicture(0);
         drawChart(0);
 
-        pinRanges.current = [];
-        cleanups.push(() => {
-          pinRanges.current = [];
-        });
         articles.forEach((article, index) => {
-          // The chapter card: pinned for about one screen of scroll while the number and the title are written.
-          const card = article.querySelector<HTMLElement>('[data-story="card"]');
-          if (card !== null && !reduced) {
-            const parts = all('[data-card="number"], [data-card="title"]', card);
-            const splits = parts.map(part => SplitText.create(part, { type: 'chars' }));
-            const letters = splits.map(split => split.chars as HTMLElement[]);
-            gsap.set(letters.flat(), { opacity: 0 });
-            cleanups.push(() => splits.forEach(split => split.revert()));
-            const pin = ScrollTrigger.create({
-              trigger: card,
-              start: 'top top',
-              end: () => `+=${Math.round(window.innerHeight * CHAPTER_CARD.pinScreens)}`,
-              pin: true,
-              pinSpacing: true,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-              onRefresh: self => {
-                pinRanges.current = pinRanges.current.filter(([from]) => Math.abs(from - self.start) > 2);
-                pinRanges.current.push([self.start, self.end]);
-              },
-            });
-            cleanups.push(() => pin.kill());
-            let written = false;
-            const writeIn = ScrollTrigger.create({
-              trigger: card,
-              start: 'top 35%',
-              onEnter: () => {
-                if (written) {
-                  return;
-                }
-                written = true;
-                const writing = gsap.timeline();
-                let at = 0;
-                letters.forEach(group => {
-                  group.forEach(letter => {
-                    writing.set(letter, { opacity: 1 }, at);
-                    writing.call(emitStoryEvent, [{ type: 'pen' }], at);
-                    at += CHAPTER_CARD.letter;
-                  });
-                  at += CHAPTER_CARD.gap;
-                });
-                cleanups.push(() => writing.kill());
-              },
-            });
-            cleanups.push(() => writeIn.kill());
-          }
           cleanups.push(
             ScrollTrigger.create({
               trigger: article,
@@ -588,20 +530,6 @@ export default function ScrollStory({
               aria-labelledby={headingId}
               className="relative z-10"
             >
-              {index > 0 && (
-                <div
-                  data-story="card"
-                  aria-hidden="true"
-                  className="relative z-20 flex h-svh flex-col items-center justify-center gap-5 bg-night px-6 text-center motion-reduce:h-[50svh]"
-                >
-                  <p data-card="number" className="font-voice text-[clamp(0.9rem,0.8rem+0.5vw,1.25rem)] tracking-[0.3em] text-ghost-night uppercase">
-                    {chapterCardText(index, section.heading).number}
-                  </p>
-                  <p data-card="title" className="font-legend text-[clamp(2.5rem,1.5rem+5vw,5.5rem)] leading-[1.05] text-night-ink">
-                    {chapterCardText(index, section.heading).title}
-                  </p>
-                </div>
-              )}
               <div className="min-h-svh pt-[calc(var(--case-header)+clamp(3rem,12svh,7rem))] pb-[28svh]">
               <div className={COLUMN}>
                 <div data-story="group">

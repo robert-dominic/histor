@@ -23,18 +23,14 @@ export interface ScrollPlayer {
 export function useScrollPlayer(
   enabled: boolean,
   stopAt: () => number,
-  onEnd: () => void,
-  /** Pixels a second at this page y, when it differs from the reading pace (a chapter card is crossed faster). */
-  paceAt?: (y: number) => number | undefined
+  onEnd: () => void
 ): ScrollPlayer {
   const [playing, setPlaying] = useState(false);
   const playingRef = useRef(false);
   const frame = useRef(0);
   const stopRef = useRef(stopAt);
   const endRef = useRef(onEnd);
-  const paceRef = useRef(paceAt);
   useEffect(() => {
-    paceRef.current = paceAt;
     stopRef.current = stopAt;
     endRef.current = onEnd;
   });
@@ -60,7 +56,7 @@ export function useScrollPlayer(
       const seconds = Math.min(0.1, (now - last) / 1000);
       last = now;
       const stop = stopRef.current();
-      position = Math.min(stop, position + (paceRef.current?.(position) ?? SCROLL_PACE.autoplayPxPerSecond) * seconds);
+      position = Math.min(stop, position + SCROLL_PACE.autoplayPxPerSecond * seconds);
       jumpToY(position);
       if (position >= stop - 0.5) {
         pause();
