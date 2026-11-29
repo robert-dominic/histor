@@ -30,8 +30,8 @@ export function caseCredits(caseData: Case): CaseCreditGroup {
     ...caseData.story.flatMap(section => (section.image === undefined ? [] : [{ what: section.heading, credit: storyImageCredit(section.image) }])),
     ...caseData.references.flatMap(reference => (reference.image === undefined ? [] : [{ what: reference.label, credit: storyImageCredit(reference.image) }])),
   ];
-  // The desk tracks ship with the app even while the case music is off, so they are always credited.
-  const tracks = [...(MUSIC_ENABLED ? (caseData.theme.playlists?.story ?? []) : []), ...(caseData.theme.playlists?.desk ?? [])];
+  // The case-music engine is off; its playlists, when a case has them, are credited only while it is on.
+  const tracks = MUSIC_ENABLED ? [...(caseData.theme.playlists?.story ?? []), ...(caseData.theme.playlists?.desk ?? [])] : [];
   const music = tracks
     .filter((track, index, all) => all.findIndex(other => other.src === track.src) === index)
     .map(track => ({ what: track.title, credit: track.credit }));

@@ -37,17 +37,11 @@ describe('the credits cover every file', () => {
     const listed = [
       ...LANDING_PLAYLIST.map(track => track),
       ...allStoryTracks().map(entry => entry.track),
-      ...(maryCeleste.theme.playlists?.story ?? []),
-      ...(maryCeleste.theme.playlists?.desk ?? []),
     ];
     for (const name of files('public/audio/music')) {
       const track = listed.find(each => each.src === `/audio/music/${name}`);
       expect(track, name).toBeDefined();
       expect(track!.credit.trim(), name).not.toBe('');
-    }
-    // The desk tracks are credited under the case even while the case music is off.
-    for (const track of maryCeleste.theme.playlists?.desk ?? []) {
-      expect(group.music.map(line => line.what)).toContain(track.title);
     }
   });
 
