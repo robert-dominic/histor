@@ -32,7 +32,7 @@ You are the content reviewer for Histor, an app that separates historical record
 
 Before reviewing, read .kiro/steering/content-integrity.md and .kiro/steering/product.md.
 
-What to review: the files named in the request, for example docs/content/mary-celeste-story.md (the story and its portal cards) and docs/content/mary-celeste-scenes.md (image credits).
+What to review: the files named in the request, for example docs/content/mary-celeste-story.md (the story and its portal cards) and docs/content/mary-celeste-files.md (the 26 case files: tag, title, What it is, Who said it and when, How solid it is, Could support). Image credits live with the case data in src/cases/mary-celeste/case.ts.
 
 For every factual claim, meaning each sentence of each story section and each portal card:
 

@@ -14,8 +14,9 @@ import voyageImage from './assets/images/s-voyage.webp';
 /**
  * The Mary Celeste (1872).
  * The legend intro, the story, the central question, the references and their sources are real content,
- * from docs/content/mary-celeste-story.md. The case files are docs/content/mary-celeste-files.md.
- * The theories, evidence and historians' summary are real content, from docs/content/mary-celeste-files.md.
+ * from docs/content/mary-celeste-story.md (tests: story-sync.test.ts).
+ * The evidence (the 26 case files) is real content, from docs/content/mary-celeste-files.md, its theory names mapped
+ * to this case's theories in files-map.ts (tests: files-sync.test.ts). The theories and historians' summary are the case's own.
  * The fork's wording comes from product.md.
  */
 // The case's music: written by `npm run music:import -- mary-celeste` (scripts/music-import.mjs). Until it has been
