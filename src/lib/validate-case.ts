@@ -27,6 +27,10 @@ export function validateCase(caseData: Case): string[] {
     errors.push('Field teaser: Must be a non-empty string');
   }
 
+  if (typeof caseData.caseNumber !== 'string' || caseData.caseNumber.trim() === '') {
+    errors.push('Field caseNumber: Must be a non-empty string');
+  }
+
   // Validate the optional deskGuideIntro: when present, a non-empty string
   if (caseData.deskGuideIntro !== undefined && (typeof caseData.deskGuideIntro !== 'string' || caseData.deskGuideIntro.trim() === '')) {
     errors.push('Field deskGuideIntro: Must be a non-empty string when present');

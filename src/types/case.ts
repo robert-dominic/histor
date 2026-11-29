@@ -306,6 +306,8 @@ export interface Case {
   yearEnd?: number;
   /** True for a case with no accepted answer. Shows the UNSOLVED stamp. */
   unsolved?: boolean;
+  /** The case's file number, stamped on its cards (the play modal, the closing modal, the desk's guide), e.g. "CASE No. 1872-MC". */
+  caseNumber: string;
   /** One line for the home page. */
   teaser: string;
   /**

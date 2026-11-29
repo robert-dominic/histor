@@ -128,6 +128,8 @@ describe('the ? guide', () => {
     fireEvent.click(button);
     const dialog = screen.getByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    // The stamp presses in first (about a quarter of a second), then the guide closes.
+    gsap.globalTimeline.getChildren(false, true, true).forEach(each => each.totalProgress(1));
     expect(document.activeElement).toBe(button);
     expect(screen.queryByRole('dialog')).not.toBeNull();
     // The overlay holds the panel's torn-edge shadow layer, which holds the panel (dread pass, 1).

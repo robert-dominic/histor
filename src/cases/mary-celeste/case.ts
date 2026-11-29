@@ -30,6 +30,7 @@ export const maryCeleste: Case = {
   yearEnd: 1873,
   unsolved: true,
   teaser: 'A ship found sailing with no one aboard. Ten people, never seen again.',
+  caseNumber: 'CASE No. 1872-MC',
   deskGuideIntro: 'In 1872 the Mary Celeste was found drifting with no one aboard. Nobody knows why.',
 
   // The hook: the case's first screen (docs/content/mary-celeste-story.md, "Hook"), over the first chapter's picture.

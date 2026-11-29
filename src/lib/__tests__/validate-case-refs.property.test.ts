@@ -164,6 +164,7 @@ function markupSafeCaseArb(minReferences = 0): fc.Arbitrary<Case> {
             id: safeString,
             title: safeString,
             year: fc.integer({ min: 1, max: 2100 }),
+            caseNumber: fc.constant('CASE No. 0000-XX'),
             teaser: safeString,
             hook: hookArb,
             story: fc.array(storySectionArb, { minLength: 1, maxLength: 3 }),

@@ -15,6 +15,8 @@ import { pauseSmoothScroll, resumeSmoothScroll } from '@/lib/smooth-scroll';
 import { sound } from '@/lib/sound';
 import { emitStoryEvent } from '@/lib/story-events';
 import { loadStoryMode, saveStoryMode } from '@/lib/story-mode';
+import CaseCard from '@/components/CaseCard';
+import StampButton from '@/components/StampButton';
 
 gsap.registerPlugin(useGSAP);
 
@@ -23,18 +25,14 @@ export type PlayMode = 'play' | 'read';
 interface PlayChoiceProps {
   /** The case's title, written by the pen. */
   title: string;
+  /** The case's number, stamped at the top of the card (`Case.caseNumber`). */
+  caseNumber: string;
   onChoose: (mode: PlayMode) => void;
 }
 
-const LAST_CLASSES = 'border border-brass bg-brass text-night hover:bg-transparent hover:text-brass';
-const OTHER_CLASSES = 'border border-night-ink/40 text-night-ink hover:border-night-ink';
-
-const CHOICE_CLASSES =
-  'inline-flex min-h-14 min-w-[14rem] items-center justify-center rounded-sm px-8 font-voice text-base tracking-[0.14em] uppercase transition-[scale,background-color,color] duration-(--motion-hover-duration) ease-(--motion-hover-ease) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass active:scale-[0.97]';
-
-export default function PlayChoice({ title, onChoose }: PlayChoiceProps) {
+export default function PlayChoice({ title, caseNumber, onChoose }: PlayChoiceProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const playRef = useRef<HTMLButtonElement>(null);
   const readRef = useRef<HTMLButtonElement>(null);
   const soundRef = useRef<HTMLInputElement>(null);
@@ -72,7 +70,7 @@ export default function PlayChoice({ title, onChoose }: PlayChoiceProps) {
         }
         const timeline = gsap.timeline();
         timeline.fromTo('[data-choice="backdrop"]', { opacity: 0 }, { opacity: 1, ...tween('paper.lift') }, 0);
-        timeline.fromTo(panelRef.current, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, ...tween('paper.lift') }, 0);
+        timeline.fromTo(wrapRef.current, { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, ...tween('paper.lift') }, 0);
         const buttons = rootRef.current?.querySelector<HTMLElement>('[data-choice="buttons"]');
         if (buttons != null) {
           gsap.set(buttons, { opacity: 0 });
@@ -135,13 +133,14 @@ export default function PlayChoice({ title, onChoose }: PlayChoiceProps) {
   return (
     <div ref={rootRef} data-choice="root" className="fixed inset-0 z-[60] grid place-items-center px-4" onKeyDown={handleKeyDown}>
       <div aria-hidden="true" data-choice="backdrop" className="absolute inset-0 bg-night/88" />
-      <div
-        ref={panelRef}
+      <CaseCard
+        caseNumber={caseNumber}
+        wrapRef={wrapRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="play-choice-title"
         data-choice="panel"
-        className="evidence-night-frame evidence-scorched evidence-taped relative w-full max-w-2xl rounded-[2px] border border-night-ink/15 bg-night px-6 pt-10 pb-9 text-center text-night-ink shadow-2xl shadow-black/70 sm:px-12 sm:pt-12 sm:pb-11"
+        className="text-center"
       >
         <h2 id="play-choice-title" className="font-legend text-[clamp(2.5rem,1.8rem+3vw,4.25rem)] leading-none">
           <span className="sr-only">{title}</span>
@@ -149,24 +148,16 @@ export default function PlayChoice({ title, onChoose }: PlayChoiceProps) {
             <span data-choice="title">{title}</span>
           </span>
         </h2>
-        <p className="mx-auto mt-5 max-w-[30rem] font-voice text-[1.0625rem] leading-normal text-night-ink/90">
+        <p className="mx-auto mt-5 max-w-[30rem] font-voice text-[1.0625rem] leading-normal">
           <span className="sr-only">The real story, as the record tells it. Let it play, or read it at your own pace.</span>
           <span aria-hidden="true" data-choice="line">
             The real story, as the record tells it. Let it play, or read it at your own pace.
           </span>
         </p>
-        <div data-choice="buttons" className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <button
-            ref={playRef}
-            type="button"
-            data-story-control=""
-            data-ui-sound="off"
-            onClick={() => choose('play')}
-            data-last={String(last === 'play')}
-            className={`${CHOICE_CLASSES} ${last === 'play' ? LAST_CLASSES : OTHER_CLASSES}`}
-          >
+        <div data-choice="buttons" className="mt-9 flex flex-col items-center justify-center gap-5">
+          <StampButton buttonRef={playRef} data-story-control="" data-last={String(last === 'play')} onPress={() => choose('play')}>
             Play the story
-          </button>
+          </StampButton>
           <button
             ref={readRef}
             type="button"
@@ -174,7 +165,7 @@ export default function PlayChoice({ title, onChoose }: PlayChoiceProps) {
             data-ui-sound="off"
             onClick={() => choose('read')}
             data-last={String(last === 'read')}
-            className={`${CHOICE_CLASSES} ${last === 'read' ? LAST_CLASSES : OTHER_CLASSES}`}
+            className="typed-link"
           >
             Read at my own pace
           </button>
@@ -182,7 +173,7 @@ export default function PlayChoice({ title, onChoose }: PlayChoiceProps) {
         <div data-choice="sound" className="mt-7 flex items-center justify-center gap-7">
           <SoundSwitch label="Sound" inputRef={soundRef} checked={soundOn} onChange={setSoundOn} />
         </div>
-      </div>
+      </CaseCard>
     </div>
   );
 }
@@ -200,7 +191,7 @@ function SoundSwitch({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="toggle-row inline-flex cursor-pointer font-voice text-[0.8125rem] tracking-[0.12em] text-night-ink/80 uppercase">
+    <label className="toggle-row inline-flex cursor-pointer font-voice text-[0.8125rem] tracking-[0.12em] text-ink uppercase">
       <input
         ref={inputRef}
         type="checkbox"
@@ -212,7 +203,7 @@ function SoundSwitch({
       />
       <span
         aria-hidden="true"
-        className="toggle-track relative h-4 w-7 rounded-full border border-night-ink/40 transition-colors duration-150 ease-out peer-checked:border-brass peer-checked:bg-brass/30 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brass after:absolute after:top-[2px] after:left-[2px] after:size-2.5 after:rounded-full after:bg-night-ink/70 after:transition-[translate,background-color] after:duration-150 after:ease-out peer-checked:after:translate-x-3 peer-checked:after:bg-brass"
+        className="toggle-track relative h-4 w-7 rounded-full border border-ink/60 transition-colors duration-150 ease-out peer-checked:border-rust peer-checked:bg-rust/25 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink after:absolute after:top-[2px] after:left-[2px] after:size-2.5 after:rounded-full after:bg-ink/70 after:transition-[translate,background-color] after:duration-150 after:ease-out peer-checked:after:translate-x-3 peer-checked:after:bg-rust"
       />
       <span className="toggle-text">{label}</span>
     </label>

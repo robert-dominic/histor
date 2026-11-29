@@ -12,6 +12,7 @@ function createCase(extra: Partial<Record<'narration' | 'centralQuestionNarratio
     id: 'test-case',
     title: 'Test case',
     year: 1900,
+    caseNumber: 'CASE No. 0000-XX',
     teaser: 'Test teaser',
     hook: { lines: ['Test line'], dateline: 'Test dateline' },
     story: [{ id: 's-one', heading: 'Test heading', body: ['Test paragraph'], ...(extra.narration === undefined ? {} : { narration: extra.narration as Narration }) }],

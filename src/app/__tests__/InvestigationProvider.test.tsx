@@ -24,6 +24,7 @@ function buildCase(evidenceCount: number, closeThreshold: number): Case {
     id: CASE_ID,
     title: 'Test case',
     year: 1900,
+    caseNumber: 'CASE No. 0000-XX',
     teaser: 'Test teaser',
     hook: { lines: ['Test line'], dateline: 'Test dateline' },
     story: [{ id: 's-one', heading: 'Test heading', body: ['Test paragraph'] }],

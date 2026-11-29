@@ -539,6 +539,7 @@ function DeskScreen() {
       {!fileOpen && !loading && (
         <DeskGuide
           caseId={caseData.id}
+          caseNumber={caseData.caseNumber}
           startOpen={guideOnArrival && !guideShown}
           onShown={() => setGuideShown(true)}
           intro={caseData.deskGuideIntro}

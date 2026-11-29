@@ -15,6 +15,8 @@ import { hasSeenDeskGuide, isDeskGuideOff, markDeskGuideSeen, setDeskGuideOff } 
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/use-media-query';
 import { MOTION_QUERIES, QUICK_OUT, tween } from '@/lib/motion';
 import { TYPEWRITER, typeElement } from '@/lib/typewriter';
+import CaseCard from '@/components/CaseCard';
+import StampButton from '@/components/StampButton';
 
 gsap.registerPlugin(useGSAP);
 
@@ -23,6 +25,8 @@ const GUIDE_TYPE_RATE = TYPEWRITER.rate * 2;
 
 interface DeskGuideProps {
   caseId: string;
+  /** The case's number, stamped at the top of the card (`Case.caseNumber`). */
+  caseNumber: string;
   /** The case's own first sentence for the guide (`Case.deskGuideIntro`), if it has one. */
   intro?: string;
   /** How many files must be opened to close the case. */
@@ -42,7 +46,7 @@ function Part({ lead, children }: { lead: string; children: ReactNode }) {
   );
 }
 
-export default function DeskGuide({ caseId, intro, threshold, startOpen, onShown }: DeskGuideProps) {
+export default function DeskGuide({ caseId, caseNumber, intro, threshold, startOpen, onShown }: DeskGuideProps) {
   // Every arrival on the desk: the guide is the first thing the player sees, until they close it.
   const [open, setOpen] = useState(startOpen);
   // After the first visit it offers "Don't show this again".
@@ -189,16 +193,16 @@ export default function DeskGuide({ caseId, intro, threshold, startOpen, onShown
             }
           }}
         >
-          {/* Aged paper with torn edges (dread pass, 1); its shadow on the layer around it. */}
-          <div className="deckle-shadow evidence-taped relative w-full max-w-xl">
-          <div
-            ref={panelRef}
+          <CaseCard
+            caseNumber={caseNumber}
+            panelRef={panelRef}
+            wrapClassName="max-w-xl"
             role="dialog"
             aria-modal="true"
             aria-labelledby="desk-guide-title"
             data-hint="guide"
             data-lenis-prevent
-            className="thin-scroll deckle-3 evidence-scorched relative max-h-[88svh] w-full overflow-y-auto overscroll-contain rounded-[2px] bg-paper px-6 pt-6 pb-5 text-ink"
+            className="max-h-[88svh] overflow-y-auto overscroll-contain"
           >
             <h2 ref={headingRef} id="desk-guide-title" tabIndex={-1} className="font-legend text-3xl leading-none outline-none">
               How to investigate
@@ -259,17 +263,12 @@ export default function DeskGuide({ caseId, intro, threshold, startOpen, onShown
                 <span className="toggle-text">Don’t show this again</span>
               </label>
             )}
-            <button
-              ref={closeRef}
-              type="button"
-              data-ui-sound="off"
-              onClick={close}
-              className="mt-6 inline-flex min-h-11 items-center rounded-sm border border-ink px-5 font-voice text-sm tracking-[0.14em] uppercase transition-[scale,background-color,color] duration-150 ease-out hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-record active:scale-[0.97]"
-            >
-              Close
-            </button>
-          </div>
-          </div>
+            <div className="mt-7 flex justify-center">
+              <StampButton buttonRef={closeRef} onPress={close}>
+                Close
+              </StampButton>
+            </div>
+          </CaseCard>
         </div>
       )}
     </>

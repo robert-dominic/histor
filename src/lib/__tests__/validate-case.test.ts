@@ -9,6 +9,7 @@ function createValidCase(overrides?: Partial<Case>): Case {
     id: 'test-case',
     title: 'Test Case',
     year: 1872,
+    caseNumber: 'CASE No. 0000-XX',
     teaser: 'A test mystery',
     hook: {
       lines: ['Hook line'],
@@ -222,6 +223,7 @@ describe('validateCase - Task 1.1', () => {
       id: '',
       title: '',
       year: 0,
+      caseNumber: 'CASE No. 0000-XX',
       teaser: '',
       centralQuestion: '',
       theories: [],

@@ -1014,3 +1014,88 @@ html[data-landing-stage='held'] {
   outline: 6px solid #17110c;
   outline-offset: 0;
 }
+
+/* ---- The case card (run C, 3): one dreadful modal for the play modal, the closing modal and the desk's guide ----
+   Scorched paper (paper-burnt) with an uneven torn edge (torn-edge.svg as a mask, the quarter-turned copy on a wide
+   card), a coffee ring in one corner, a strip of tape across the top. A mask also cuts a shadow and the tape, so the
+   shadow and the tape are on `.case-card-wrap` and the paper is the masked `.case-card` inside it. Text on it is ink
+   (about 8:1 on the paper); the ring multiplies at low opacity and takes no click. */
+.case-card-wrap {
+  filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.6)) drop-shadow(0 2px 4px rgb(0 0 0 / 0.45));
+}
+.case-card {
+  color: var(--color-ink);
+  /* A light wash of paper over the burnt sheet keeps ghost ink and rust at 4.5:1 or more. */
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-paper) 45%, transparent), color-mix(in srgb, var(--color-paper) 45%, transparent)),
+    url('../landing/textures/paper-burnt.webp') center / cover no-repeat,
+    var(--color-paper);
+  -webkit-mask: url('../landing/textures/torn-edge.svg') center / 100% 100% no-repeat;
+  mask: url('../landing/textures/torn-edge.svg') center / 100% 100% no-repeat;
+}
+@media (min-width: 40rem) {
+  .case-card {
+    -webkit-mask-image: url('../landing/textures/torn-edge-landscape.svg');
+    mask-image: url('../landing/textures/torn-edge-landscape.svg');
+  }
+}
+.case-card-ring {
+  position: absolute;
+  right: -1.5rem;
+  bottom: -1.75rem;
+  width: 11rem;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: url('../costume/textures/coffee-stain.webp') 0% 100% / 230% auto no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  rotate: -12deg;
+}
+/* The heading stamp: the case number in rust ink, pressed a little crooked. */
+.case-card-stamp {
+  font-size: 1.125rem;
+  opacity: 0.92;
+}
+
+/* The main button of a case card: a rust rubber-stamp mark with the action in capitals. */
+.stamp-button {
+  display: inline-block;
+  min-height: 3.5rem;
+  padding: 0.7em 1.3em 0.55em;
+  border: 0.16em solid var(--color-rust);
+  border-radius: 0.18em;
+  outline: 0.06em solid color-mix(in srgb, var(--color-rust) 55%, transparent);
+  outline-offset: 0.18em;
+  color: var(--color-rust);
+  font-family: var(--font-voice);
+  font-size: 1.25rem;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  rotate: -2deg;
+  background: transparent;
+  transition: background-color var(--motion-hover-duration, 0.2s) ease-out, color var(--motion-hover-duration, 0.2s) ease-out;
+}
+.stamp-button:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stamp-button:hover {
+    background: color-mix(in srgb, var(--color-rust) 12%, transparent);
+  }
+}
+/* The second choice: a plain typed link under the stamp. */
+.typed-link {
+  font-family: var(--font-voice);
+  font-size: 0.9375rem;
+  letter-spacing: 0.08em;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 1px;
+  color: var(--color-ink);
+}
+.typed-link:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 4px;
+}

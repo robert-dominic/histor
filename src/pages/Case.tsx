@@ -158,6 +158,7 @@ export default function Case() {
       {showGate && (
         <PlayChoice
           title={caseData.title}
+          caseNumber={caseData.caseNumber}
           onChoose={mode => {
             setStart(current => ({ mode, token: (current?.token ?? 0) + 1, visit: visitKey }));
           }}
@@ -192,7 +193,7 @@ export default function Case() {
               voyage={caseData.voyage}
               autoplay={autoplay}
               restore={restore}
-              fork={{ fork: caseData.fork, filesHref: `/case/${caseData.id}/files` }}
+              fork={{ fork: caseData.fork, caseNumber: caseData.caseNumber, filesHref: `/case/${caseData.id}/files` }}
             />
           </div>
         )}

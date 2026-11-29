@@ -21,7 +21,7 @@ function renderChoice() {
   before.textContent = 'Before';
   document.body.appendChild(before);
   before.focus();
-  const view = render(<PlayChoice title="Test Case" onChoose={onChoose} />);
+  const view = render(<PlayChoice title="Test Case" caseNumber="CASE No. 0000-XX" onChoose={onChoose} />);
   return { ...view, onChoose, before };
 }
 const finish = () => gsap.globalTimeline.getChildren(true, true, false).forEach(tween => tween.progress(1));
@@ -33,7 +33,7 @@ describe('PlayChoice', () => {
     expect(dialog.getAttribute('aria-modal')).toBe('true');
     const play = within(dialog).getByRole('button', { name: 'Play the story' });
     expect(within(dialog).getByRole('button', { name: 'Read at my own pace' })).toBeDefined();
-    expect(play.className).toContain('min-h-14');
+    expect(play.className).toContain('stamp-button');
     expect(document.activeElement).toBe(play);
   });
 

@@ -255,6 +255,7 @@ function validCaseArbitrary(): fc.Arbitrary<Case> {
               id: 'case-' + id,
               title,
               year,
+              caseNumber: 'CASE No. 0000-XX',
               teaser,
               centralQuestion,
               theories,

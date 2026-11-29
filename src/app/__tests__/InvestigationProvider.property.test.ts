@@ -26,6 +26,7 @@ function buildCase(evidenceIds: string[], theoryIds: string[], closeThreshold: n
     id: 'property-case',
     title: 'Test case',
     year: 1900,
+    caseNumber: 'CASE No. 0000-XX',
     teaser: 'Test teaser',
     hook: { lines: ['Test line'], dateline: 'Test dateline' },
     story: [{ id: 's-one', heading: 'Test heading', body: ['Test paragraph'] }],

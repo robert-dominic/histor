@@ -84,7 +84,7 @@ describe('one click listener', () => {
 describe('the moments the interface sends', () => {
   test('the ? guide: opened and closed (its buttons have no tick of their own)', () => {
     const { events, stop } = listen();
-    render(<DeskGuide caseId="test" threshold={3} startOpen={false} onShown={() => undefined} />);
+    render(<DeskGuide caseId="test" caseNumber="CASE No. 0000-XX" threshold={3} startOpen={false} onShown={() => undefined} />);
     const opener = screen.getByRole('button', { name: 'How the desk works' });
     expect(opener.dataset.uiSound).toBe('off');
     fireEvent.click(opener);
@@ -98,7 +98,7 @@ describe('the moments the interface sends', () => {
 
   test('the play choice: a modal opening, then closing as the reader chooses', () => {
     const { events, stop } = listen();
-    render(<PlayChoice title="Test Case" onChoose={() => undefined} />);
+    render(<PlayChoice title="Test Case" caseNumber="CASE No. 0000-XX" onChoose={() => undefined} />);
     fireEvent.click(screen.getByRole('button', { name: 'Read at my own pace' }));
     stop();
     expect(events.filter(event => event.type === 'modal')).toEqual([

@@ -54,7 +54,7 @@ interface ScrollStoryProps {
   sources: Source[];
   voyage?: Voyage;
   /** The closing modal, after the question. */
-  fork?: Pick<ForkProps, 'fork' | 'filesHref'>;
+  fork?: Pick<ForkProps, 'fork' | 'caseNumber' | 'filesHref'>;
   /** The reader chose "Play the story" and the hook has gone: the page starts scrolling by itself (a new token each time). */
   autoplay?: { token: number } | null;
   /** After a reload: put the reader back where they were. */

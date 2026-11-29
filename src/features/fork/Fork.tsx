@@ -6,7 +6,7 @@
 // animation. Everything shown comes from props.
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
@@ -14,6 +14,8 @@ import { MOTION_QUERIES, QUICK_OUT, STEP, tween } from '@/lib/motion';
 import { emitStoryEvent } from '@/lib/story-events';
 import type { Fork as ForkData } from '@/types/case';
 import { typeElement, typeLetters } from '@/lib/typewriter';
+import CaseCard from '@/components/CaseCard';
+import StampButton from '@/components/StampButton';
 
 gsap.registerPlugin(useGSAP, SplitText);
 
@@ -22,14 +24,13 @@ const TYPE_RATE = 30;
 /** The body's lines are typed faster than the prompt. */
 const BODY_RATE = 90;
 
-const CHOICE_CLASSES =
-  'inline-flex min-h-14 min-w-[14rem] items-center justify-center rounded-sm px-8 font-voice text-base tracking-[0.14em] uppercase transition-[scale,background-color,color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass active:scale-[0.97]';
-
 /** What can take the focus inside the modal. */
 const TAB_STOPS = 'a[href], button:not(:disabled), [tabindex="0"]';
 
 export interface ForkProps {
   fork: ForkData;
+  /** The case's number, stamped at the top of the card (`Case.caseNumber`). */
+  caseNumber: string;
   /** Where "Open the case files" goes. */
   filesHref: string;
   open: boolean;
@@ -37,9 +38,11 @@ export interface ForkProps {
   onClose: () => void;
 }
 
-export default function Fork({ fork, filesHref, open, onClose }: ForkProps) {
+export default function Fork({ fork, caseNumber, filesHref, open, onClose }: ForkProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
   // Drawn while open, and until it has finished leaving.
   const [drawn, setDrawn] = useState(open);
   if (open && !drawn) {
@@ -82,8 +85,8 @@ export default function Fork({ fork, filesHref, open, onClose }: ForkProps) {
       }
       const timeline = gsap.timeline();
       timeline.fromTo('[data-fork="backdrop"]', { opacity: 0 }, { opacity: 1, ...tween('paper.lift') }, 0);
-      timeline.fromTo(panelRef.current, { opacity: 0, y: 48 }, { opacity: 1, y: -6, ...tween('paper.lift') }, 0);
-      timeline.to(panelRef.current, { y: 0, ...tween('paper.land') });
+      timeline.fromTo(wrapRef.current, { opacity: 0, y: 48 }, { opacity: 1, y: -6, ...tween('paper.lift') }, 0);
+      timeline.to(wrapRef.current, { y: 0, ...tween('paper.land') });
       const prompt = root.querySelector<HTMLElement>('[data-fork="prompt"]');
       let split: SplitText | null = null;
       if (prompt !== null) {
@@ -144,15 +147,17 @@ export default function Fork({ fork, filesHref, open, onClose }: ForkProps) {
   return (
     <div ref={rootRef} data-fork="modal" className="fixed inset-0 z-[55] grid place-items-center px-4" onKeyDown={handleKeyDown}>
       <div aria-hidden="true" data-fork="backdrop" className="absolute inset-0 bg-black/80" />
-      <section
-        ref={panelRef}
+      <CaseCard
+        caseNumber={caseNumber}
+        panelRef={panelRef}
+        wrapRef={wrapRef}
         role="dialog"
         aria-modal="true"
         aria-label="What next"
         tabIndex={-1}
         data-fork="root"
         data-lenis-prevent
-        className="thin-scroll evidence-night-frame evidence-scorched relative max-h-[calc(100svh-2rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[2px] border border-night-ink/15 bg-night px-6 pt-10 pb-10 text-center text-night-ink shadow-2xl shadow-black/70 outline-none sm:px-12"
+        className="max-h-[calc(100svh-2rem)] overflow-y-auto overscroll-contain text-center outline-none"
       >
         <p className="mx-auto max-w-[34rem] font-voice text-[clamp(1.125rem,1rem+0.5vw,1.4375rem)] leading-[1.6] font-bold text-pretty">
           <span className="sr-only">{fork.prompt}</span>
@@ -162,7 +167,7 @@ export default function Fork({ fork, filesHref, open, onClose }: ForkProps) {
         </p>
 
         {fork.body !== undefined && (
-          <div className="mx-auto mt-7 flex max-w-[34rem] flex-col gap-4 font-record text-[clamp(1.0625rem,1rem+0.3vw,1.25rem)] leading-[1.65] text-night-ink/90">
+          <div className="mx-auto mt-7 flex max-w-[34rem] flex-col gap-4 font-record text-[clamp(1.0625rem,1rem+0.3vw,1.25rem)] leading-[1.65]">
             {fork.body.map((paragraph, index) => (
               <p key={index} data-fork="line" className="whitespace-pre-line text-pretty">
                 {paragraph}
@@ -170,12 +175,12 @@ export default function Fork({ fork, filesHref, open, onClose }: ForkProps) {
             ))}
           </div>
         )}
-        <div data-fork="choices" className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <Link to={filesHref} className={`${CHOICE_CLASSES} border border-brass bg-brass text-night hover:bg-transparent hover:text-brass`}>
+        <div data-fork="choices" className="mt-9 flex flex-col items-center justify-center gap-4">
+          <StampButton data-fork="investigate" onPress={() => navigate(filesHref)}>
             {fork.investigateLabel}
-          </Link>
+          </StampButton>
         </div>
-      </section>
+      </CaseCard>
     </div>
   );
 }
