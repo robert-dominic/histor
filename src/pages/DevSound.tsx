@@ -9,14 +9,11 @@ import { SAMPLE_NAMES, samples, type SampleName } from '@/lib/sound/samples';
 
 /** What each file is for (the sound-files brief's table, and the dread pass). */
 const USED_FOR: Record<SampleName, string> = {
-  click: 'Every button and toggle',
-  modal: 'Every modal and popover opening and closing, the ? guide',
+  click: 'Every button and toggle, and every modal, popover and guide opening',
+  'typewriter-key': 'Every typed letter: the modals, kickers, notes',
+  'question-pulse': 'Each line of the hook screen and the question screen',
   'typewriter-ding': 'The rank appearing; the end of long typed lines',
   stamp: 'Every stamp: Record, Disputed, Legend, UNSOLVED, Close the case, Chosen',
-  'dread-1': 'Each line of the hook screen (the pool, quiet)',
-  'dread-2': 'A hook line (the pool)',
-  'dread-3': 'A hook line (the pool)',
-  'dread-4': 'A hook line (the pool)',
   question: 'Held under the central question (a loop)',
   'room-tone': 'The desk’s atmosphere (a loop)',
   'file-pickup': 'Picking up a file',

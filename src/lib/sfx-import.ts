@@ -31,13 +31,10 @@ export interface SfxSpec {
 /** Every sound file, in the brief's order. */
 export const SFX_FILES: readonly SfxSpec[] = [
   { name: 'click', kind: 'effect' },
-  { name: 'modal', kind: 'effect' },
   { name: 'typewriter-ding', kind: 'effect' },
   { name: 'stamp', kind: 'effect' },
-  { name: 'dread-1', kind: 'effect' },
-  { name: 'dread-2', kind: 'effect' },
-  { name: 'dread-3', kind: 'effect' },
-  { name: 'dread-4', kind: 'effect' },
+  { name: 'typewriter-key', kind: 'effect', maxSeconds: 0.13 },
+  { name: 'question-pulse', kind: 'effect' },
   { name: 'question', kind: 'loop' },
   { name: 'room-tone', kind: 'loop' },
   { name: 'file-pickup', kind: 'effect' },

@@ -11,3 +11,15 @@ export function finishHook(): void {
     gsap.globalTimeline.getChildren(true, true, true).forEach(child => child.progress(1));
   });
 }
+
+/**
+ * Enters a case the way a visitor does: the play modal first ("Read at my own pace"), then the hook (Skip), until the
+ * story is up.
+ */
+export function enterCase(choice: 'Read at my own pace' | 'Play the story' = 'Read at my own pace'): void {
+  fireEvent.click(screen.getByRole('button', { name: choice }));
+  act(() => {
+    gsap.globalTimeline.getChildren(true, true, true).forEach(child => child.progress(1));
+  });
+  finishHook();
+}

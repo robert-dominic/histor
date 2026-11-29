@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // src/features/story/__tests__/PlayChoice.test.tsx
-// The play choice after the legend intro: a real modal. The reader must choose; Escape means "Read at my pace";
+// The play choice after the legend intro: a real modal. The reader must choose; Escape means "Read at my own pace";
 // the focus stays inside and goes back afterwards; the page does not scroll meanwhile.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import gsap from 'gsap';
@@ -32,7 +32,7 @@ describe('PlayChoice', () => {
     const dialog = screen.getByRole('dialog', { name: 'Test Case' });
     expect(dialog.getAttribute('aria-modal')).toBe('true');
     const play = within(dialog).getByRole('button', { name: 'Play the story' });
-    expect(within(dialog).getByRole('button', { name: 'Read at my pace' })).toBeDefined();
+    expect(within(dialog).getByRole('button', { name: 'Read at my own pace' })).toBeDefined();
     expect(play.className).toContain('min-h-14');
     expect(document.activeElement).toBe(play);
   });
@@ -44,7 +44,7 @@ describe('PlayChoice', () => {
     expect(soundSwitch.checked).toBe(true);
     fireEvent.click(soundSwitch);
     expect(soundSwitch.checked).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Read at my pace' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Read at my own pace' }));
     expect(sound.isOn('effects')).toBe(false);
     expect(localStorage.getItem('histor:effects')).toBe('0');
     sound.setOn('effects', true);
@@ -56,7 +56,7 @@ describe('PlayChoice', () => {
     expect(document.documentElement.style.overflow).toBe('hidden');
   });
 
-  test('choosing plays or reads; Escape means "Read at my pace"', () => {
+  test('choosing plays or reads; Escape means "Read at my own pace"', () => {
     const first = renderChoice();
     fireEvent.click(screen.getByRole('button', { name: 'Play the story' }));
     expect(first.onChoose).toHaveBeenCalledWith('play');
@@ -69,8 +69,9 @@ describe('PlayChoice', () => {
   test('Tab stays on the two choices and the sound switch, and the focus goes back where it was when it closes', () => {
     const { unmount, before } = renderChoice();
     const play = screen.getByRole('button', { name: 'Play the story' });
-    const read = screen.getByRole('button', { name: 'Read at my pace' });
+    const read = screen.getByRole('button', { name: 'Read at my own pace' });
     const soundSwitch = screen.getByRole('switch', { name: 'Sound' });
+    play.focus();
     fireEvent.keyDown(play, { key: 'Tab' });
     expect(document.activeElement).toBe(read);
     fireEvent.keyDown(read, { key: 'Tab' });
@@ -89,7 +90,7 @@ describe('PlayChoice', () => {
     const { onChoose, container } = renderChoice();
     const letters = [...container.querySelectorAll<HTMLElement>('[data-choice="title"] *')].filter(element => element.children.length === 0);
     expect(letters.length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Read at my pace' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Read at my own pace' }));
     expect(onChoose).not.toHaveBeenCalled();
     act(() => finish());
     expect(onChoose).toHaveBeenCalledWith('read');

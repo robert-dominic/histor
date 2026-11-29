@@ -486,7 +486,7 @@ describe('hover and click (landing brief, 4)', () => {
     expect(path).toBe('/case/mary-celeste');
   });
 
-  test('a sealed case: a plaque card beside the frame, heard as the modal sound; Escape or a click outside closes it', () => {
+  test('a sealed case: a plaque card beside the frame, heard as the click; Escape or a click outside closes it', () => {
     const heard: StoryEvent[] = [];
     const stop = onStoryEvent(event => heard.push(event));
     // (As a plain stack, where every case is in reach.)
@@ -500,7 +500,7 @@ describe('hover and click (landing brief, 4)', () => {
     expect(plaque.textContent).toContain(exhibits[2].subline);
     expect(plaque.textContent).toContain('Sealed — case file in preparation.');
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect(soundFor(heard.at(-1)!, freshMemory())).toEqual({ cues: [{ sound: 'modal', gain: 0.7 }] });
+    expect(soundFor(heard.at(-1)!, freshMemory())).toEqual({ cues: [{ sound: 'click', gain: 0.8 }] });
     act(() => {
       fireEvent.keyDown(document, { key: 'Escape' });
     });

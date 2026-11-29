@@ -14,13 +14,10 @@ import { sfxSrc } from '@/lib/sfx-import';
 /** Every sound file, by name (the files `npm run sfx:import` writes; a test keeps the two lists the same). */
 export const SAMPLE_NAMES = [
   'click',
-  'modal',
   'typewriter-ding',
   'stamp',
-  'dread-1',
-  'dread-2',
-  'dread-3',
-  'dread-4',
+  'typewriter-key',
+  'question-pulse',
   'question',
   'room-tone',
   'file-pickup',
@@ -138,7 +135,7 @@ export function playSample(engine: SoundEngine, cue: SampleCue, bank: SampleBank
   const buffer = bank.get(cue.sound);
   const tune = SAMPLES[cue.sound];
   const rate = (cue.pitch ?? 1) * (tune.vary ? vary(SAMPLES_VARY.pitch) : 1);
-  if (ctx === null || out === null || buffer === null || !mixerAllows(ctx, cue.sound, (buffer.duration / rate) * 1000, cue.free)) {
+  if (ctx === null || out === null || buffer === null || !mixerAllows(ctx, cue.sound, (buffer.duration / rate) * 1000)) {
     return;
   }
   if (!engine.voice(buffer.duration / rate + (cue.delay ?? 0))) {

@@ -150,11 +150,6 @@ export interface StorySection {
    */
   narration?: Narration;
   /**
-   * The dread sound under this chapter's hook, one of the pool (review-fixes brief, 7; sound-files brief, 2). Optional:
-   * without it each hook picks one from the pool, never the same as the last.
-   */
-  hookSound?: HookSound;
-  /**
    * Where the eye may open on this chapter's image (dread pass, 4): dark areas that hold no text, each as a share of
    * the image in percent (left, top, width, height). Optional: without them, the eye never opens on this image.
    */
@@ -184,10 +179,6 @@ export interface EyeZone {
   w: number;
   h: number;
 }
-
-/** The dread sounds a hook can use: sound files (public/audio/sfx/dread-1.mp3 to dread-4.mp3). */
-export const HOOK_SOUNDS = ['dread-1', 'dread-2', 'dread-3', 'dread-4'] as const;
-export type HookSound = (typeof HOOK_SOUNDS)[number];
 
 /** A recording of a passage read aloud, with its credit (who reads it, and where the recording comes from). */
 export interface Narration {

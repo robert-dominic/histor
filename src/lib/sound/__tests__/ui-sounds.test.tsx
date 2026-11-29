@@ -37,12 +37,11 @@ describe('the interface\'s rows', () => {
     expect(sounds(soundFor({ type: 'ui-toggle' }, freshMemory()))).toEqual(['click']);
   });
 
-  test('the ? guide and the modals: the modal sound, opening and closing', () => {
-    const open = soundFor({ type: 'guide', open: true }, freshMemory())!.cues![0];
-    const close = soundFor({ type: 'guide', open: false }, freshMemory())!.cues![0];
-    expect([open.sound, close.sound]).toEqual(['modal', 'modal']);
-    expect(sounds(soundFor({ type: 'modal', name: 'play-choice', open: true }, freshMemory()))).toEqual(['modal']);
-    expect(sounds(soundFor({ type: 'modal', name: 'play-choice', open: false }, freshMemory()))).toEqual(['modal']);
+  test('the ? guide and the modals: the click as they open; closing is silent', () => {
+    expect(sounds(soundFor({ type: 'guide', open: true }, freshMemory()))).toEqual(['click']);
+    expect(soundFor({ type: 'guide', open: false }, freshMemory())).toBeNull();
+    expect(sounds(soundFor({ type: 'modal', name: 'play-choice', open: true }, freshMemory()))).toEqual(['click']);
+    expect(soundFor({ type: 'modal', name: 'play-choice', open: false }, freshMemory())).toBeNull();
   });
 
   test('hovering is silent now: hover sounds are cut (sound-files 3)', () => {
@@ -100,7 +99,7 @@ describe('the moments the interface sends', () => {
   test('the play choice: a modal opening, then closing as the reader chooses', () => {
     const { events, stop } = listen();
     render(<PlayChoice title="Test Case" onChoose={() => undefined} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Read at my pace' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Read at my own pace' }));
     stop();
     expect(events.filter(event => event.type === 'modal')).toEqual([
       { type: 'modal', name: 'play-choice', open: true },

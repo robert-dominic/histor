@@ -39,7 +39,7 @@ describe('the priority order', () => {
     expect([...TIERS]).toEqual(['voice', 'stamp', 'dread', 'question', 'file', 'writing', 'ui', 'loop']);
     expect(SAMPLES.stamp.tier).toBe('stamp');
     expect(SAMPLES['jump-sting'].tier).toBe('dread');
-    expect(SAMPLES['dread-1'].tier).toBe('dread');
+    expect(SAMPLES.eye.tier).toBe('dread');
     expect(SAMPLES.pin.tier).toBe('file');
     expect(SAMPLES['typewriter-ding'].tier).toBe('writing');
     expect(SAMPLES.click.tier).toBe('ui');
@@ -130,16 +130,16 @@ describe('the loops', () => {
   });
 });
 
-describe('the hook screen\'s sea and wind', () => {
-  test('they play under the hook screen in the story, fade out as it ends, and never at the desk', () => {
+describe('the hook screen\'s question loop', () => {
+  test('it plays under the hook screen in the story, fade out as it ends, and never at the desk', () => {
     const { ctx, stop } = setUp();
     emitStoryEvent({ type: 'place', place: 'story' });
     expect(ctx.started.filter(source => source.loop)).toHaveLength(0);
     emitStoryEvent({ type: 'hook-screen', on: true });
     const noises = ctx.started.filter(source => source.loop);
-    expect(noises).toHaveLength(2);
+    expect(noises).toHaveLength(1);
     emitStoryEvent({ type: 'hook-screen', on: false });
-    vi.advanceTimersByTime(MIX.hookAmbience.fadeOut * 1000 + 300);
+    vi.advanceTimersByTime(MIX.question.fadeOut * 1000 + 300);
     expect(noises.every(source => source.stoppedAt !== null)).toBe(true);
     // Said again at the desk, where it does not belong: nothing starts.
     emitStoryEvent({ type: 'place', place: 'desk' });

@@ -72,8 +72,8 @@ describe('story events', () => {
       throw new Error('broken listener');
     });
 
-    emitStoryEvent({ type: 'hook', chapter: 's-one', direction: 'forward' });
-    expect(heard).toHaveBeenCalledWith({ type: 'hook', chapter: 's-one', direction: 'forward' });
+    emitStoryEvent({ type: 'question-line', index: 0, direction: 'forward' });
+    expect(heard).toHaveBeenCalledWith({ type: 'question-line', index: 0, direction: 'forward' });
 
     stop();
     stopBroken();

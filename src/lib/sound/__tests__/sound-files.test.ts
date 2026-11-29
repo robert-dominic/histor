@@ -13,7 +13,6 @@ import { SAMPLE_NAMES, SAMPLES_VARY, playSample, samples } from '@/lib/sound/sam
 import { freshMemory, soundFor, type SoundRow } from '@/lib/sound/sound-map';
 import { SFX_FILES, sfxFfmpegArgs, sfxFilters } from '@/lib/sfx-import';
 import { emitStoryEvent, type StoryEvent } from '@/lib/story-events';
-import { HOOK_SOUNDS } from '@/types/case';
 import { type FakeGain, type FakeSource, fakeContextMaker, loadFakeSamples } from '@/test/fake-audio';
 
 const sounds = (row: SoundRow | null) => row?.cues?.map(cue => cue.sound) ?? [];
@@ -45,21 +44,20 @@ describe('the files', () => {
 });
 
 describe('every moment plays its file', () => {
-  test('the story: a chapter, the pen (the legend\'s own slower), the typewriter, a hook, the question, the modals', () => {
-    // Less noise: no whoosh, and nothing on every line or step (a chapter appearing, the pen, a typed letter, a name
-    // un-written, a line of the question).
+  test('the story is silent but for the pen on titles; typed text has the typewriter; the screens pulse; modals click', () => {
     expect(one({ type: 'chapter-enter', chapter: 'c', direction: 'forward' })).toEqual([]);
-    expect(one({ type: 'chapter-enter', chapter: 'c', direction: 'backward' })).toEqual([]);
-    expect(one({ type: 'pen' })).toEqual([]);
-    expect(one({ type: 'pen', hand: 'legend' })).toEqual([]);
-    expect(one({ type: 'type-key' })).toEqual([]);
     expect(one({ type: 'beat', chapter: 'c', index: 0, direction: 'forward' })).toEqual([]);
     expect(one({ type: 'roll-call-out', chapter: 'c', name: 'n', order: 0, direction: 'forward' })).toEqual([]);
-    expect(one({ type: 'question-line', index: 0, direction: 'forward' })).toEqual([]);
-    expect(HOOK_SOUNDS).toContain(one({ type: 'hook', chapter: 'c', direction: 'forward' })[0]);
-    expect(one({ type: 'modal', name: 'fork', open: true })).toEqual(['modal']);
-    expect(one({ type: 'guide', open: true })).toEqual(['modal']);
-    expect(one({ type: 'popover', open: true })).toEqual(['modal']);
+    expect(one({ type: 'pen' })).toEqual(['scratch']);
+    expect(one({ type: 'type-key' })).toEqual(['typewriter-key']);
+    expect(one({ type: 'type-return' })).toEqual([]);
+    expect(one({ type: 'question-line', index: 0, direction: 'forward' })).toEqual(['question-pulse']);
+    expect(one({ type: 'hook-line', index: 0 })).toEqual(['question-pulse']);
+    expect(one({ type: 'modal', name: 'fork', open: true })).toEqual(['click']);
+    expect(one({ type: 'modal', name: 'play-choice', open: true })).toEqual(['click']);
+    expect(one({ type: 'modal', name: 'fork', open: false })).toEqual([]);
+    expect(one({ type: 'guide', open: true })).toEqual(['click']);
+    expect(one({ type: 'popover', open: true })).toEqual(['click']);
   });
 
   test('the desk: picking up, opening, pinning, dropping; every stamp; the rank; every button', () => {
@@ -76,35 +74,14 @@ describe('every moment plays its file', () => {
     expect(one({ type: 'stamp:legend', evidence: 'e' })).toEqual([]);
   });
 
-  test('the hook screen: each line is one soft low dread tone, rotating, and free of the dread gap', () => {
+  test('the pen and the typewriter are throttled', () => {
     const memory = freshMemory();
-    let last = '';
-    for (let index = 0; index < 40; index += 1) {
-      const row = soundFor({ type: 'hook-line', index }, memory);
-      expect(row?.cues).toHaveLength(1);
-      const cue = row!.cues![0];
-      expect(HOOK_SOUNDS).toContain(cue.sound);
-      expect(cue.sound).not.toBe(last);
-      expect(cue.pitch).toBeLessThan(1);
-      expect(cue.free).toBe(true);
-      last = cue.sound;
-    }
+    expect(sounds(soundFor({ type: 'pen' }, memory, 1000))).toEqual(['scratch']);
+    expect(sounds(soundFor({ type: 'pen' }, memory, 1010))).toEqual([]);
+    expect(sounds(soundFor({ type: 'type-key' }, memory, 1000))).toEqual(['typewriter-key']);
+    expect(sounds(soundFor({ type: 'type-key' }, memory, 1010))).toEqual([]);
     // The screen opening and closing is the loops' business, not a one-shot sound.
     expect(one({ type: 'hook-screen', on: true })).toEqual([]);
-  });
-
-  test('the hooks pick from the four dread files, never the same twice running; a chapter\'s own wins', () => {
-    const memory = freshMemory();
-    let last = '';
-    const heard = new Set<string>();
-    for (let i = 0; i < 200; i += 1) {
-      const sound = sounds(soundFor({ type: 'hook', chapter: 'c', direction: 'forward' }, memory))[0];
-      expect(sound).not.toBe(last);
-      heard.add(sound);
-      last = sound;
-    }
-    expect([...heard].sort()).toEqual([...HOOK_SOUNDS]);
-    expect(sounds(soundFor({ type: 'hook', chapter: 'c', direction: 'forward', sound: 'dread-3' }, memory))).toEqual(['dread-3']);
   });
 });
 

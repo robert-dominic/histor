@@ -7,7 +7,8 @@
 import type { DuckName } from '@/lib/sound/engine';
 import type { SampleName } from '@/lib/sound/samples';
 import type { StoryEvent } from '@/lib/story-events';
-import { HOOK_SOUNDS, type AmbienceCue, type HookSound } from '@/types/case';
+import { SOUND } from '@/lib/sound/levels';
+import type { AmbienceCue } from '@/types/case';
 
 export interface SoundCue {
   /** A sound file (sound-files brief, 2), or the pen's generated scratch (the fix list). */
@@ -18,8 +19,6 @@ export interface SoundCue {
   pitch?: number;
   /** Seconds after the moment. */
   delay?: number;
-  /** A dread sound that may play closer to the last than the mixer's usual gap (the hook screen's tones). */
-  free?: boolean;
 }
 
 /** What a moment does to the sound. */
@@ -36,29 +35,16 @@ export interface SoundMemory {
   played: Set<AmbienceCue>;
   /** Now, in ms: the time the rows read (tests set it). */
   now: number;
-  /** The dread sound the last hook played, so the next is never the same (review-fixes brief, 7). */
-  lastDread: HookSound | null;
+  /** When the pen last scratched, in ms. */
+  lastPen: number;
+  /** When the typewriter's last key sounded, in ms. */
+  lastKey: number;
   /** Where the pool's picks come from (tests set it). */
   random: () => number;
 }
 
 export function freshMemory(): SoundMemory {
-  return { cues: [], played: new Set(), now: 0, lastDread: null, random: Math.random };
-}
-
-/**
- * A hook's dread sound (review-fixes brief, 7): the chapter's own when it names one, otherwise a pick from the pool,
- * never the same as the last.
- */
-export function pickDread(own: HookSound | undefined, memory: SoundMemory): HookSound {
-  if (own !== undefined) {
-    memory.lastDread = own;
-    return own;
-  }
-  const choices = HOOK_SOUNDS.filter(name => name !== memory.lastDread);
-  const pick = choices[Math.floor(memory.random() * choices.length) % choices.length];
-  memory.lastDread = pick;
-  return pick;
+  return { lastPen: Number.NEGATIVE_INFINITY, lastKey: Number.NEGATIVE_INFINITY, cues: [], played: new Set(), now: 0, random: Math.random };
 }
 
 type Rows = { [K in StoryEvent['type']]?: (event: Extract<StoryEvent, { type: K }>, memory: SoundMemory) => SoundRow | null };
@@ -67,20 +53,33 @@ type Rows = { [K in StoryEvent['type']]?: (event: Extract<StoryEvent, { type: K 
 /** The table. A moment with no row is silent. */
 export const SOUND_TABLE: Rows = {
   // ---- The story
-  // Less noise: no sound on every line or step. A chapter appearing, the pen writing, a typed letter, a name un-written
-  // and a line of the question appearing are all silent now (and the chapter whoosh is gone).
-  // The end of a long typed line is silent now: the ding is the rank's alone (the fix list).
+  // The story is silent but for its chapter titles: the pen's scratch while a heading is written (never more than
+  // about 18 a second, a little different each time). The text itself appears silently.
+  pen: (event, memory) => {
+    if (memory.now - memory.lastPen < 1000 / SOUND.penTicksPerSecond) {
+      return null;
+    }
+    memory.lastPen = memory.now;
+    return { cues: [{ sound: 'scratch', pitch: event.hand === 'legend' ? 0.82 : 1 }] };
+  },
+  // Typed text (every modal's words, the kickers, the stamps' notes): a key for each typed letter, never more than
+  // about 14 a second. The end of a long typed line is silent: the ding is the rank's alone.
+  'type-key': (_event, memory) => {
+    if (memory.now - memory.lastKey < 1000 / SOUND.typeKeysPerSecond) {
+      return null;
+    }
+    memory.lastKey = memory.now;
+    return { cues: [{ sound: 'typewriter-key' }] };
+  },
   'type-return': () => null,
-  // The hook: one dread sound as the text snaps in, forward or back (the chapter's own, or one from the pool, never
-  // the same twice running).
-  hook: (event, memory) => ({ duck: 'hook', cues: [{ sound: pickDread(event.sound, memory) }] }),
-  // The hook screen: one soft low tone as each line appears, a stinger from the pool (never the same twice running),
-  // lower and without the dread gap (the lines come closer than it).
-  'hook-line': (_event, memory) => ({ cues: [{ sound: pickDread(undefined, memory), pitch: 0.88, free: true }] }),
-  // A modal (the play choice, the fork) opening or closing; the ? guide too; and the popovers.
-  modal: () => ({ cues: [{ sound: 'modal' }] }),
-  guide: event => ({ cues: [{ sound: 'modal', gain: event.open ? 1 : 0.7 }] }),
-  popover: event => ({ cues: [{ sound: 'modal', gain: event.open ? 0.7 : 0.5 }] }),
+  // The hook screen and the question screen sound the same: the question's loop underneath (loops.ts), and its pulse as
+  // each line appears.
+  'hook-line': () => ({ cues: [{ sound: 'question-pulse' }] }),
+  'question-line': () => ({ cues: [{ sound: 'question-pulse' }] }),
+  // A modal (the play choice, the closing modal) opening, and the ? guide and the popovers: the click. Closing is silent.
+  modal: event => (event.open ? { cues: [{ sound: 'click' }] } : null),
+  guide: event => (event.open ? { cues: [{ sound: 'click' }] } : null),
+  popover: event => (event.open ? { cues: [{ sound: 'click', gain: 0.8 }] } : null),
   // ---- The desk
   'folder-lift': () => ({ cues: [{ sound: 'file-pickup' }] }),
   'folder-land': () => ({ cues: [{ sound: 'file-drop' }] }),

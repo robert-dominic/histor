@@ -1,5 +1,5 @@
 // src/lib/validate-case.ts
-import { APPARITION_SILHOUETTES, BOARD_MATERIALS, HOOK_SOUNDS, STAIN_MATERIALS, type AmbienceCue, type AmbienceLayer, type Case } from '@/types/case';
+import { APPARITION_SILHOUETTES, BOARD_MATERIALS, STAIN_MATERIALS, type AmbienceCue, type AmbienceLayer, type Case } from '@/types/case';
 import { stripInline } from '@/lib/inline-markup';
 import { isRefId, parseRefs } from '@/lib/parse-refs';
 
@@ -466,21 +466,6 @@ export function validateCase(caseData: Case): string[] {
       }
       if (typeof delay !== 'number' || !Number.isFinite(delay) || delay < 0) {
         errors.push(`Field story[${i}].apparition.delay: Must be a number of seconds, 0 or more`);
-      }
-    });
-  }
-
-  // Validate the optional dread sound of each hook (review-fixes brief, 7): one of the pool, on a section with a hook
-  if (Array.isArray(caseData.story)) {
-    caseData.story.forEach((section, i) => {
-      const hookSound: unknown = section?.hookSound;
-      if (hookSound === undefined) {
-        return;
-      }
-      if (typeof hookSound !== 'string' || !(HOOK_SOUNDS as readonly string[]).includes(hookSound)) {
-        errors.push(`Field story[${i}].hookSound: Must be one of ${HOOK_SOUNDS.join(', ')}`);
-      } else if (typeof section.hook !== 'string' || section.hook.trim() === '') {
-        errors.push(`Field story[${i}].hookSound: The section must have a hook`);
       }
     });
   }

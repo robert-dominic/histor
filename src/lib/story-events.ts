@@ -8,7 +8,7 @@
 // Desk events fire when the user does something at the investigation desk.
 
 import type { CaseRank } from '@/lib/case-rank';
-import type { CaseAmbience, CaseTheme, EvidenceStatus, HookSound, PinTarget } from '@/types/case';
+import type { CaseAmbience, CaseTheme, EvidenceStatus, PinTarget } from '@/types/case';
 
 export type StoryDirection = 'forward' | 'backward';
 
@@ -21,16 +21,12 @@ export type StoryEvent =
   | { type: 'chapter-enter'; chapter: string; direction: StoryDirection; depth?: number }
   // A sentence of the text column starts to rise into view. `index` is its place in the chapter.
   | { type: 'beat'; chapter: string; index: number; direction: StoryDirection }
-  // As the hook snaps in, forward or back. `sound`: the chapter's own dread sound, when it names one.
-  | { type: 'hook'; chapter: string; direction: StoryDirection; sound?: HookSound }
   // A line of the central question plays in (forward), or is returned to (backward).
   | { type: 'question-line'; index: number; direction: StoryDirection }
-  // The hook leaves: its letters decay (forward), or it gives way to its page again (backward).
-  | { type: 'hook-out'; chapter: string; direction: StoryDirection }
   // One name of the roll call un-written; `order` 0 is the first to go.
   | { type: 'roll-call-out'; chapter: string; name: string; order: number; direction: StoryDirection }
-  // The case's hook screen opens (`on`) or ends: the sea and the wind under it. Each of its lines appearing is `hook-line`:
-  // one soft low tone.
+  // The case's hook screen opens (`on`) or ends: the question's loop plays under it. Each of its lines appearing is
+  // `hook-line`: the question's pulse.
   | { type: 'hook-screen'; on: boolean }
   | { type: 'hook-line'; index: number }
   // The pen writes a letter (anywhere: the legend, the story, a file, the verdict). Many a second.

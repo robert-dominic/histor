@@ -81,7 +81,7 @@ export default function PlayChoice({ title, onChoose }: PlayChoiceProps) {
         const title = typeElement(timeline, rootRef.current?.querySelector<HTMLElement>('[data-choice="title"]'), 0.25, 24);
         const line = typeElement(timeline, rootRef.current?.querySelector<HTMLElement>('[data-choice="line"]'), (title?.end ?? 0.25) + 0.15, 70);
         if (buttons != null) {
-          timeline.to(buttons, { opacity: 1, duration: 0.4, ease: 'power1.out' }, (line?.end ?? 0.5) + 0.1);
+          timeline.to(buttons, { opacity: 1, ...tween('paper.lift') }, (line?.end ?? 0.5) + 0.1);
         }
         return () => {
           timeline.kill();

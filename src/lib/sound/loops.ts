@@ -2,14 +2,13 @@
 // The held sounds (sound-files brief, 4), each a loop fading in and out, never two of one at once:
 // - room-tone: the desk's atmosphere, very low, while the player is at the desk; under the murmur it drops further,
 //   so only one of them is in focus;
-// - question: held under the central question, from its first line; it fades out as the fork opens (and back if the
+// - question: held under the hook screen and the central question, from the first line; it fades out as the fork opens (and back if the
 //   fork closes on the question), and when the reader goes back into the story;
 // - heartbeat: while a final choice is hovered at the verdict, in and out over about half a second, quickening slowly
 //   the longer the hover (dread pass, 7);
 // - murmur: while ghost text is on the desk, a little louder with each line, gone with the last.
 import type { SoundEngine } from '@/lib/sound/engine';
 import { MIX } from '@/lib/sound/levels';
-import { HookAmbience } from '@/lib/sound/hook-ambience';
 import { LoopPlayer } from '@/lib/sound/samples';
 import type { StoryEvent } from '@/lib/story-events';
 
@@ -19,8 +18,6 @@ export class Loops {
   readonly question = new LoopPlayer('question');
   readonly heartbeat = new LoopPlayer('heartbeat');
   readonly murmur = new LoopPlayer('murmur');
-  // The sea and the wind under a case's hook screen (generated: there is no file for them).
-  readonly hookAmbience = new HookAmbience();
   private hookOn = false;
   private place: 'story' | 'desk' | 'verdict' | 'away' = 'away';
   private onQuestion = false;
@@ -44,12 +41,8 @@ export class Loops {
     } else {
       this.murmur.stop(engine, MIX.murmur.fall);
     }
-    if (this.place === 'story' && this.hookOn) {
-      this.hookAmbience.start(engine);
-    } else {
-      this.hookAmbience.stop(engine);
-    }
-    if (this.place === 'story' && this.onQuestion) {
+    // The hook screen and the question screen sound the same: the question's loop underneath.
+    if (this.place === 'story' && (this.onQuestion || this.hookOn)) {
       this.question.start(engine, 1, MIX.question.fadeIn);
     } else {
       this.question.stop(engine, MIX.question.fadeOut);
@@ -81,7 +74,6 @@ export class Loops {
         }
         break;
       case 'chapter-enter':
-      case 'hook':
         this.onQuestion = false;
         break;
       case 'ghosts':
@@ -106,6 +98,5 @@ export class Loops {
   /** Everything off at once (the page is left). */
   kill(): void {
     [this.roomTone, this.question, this.heartbeat, this.murmur].forEach(loop => loop.kill());
-    this.hookAmbience.kill();
   }
 }

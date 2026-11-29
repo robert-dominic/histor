@@ -64,8 +64,10 @@ describe('typeLetters', () => {
 });
 
 describe('the typewriter in the event table', () => {
-  test('typed letters are silent now: no sound on every letter (less noise)', () => {
-    expect(soundFor({ type: 'type-key' }, freshMemory(), 1000)).toBeNull();
+  test('typed letters have the typewriter key, throttled', () => {
+    const memory = freshMemory();
+    expect(soundFor({ type: 'type-key' }, memory, 1000)?.cues?.[0].sound).toBe('typewriter-key');
+    expect(soundFor({ type: 'type-key' }, memory, 1010)).toBeNull();
   });
 
   test('the end of a long line is quiet now: the ding is the rank\'s alone (the fix list)', () => {
@@ -73,7 +75,9 @@ describe('the typewriter in the event table', () => {
     expect(soundFor({ type: 'rank', rank: 'historian' }, freshMemory())).toEqual({ cues: [{ sound: 'typewriter-ding' }] });
   });
 
-  test('written text is silent now: no scratch on every stroke (less noise)', () => {
-    expect(soundFor({ type: 'pen' }, freshMemory(), 1000)).toBeNull();
+  test('written text has the pen\'s scratch, throttled', () => {
+    const memory = freshMemory();
+    expect(soundFor({ type: 'pen' }, memory, 1000)?.cues?.[0].sound).toBe('scratch');
+    expect(soundFor({ type: 'pen' }, memory, 1010)).toBeNull();
   });
 });

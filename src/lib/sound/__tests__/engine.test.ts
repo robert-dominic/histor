@@ -250,11 +250,6 @@ describe('quality', () => {
 });
 
 describe('the table from events to sounds', () => {
-  test('a hook ducks the ambience both ways: stepping back, it snaps in again with its dread sound (review-fixes 3, 7)', () => {
-    expect(soundFor({ type: 'hook', chapter: 'c', direction: 'forward' }, freshMemory())?.duck).toBe('hook');
-    expect(soundFor({ type: 'hook', chapter: 'c', direction: 'backward' }, freshMemory())?.duck).toBe('hook');
-  });
-
   test('every stamp ducks the ambience', () => {
     for (const type of ['stamp:record', 'stamp:disputed', 'stamp:legend'] as const) {
       expect(soundFor({ type, evidence: 'e' }, freshMemory())?.duck).toBe('stamp');

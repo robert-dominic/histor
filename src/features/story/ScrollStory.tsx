@@ -40,7 +40,7 @@ import { questionLines } from '@/lib/phrases';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
 import type { Narration, Reference, Source, StorySection, Voyage } from '@/types/case';
 
-gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
+gsap.registerPlugin(useGSAP, SplitText);
 
 interface ScrollStoryProps {
   caseId: string;
@@ -247,11 +247,13 @@ export default function ScrollStory({
       }
       const rect = part.getBoundingClientRect();
       jumpToY(rect.top + window.scrollY + restore.fraction * rect.height);
-      ScrollTrigger.update();
+      if (canAnimate) {
+        ScrollTrigger.update();
+      }
     };
     place();
     void document.fonts?.ready.then(place);
-  }, [restore]);
+  }, [restore, canAnimate]);
 
   // ---- Motion: groups rising in, headings written, the picture crossfade, the chart, the question.
   useGSAP(
@@ -260,6 +262,8 @@ export default function ScrollStory({
       if (root === null || !canAnimate) {
         return;
       }
+      // Registered here, not at load: it needs matchMedia, which a browser without it (or a test) lacks.
+      gsap.registerPlugin(ScrollTrigger);
       const mm = gsap.matchMedia();
       mm.add(MOTION_QUERIES, context => {
         const reduced = context.conditions?.reduced === true;
