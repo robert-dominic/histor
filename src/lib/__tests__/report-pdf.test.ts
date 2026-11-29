@@ -73,11 +73,15 @@ describe('the case report as a PDF', () => {
     const text = drawn(pdf);
     expect(text).toContain(CASE.title);
     expect(text).toContain('31 October 2026');
-    expect(text).toContain('Signed: Ann');
+    // Never worded as solved: the investigation ended, and the case remains unsolved.
+    expect(text).toContain('Ann investigated the Mary Celeste');
+    expect(text).toContain('The case remains unsolved.');
+    expect(text).toContain('Investigation ended on 31 October 2026.');
+    expect(text).not.toMatch(/closed/i);
     expect(text).toContain(report.verdict!.title);
     expect(text).toContain('Most historians lean toward:');
     expect(text).toContain(caseRank(report).toUpperCase());
-    expect(reportFor(state, '').pdf).not.toContain('Signed:');
+    expect(drawn(reportFor(state, '').pdf)).toContain('An unnamed investigator investigated the Mary Celeste');
   });
 
   test('every section, each file with its status or "Sealed", and what was done with it; the sources', () => {
@@ -94,15 +98,17 @@ describe('the case report as a PDF', () => {
 });
 
 describe('the Histor mark in the report (quick fixes, 4)', () => {
-  test('the mark is drawn once, at the top of page one, filled even-odd', () => {
+  test('the mark is the H of HISTOR: drawn once, at the top left of page one, filled even-odd, with ISTOR beside it', () => {
     const { pdf } = reportFor({ opened: CASE.evidence.slice(0, CASE.closeThreshold).map(e => e.id), pins: {}, verdict: CASE.theories[0].id });
     const fills = pdf.match(/ f\*/g) ?? [];
     expect(fills).toHaveLength(1);
     const start = pdf.indexOf(' m ');
     expect(start).toBeGreaterThan(-1);
-    // Its first point is near the top right corner of an A4 page.
+    // Its first point is near the top left corner of an A4 page, and the line goes on with ISTOR (never HISTOR).
+    expect(drawn(pdf)).toContain('ISTOR · CASE REPORT');
+    expect(drawn(pdf)).not.toContain('HISTOR · CASE REPORT');
     const [x, y] = pdf.slice(0, start).split(/\s+/).slice(-2).map(Number);
-    expect(x).toBeGreaterThan(A4.width - 100);
+    expect(x).toBeLessThan(100);
     expect(y).toBeGreaterThan(A4.height - 100);
   });
 

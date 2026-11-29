@@ -43,8 +43,8 @@ describe('the share link', () => {
 
   test("the preview's words", () => {
     expect(shareCopy({ caseId: 'mary-celeste', name: 'Ann', rank: 'historian', legends: 1 })).toEqual({
-      title: 'Ann closed the Mary Celeste case on Histor.',
-      description: 'Historian. Trusted 1 legend. Can you tell legend from history?',
+      title: 'Ann investigated the Mary Celeste case on Histor.',
+      description: 'Historian. Trusted 1 legend. The case is still unsolved. Can you tell legend from history?',
     });
   });
 });
@@ -54,8 +54,8 @@ describe('the page a shared link answers with (api/r.ts)', () => {
     const response = handler(new Request('https://histor.space/api/r?path=mary-celeste&n=Ann&r=investigator&l=2'));
     expect(response.headers.get('content-type')).toContain('text/html');
     const html = await response.text();
-    expect(html).toContain('<meta property="og:title" content="Ann closed the Mary Celeste case on Histor." />');
-    expect(html).toContain('<meta property="og:description" content="Investigator. Trusted 2 legends. Can you tell legend from history?" />');
+    expect(html).toContain('<meta property="og:title" content="Ann investigated the Mary Celeste case on Histor." />');
+    expect(html).toContain('<meta property="og:description" content="Investigator. Trusted 2 legends. The case is still unsolved. Can you tell legend from history?" />');
     expect(html).toMatch(/<meta property="og:image" content="https:\/\/histor\.space\/[^"]+" \/>/);
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
     expect(html).toContain('<meta http-equiv="refresh" content="0; url=/case/mary-celeste" />');

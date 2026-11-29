@@ -9,7 +9,7 @@ import { useEffect, useId, useRef } from 'react';
 import gsap from 'gsap';
 import faceImage from '@/costume/textures/face.webp';
 import { FACE_EYES, FACE_VIEW, driftDelay, driftTarget, gazeOffset } from '@/lib/face-gaze';
-import { MOTION_QUERIES } from '@/lib/motion';
+import { MOTION_QUERIES, tween } from '@/lib/motion';
 
 export default function Face({ className = '' }: { className?: string }) {
   const id = useId().replace(/:/g, '');
@@ -23,8 +23,8 @@ export default function Face({ className = '' }: { className?: string }) {
     }
     // A mouse: follow it, slowly. Anything else (touch): drift.
     if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      const moveX = gsap.quickTo(gaze, 'x', { duration: 0.9, ease: 'power3.out' });
-      const moveY = gsap.quickTo(gaze, 'y', { duration: 0.9, ease: 'power3.out' });
+      const moveX = gsap.quickTo(gaze, 'x', tween('face.follow'));
+      const moveY = gsap.quickTo(gaze, 'y', tween('face.follow'));
       const follow = (event: PointerEvent) => {
         const box = svg.getBoundingClientRect();
         const offset = gazeOffset({ x: event.clientX, y: event.clientY }, { x: box.left + box.width / 2, y: box.top + box.height * (FACE_EYES[0].y / FACE_VIEW.height) });
@@ -40,7 +40,7 @@ export default function Face({ className = '' }: { className?: string }) {
     let call: gsap.core.Tween | null = null;
     const drift = () => {
       const to = driftTarget();
-      gsap.to(gaze, { x: to.x, y: to.y, duration: 1.4, ease: 'sine.inOut' });
+      gsap.to(gaze, { x: to.x, y: to.y, ...tween('face.drift') });
       call = gsap.delayedCall(driftDelay(), drift);
     };
     drift();

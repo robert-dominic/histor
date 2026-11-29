@@ -115,9 +115,9 @@ describe('the shareable card', () => {
     localStorage.setItem(`histor:closed-on:${CASE.id}`, '2026-11-25');
     renderReport(rejected.id);
     const card = () => part('preview')!.querySelector('canvas')!.getAttribute('aria-label') ?? '';
-    expect(card()).toContain(`This certifies that an unnamed investigator closed the case.`);
+    expect(card()).toContain(`This certifies that an unnamed investigator investigated the Mary Celeste and filed a verdict.`);
     expect(card()).toContain(`Verdict: ${rejected.title}, against the historians.`);
-    expect(card()).toContain('Closed 25 November 2026.');
+    expect(card()).toContain('Investigation ended 25 November 2026.');
     expect(card()).toMatch(/^Histor case file, No\. \d{4}\./);
     cleanup();
     renderReport(CASE.theories.find(theory => theory.standing === 'leading')!.id);
@@ -133,7 +133,7 @@ describe('the shareable card', () => {
   test('its words: the case closed, the rank, the legends, the site', () => {
     const input = { title: 'The Mary Celeste', years: '1872 – 1873', rank: 'deckhand' as const, legends: 3 };
     expect(shareCardLines(input)).toEqual({
-      closed: 'I closed the Mary Celeste case.',
+      closed: 'I investigated the Mary Celeste case.',
       rank: 'Deckhand',
       against: '',
       legends: 'I trusted 3 legends.',
@@ -143,12 +143,12 @@ describe('the shareable card', () => {
     const against = { ...input, verdict: { title: 'Drunken mutiny', rejected: true } };
     expect(shareCardLines(against).against).toBe('I sided against the historians.');
     expect(shareCardText(against)).toBe(
-      'I closed the Mary Celeste case on Histor. Deckhand. I sided against the historians. I trusted 3 legends. Can you tell legend from history?'
+      'I investigated the Mary Celeste case on Histor. Deckhand. I sided against the historians. I trusted 3 legends. The case is still unsolved. Can you tell legend from history?'
     );
     expect(shareCardLines({ ...input, legends: 0 }).legends).toBe('I trusted no legends.');
     expect(shareCardLines({ ...input, legends: 1 }).legends).toBe('I trusted 1 legend.');
-    expect(shareCardText(input)).toBe('I closed the Mary Celeste case on Histor. Deckhand. I trusted 3 legends. Can you tell legend from history?');
-    expect(shareCardLines({ ...input, title: 'Test Case' }).closed).toBe('I closed the Test Case case.');
+    expect(shareCardText(input)).toBe('I investigated the Mary Celeste case on Histor. Deckhand. I trusted 3 legends. The case is still unsolved. Can you tell legend from history?');
+    expect(shareCardLines({ ...input, title: 'Test Case' }).closed).toBe('I investigated the Test Case case.');
   });
 
   test('drawn 1200×630, in the site\'s faces, with every line on it', () => {
@@ -185,7 +185,7 @@ describe('the shareable card', () => {
     expect([canvas.width, canvas.height]).toEqual([SHARE_CARD.width, SHARE_CARD.height]);
     // Every piece of the certificate's model.
     expect(drawn).toEqual([...certificateModel(input).texts.map(text => text.text), 'HISTORIAN']);
-    expect(drawn).toEqual(expect.arrayContaining(['Test Case', 'This certifies that', 'an unnamed investigator', 'closed the case.', 'VERDICT', 'LEGENDS TRUSTED', '0', 'HISTORIAN', 'histor.space']));
+    expect(drawn).toEqual(expect.arrayContaining(['Test Case', 'This certifies that', 'an unnamed investigator', 'investigated Test Case and filed a verdict.', 'The case remains unsolved.', 'VERDICT', 'LEGENDS TRUSTED', '0', 'HISTORIAN', 'histor.space']));
     expect(fonts.some(font => font.includes('Grenze Gotisch'))).toBe(true);
     expect(fonts.some(font => font.includes('Special Elite'))).toBe(true);
   });

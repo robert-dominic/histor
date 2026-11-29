@@ -26,8 +26,8 @@ export const AGAINST_LINE = 'I sided against the historians.';
 export function shareCardLines({ title, rank, legends, verdict }: ShareCardInput): { closed: string; rank: string; against: string; legends: string; site: string } {
   const against = verdict?.rejected === true;
   return {
-    // "The Mary Celeste" reads "I closed the Mary Celeste case.", not "the The Mary Celeste".
-    closed: `I closed the ${title.replace(/^the\s+/i, '')} case.`,
+    // "The Mary Celeste" reads "I investigated the Mary Celeste case.", not "the The Mary Celeste".
+    closed: `I investigated the ${title.replace(/^the\s+/i, '')} case.`,
     rank: RANK_COPY[rank].name,
     against: against ? AGAINST_LINE : '',
     legends: legends === 0 ? 'I trusted no legends.' : legends === 1 ? 'I trusted 1 legend.' : `I trusted ${legends} legends.`,
@@ -41,13 +41,13 @@ export function shareUrl(caseId: string): string {
 }
 
 /**
- * The words that are shared (polish brief, A4): "I closed the {title} case on Histor. {rank}. I trusted {n} legends.
- * Can you tell legend from history?". The link goes beside it.
+ * The words that are shared (polish brief, A4): "I investigated the {title} case on Histor. {rank}. I trusted {n}
+ * legends. The case is still unsolved. Can you tell legend from history?". The link goes beside it.
  */
 export function shareCardText(input: ShareCardInput): string {
   const lines = shareCardLines(input);
   const against = lines.against === '' ? '' : ` ${lines.against}`;
-  return `${lines.closed.replace(/ case\.$/, ' case on Histor.')} ${lines.rank}.${against} ${lines.legends} Can you tell legend from history?`;
+  return `${lines.closed.replace(/ case\.$/, ' case on Histor.')} ${lines.rank}.${against} ${lines.legends} The case is still unsolved. Can you tell legend from history?`;
 }
 
 export interface ShareLink {

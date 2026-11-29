@@ -61,7 +61,7 @@ export interface CertStamp {
 }
 
 export interface CertModel {
-  /** The small Histor mark before the top line. */
+  /** The Histor mark: the H that starts the top line's word (the line itself reads "ISTOR · CASE FILE"). */
   mark: { x: number; top: number; height: number };
   texts: CertText[];
   rules: CertRule[];
@@ -80,7 +80,7 @@ export interface CertInput {
   verdict?: { title: string; rejected: boolean };
   /** The player's signature; empty or absent: "an unnamed investigator". */
   name?: string;
-  /** The day the case was closed, YYYY-MM-DD. */
+  /** The day the investigation ended, YYYY-MM-DD. */
   date?: string;
 }
 
@@ -90,17 +90,21 @@ export const CERT_LAYOUT = {
   right: 1104,
   centre: 600,
   topLine: 82,
+  // The mark is the H of HISTOR: it stands where the word's first letter would, as tall as the capitals beside it, and
+  // the typed line goes on with "ISTOR".
+  kicker: { size: 24, markHeight: 19, gap: 2 },
   title: { top: 116, size: 60, max: 860 },
   years: 190,
   certifies: 234,
   name: { top: 266, size: 46, max: 420 },
   signatureLine: { y: 322, half: 230 },
   unnamed: { top: 284, size: 26 },
-  closedTheCase: 334,
+  investigated: 334,
   rule: 382,
   fields: { label: 402, value: 426, against: 466, verdictX: 150, verdictMax: 430, legendsX: 640 },
   legendsNumber: { top: 422, size: 62 },
   stamp: { cx: 935, cy: 498, size: 30, rotate: -6 },
+  unsolved: 508,
   bottomLine: 548,
 } as const;
 
@@ -144,6 +148,17 @@ export function caseNumber(name: string, date: string): string {
 
 export const CERT_UNNAMED = 'an unnamed investigator';
 
+/** What the certificate says of the case itself: it is never solved. */
+export const CERT_UNSOLVED = 'The case remains unsolved.';
+
+/** The mark's width as a share of its height (brand.ts: 764 by 792). */
+const MARK_ASPECT = 764 / 792;
+
+/** "The Mary Celeste" reads "the Mary Celeste" in a sentence; "D. B. Cooper" stays as it is. */
+export function certCaseName(title: string): string {
+  return title.replace(/^the\s+/i, 'the ');
+}
+
 /** The certificate, every piece in its place. */
 export function certificateModel(input: CertInput): CertModel {
   const L = CERT_LAYOUT;
@@ -151,23 +166,27 @@ export function certificateModel(input: CertInput): CertModel {
   const date = input.date ?? '';
   const number = caseNumber(name, date);
   const closed = formatCertDate(date);
+  const investigated = `investigated ${certCaseName(input.title)} and filed a verdict.`;
   const texts: CertText[] = [];
   const add = (text: CertText) => texts.push(text);
 
   // The top line: what this is, and its number.
-  add({ key: 'kicker', text: 'HISTOR · CASE FILE', x: L.left + 34, top: L.topLine, size: 17, face: 'voice', ink: 'muted', align: 'left', tracking: 3 });
-  add({ key: 'number', text: number, x: L.right, top: L.topLine, size: 17, face: 'voice', ink: 'muted', align: 'right', tracking: 2 });
+  // The mark is the H; the typed line is the rest of the word, so it reads HISTOR · CASE FILE.
+  const K = L.kicker;
+  const markWidthPx = Math.round((K.markHeight * MARK_ASPECT) * 10) / 10;
+  add({ key: 'kicker', text: 'ISTOR · CASE FILE', x: L.left + markWidthPx + K.gap, top: L.topLine, size: K.size, face: 'voice', ink: 'muted', align: 'left', tracking: 3 });
+  add({ key: 'number', text: number, x: L.right, top: L.topLine + 4, size: 17, face: 'voice', ink: 'muted', align: 'right', tracking: 2 });
   // The case, its years.
   add({ key: 'title', text: input.title, x: L.centre, top: L.title.top, size: fitSize(input.title, L.title.size, L.title.max, 'legend'), face: 'legend', ink: 'ink', align: 'center' });
   add({ key: 'years', text: input.years, x: L.centre, top: L.years, size: 18, face: 'voice', ink: 'muted', align: 'center', tracking: 2 });
-  // Who closed it.
+  // Who investigated it, and that it stays unsolved.
   add({ key: 'certifies', text: 'This certifies that', x: L.centre, top: L.certifies, size: 20, face: 'record', italic: true, ink: 'ink', align: 'center' });
   if (name === '') {
     add({ key: 'unnamed', text: CERT_UNNAMED, x: L.centre, top: L.unnamed.top, size: L.unnamed.size, face: 'record', italic: true, ink: 'muted', align: 'center' });
   } else {
     add({ key: 'name', text: name, x: L.centre, top: L.name.top, size: fitSize(name, L.name.size, L.name.max, 'legend'), face: 'legend', ink: 'ink', align: 'center' });
   }
-  add({ key: 'closed-the-case', text: 'closed the case.', x: L.centre, top: L.closedTheCase, size: 20, face: 'record', italic: true, ink: 'ink', align: 'center' });
+  add({ key: 'investigated', text: investigated, x: L.centre, top: L.investigated, size: fitSize(investigated, 20, 860, 'record'), face: 'record', italic: true, ink: 'ink', align: 'center' });
   // The two fields.
   const F = L.fields;
   add({ key: 'verdict-label', text: 'VERDICT', x: F.verdictX, top: F.label, size: 15, face: 'voice', ink: 'muted', align: 'left', tracking: 3 });
@@ -178,16 +197,18 @@ export function certificateModel(input: CertInput): CertModel {
   }
   add({ key: 'legends-label', text: 'LEGENDS TRUSTED', x: F.legendsX, top: F.label, size: 15, face: 'voice', ink: 'muted', align: 'left', tracking: 3 });
   add({ key: 'legends', text: String(input.legends), x: F.legendsX, top: L.legendsNumber.top, size: L.legendsNumber.size, face: 'record', ink: 'ink', align: 'left' });
+  // The case stays open: never a word that says it was solved.
+  add({ key: 'unsolved', text: CERT_UNSOLVED, x: F.verdictX, top: L.unsolved, size: 20, face: 'record', italic: true, ink: 'ink', align: 'left' });
   // The bottom line.
   if (closed !== null) {
-    add({ key: 'closed-on', text: `Closed ${closed}`, x: L.left, top: L.bottomLine, size: 17, face: 'voice', ink: 'muted', align: 'left', tracking: 1 });
+    add({ key: 'ended-on', text: `Investigation ended ${closed}`, x: L.left, top: L.bottomLine, size: 17, face: 'voice', ink: 'muted', align: 'left', tracking: 1 });
   }
   add({ key: 'site', text: 'histor.space', x: L.right, top: L.bottomLine, size: 17, face: 'voice', ink: 'muted', align: 'right', tracking: 1 });
 
   const rank = RANK_COPY[input.rank].name.toUpperCase();
   const S = L.stamp;
   return {
-    mark: { x: L.left, top: L.topLine - 6, height: 28 },
+    mark: { x: L.left, top: Math.round((L.topLine + L.kicker.size * 0.56 - L.kicker.markHeight / 2) * 10) / 10, height: L.kicker.markHeight },
     texts,
     rules: [
       { key: 'signature-line', x1: L.centre - L.signatureLine.half, x2: L.centre + L.signatureLine.half, y: L.signatureLine.y, width: 1, ink: 'ink' },
@@ -203,15 +224,16 @@ export function certificateLabel(model: CertModel): string {
   const read = (key: string) => model.texts.find(text => text.key === key)?.text;
   const who = read('name') ?? CERT_UNNAMED;
   const against = read('against');
-  const closed = read('closed-on');
+  const ended = read('ended-on');
   return [
     `Histor case file, ${model.number}.`,
     `${read('title')}, ${read('years')}.`,
-    `This certifies that ${who} closed the case.`,
+    `This certifies that ${who} ${read('investigated')}`,
     `Verdict: ${read('verdict')}${against === undefined ? '' : `, against the historians`}.`,
     `Legends trusted: ${read('legends')}.`,
     `Rank: ${model.stamp.text.charAt(0)}${model.stamp.text.slice(1).toLowerCase()}.`,
-    ...(closed === undefined ? [] : [`${closed}.`]),
+    CERT_UNSOLVED,
+    ...(ended === undefined ? [] : [`${ended}.`]),
     'histor.space',
   ].join(' ');
 }

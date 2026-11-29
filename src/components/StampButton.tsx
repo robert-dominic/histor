@@ -4,7 +4,7 @@
 // is no press: the sound plays and it continues at once. It carries its own sound, so the global click is off.
 import { useRef, type ButtonHTMLAttributes, type Ref } from 'react';
 import gsap from 'gsap';
-import { MOTION_QUERIES } from '@/lib/motion';
+import { MOTION_QUERIES, tween } from '@/lib/motion';
 import { emitStoryEvent } from '@/lib/story-events';
 
 interface StampButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
@@ -12,9 +12,6 @@ interface StampButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>,
   onPress: () => void;
   buttonRef?: Ref<HTMLButtonElement>;
 }
-
-/** How long the press takes before the action continues, in seconds. */
-const PRESS = { down: 0.09, up: 0.14 } as const;
 
 export default function StampButton({ onPress, buttonRef, children, className = '', ...rest }: StampButtonProps) {
   const localRef = useRef<HTMLButtonElement | null>(null);
@@ -39,9 +36,9 @@ export default function StampButton({ onPress, buttonRef, children, className = 
           onPress();
         },
       })
-      .to(target, { scale: 0.86, ease: 'power2.in', duration: PRESS.down })
+      .to(target, { scale: 0.86, ...tween('stamp.press') })
       .call(emitStoryEvent, [{ type: 'stamp-hit' }])
-      .to(target, { scale: 1, ease: 'power2.out', duration: PRESS.up });
+      .to(target, { scale: 1, ...tween('stamp.release') });
   };
 
   return (

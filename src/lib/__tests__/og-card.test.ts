@@ -71,7 +71,7 @@ describe('the card image (api/og.ts)', () => {
       expect(placed.props.style, text.key).toMatchObject({ position: 'absolute', top: text.top, fontSize: text.size });
     }
     expect(texts(element)).toEqual(
-      expect.arrayContaining(['HISTOR · CASE FILE', model.number, 'This certifies that', 'Ann Lee', 'closed the case.', 'VERDICT', 'Drunken mutiny', 'Against the historians', 'LEGENDS TRUSTED', '2', 'INVESTIGATOR', 'Closed 25 November 2026', 'histor.space'])
+      expect.arrayContaining(['ISTOR · CASE FILE', model.number, 'This certifies that', 'Ann Lee', 'investigated the Mary Celeste and filed a verdict.', 'The case remains unsolved.', 'VERDICT', 'Drunken mutiny', 'Against the historians', 'LEGENDS TRUSTED', '2', 'INVESTIGATOR', 'Investigation ended 25 November 2026', 'histor.space'])
     );
   });
 
@@ -84,7 +84,7 @@ describe('the card image (api/og.ts)', () => {
     const odd = readOgRequest('https://histor.space/api/og?c=mary-celeste&r=historian&l=0&t=t-nothing&d=2026-02-30')!;
     expect(odd.date).toBeUndefined();
     expect(certificateInput(odd).verdict).toBeUndefined();
-    expect(texts(ogCardElement(odd)).some(word => word.startsWith('Closed'))).toBe(false);
+    expect(texts(ogCardElement(odd)).some(word => word.startsWith('Investigation ended'))).toBe(false);
     // A link from before the theory was carried, against the historians: still says so.
     expect(certificateInput(readOgRequest('https://histor.space/api/og?c=mary-celeste&r=deckhand&l=1&a=1')!).verdict).toEqual({ title: '—', rejected: true });
   });

@@ -1068,7 +1068,6 @@ html[data-landing-stage='held'] {
   text-transform: uppercase;
   rotate: -2deg;
   background: transparent;
-  transition: background-color var(--motion-hover-duration, 0.2s) ease-out, color var(--motion-hover-duration, 0.2s) ease-out;
 }
 .stamp-button:focus-visible {
   outline: 2px solid var(--color-ink);

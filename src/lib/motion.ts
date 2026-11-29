@@ -20,6 +20,10 @@ export type TokenName =
   | 'page.unfold'
   | 'page.fade'
   | 'stamp.hit'
+  | 'stamp.press'
+  | 'stamp.release'
+  | 'face.follow'
+  | 'face.drift'
   | 'stamp.shake'
   | 'stamp.spread'
   | 'hover'
@@ -89,6 +93,12 @@ export const MOTION: Record<TokenName, MotionToken> = {
   'paper.land': { ease: 'back.out(1.15)', duration: 0.5 },
   /** The press of a stamp: a hard drop. `stampHit` follows it with a settle. */
   'stamp.hit': { ease: 'expo.in', duration: 0.16 },
+  /** The stamp button of a case card pressed: it drops, then settles back. */
+  'stamp.press': { ease: 'power2.in', duration: 0.09 },
+  'stamp.release': { ease: 'power2.out', duration: 0.14 },
+  /** The face's glowing eyes following the cursor, slowly, and drifting on their own on a touch screen. */
+  'face.follow': { ease: 'power3.out', duration: 0.9 },
+  'face.drift': { ease: 'sine.inOut', duration: 1.4 },
   /** A record's stamp landing heavy: the folder gives a tiny shake (about 2px). `duration` is the whole shake. */
   'stamp.shake': { ease: 'power1.inOut', duration: 0.14 },
   /** The ink of a stamp spreading slightly into the paper as it settles. */

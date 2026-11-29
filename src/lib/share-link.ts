@@ -115,7 +115,7 @@ export function shareCopy(result: SharedResult): { title: string; description: s
   const who = result.name === '' ? 'I' : result.name;
   const legends = result.legends === 0 ? 'no legends' : result.legends === 1 ? '1 legend' : `${result.legends} legends`;
   return {
-    title: `${who} closed the ${titleFromCaseId(result.caseId)} case on Histor.`,
-    description: `${RANK_COPY[result.rank].name}. Trusted ${legends}. Can you tell legend from history?`,
+    title: `${who} investigated the ${titleFromCaseId(result.caseId)} case on Histor.`,
+    description: `${RANK_COPY[result.rank].name}. Trusted ${legends}. The case is still unsolved. Can you tell legend from history?`,
   };
 }

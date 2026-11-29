@@ -13,6 +13,7 @@ import { A4, COURIER_ADVANCE, PdfDocument, type PdfFont, type Rgb } from '@/lib/
 import { RANK_COPY } from '@/lib/ui-copy';
 import type { Case, EvidenceStatus, PinTarget } from '@/types/case';
 import { markWidth } from '@/lib/brand';
+import { CERT_UNSOLVED, certCaseName } from '@/lib/certificate';
 
 /** The Ash palette (design.md), as RGB. */
 const PAPER: Rgb = [0xe2, 0xdd, 0xcf];
@@ -21,9 +22,12 @@ const MUTED: Rgb = [0x6c, 0x6a, 0x62];
 const RUST: Rgb = [0x9e, 0x33, 0x26];
 const RECORD: Rgb = [0x2b, 0x47, 0x67];
 
-/** The Histor mark at the top of the report (quick fixes, 4): its height, and the room the title leaves it. */
-const MARK_HEIGHT = 40;
-const MARK_ROOM = 60;
+/**
+ * The Histor mark at the top of the report is the H of HISTOR: it starts the line, and the typed "ISTOR · CASE REPORT"
+ * goes on beside it, its capitals as tall as the H (Courier's capitals are about 0.57 of its size, the mark's H about
+ * 0.9 of its height).
+ */
+const BRAND = { markHeight: 14, size: 22, gap: 3 } as const;
 
 /** The page's margins and the text's sizes and leading, in points. */
 const PAGE = { margin: 48, foot: 40 } as const;
@@ -149,15 +153,19 @@ class Writer {
     this.y -= 2;
   }
 
-  /** The Histor mark at the top right of the page, `height` points tall (quick fixes, 4). */
-  mark(height: number) {
-    this.pdf.mark(A4.width - PAGE.margin - markWidth(height), A4.height - PAGE.margin, height, INK);
+  /** The top line: the Histor mark as the H, then the rest of the word and what this is. */
+  brandLine(rest: string) {
+    const top = this.y;
+    this.pdf.mark(PAGE.margin, top, BRAND.markHeight, INK);
+    // The H's foot is at 0.95 of the mark's height.
+    this.pdf.text(rest, PAGE.margin + markWidth(BRAND.markHeight) + BRAND.gap, top - BRAND.markHeight * 0.95, 'courier-bold', BRAND.size, INK);
+    this.y -= BRAND.markHeight + 4;
   }
 
-  /** The case's title, in Times, shrunk to fit one line (clear of the mark at the top right). */
+  /** The case's title, in Times, shrunk to fit one line. */
   title(text: string) {
     // Times' capitals and lower case average about half the size: a safe estimate to keep it on the page.
-    const size = Math.min(TYPE.title, (this.width - MARK_ROOM) / Math.max(1, text.length * 0.52));
+    const size = Math.min(TYPE.title, this.width / Math.max(1, text.length * 0.52));
     this.y -= size;
     this.pdf.text(text, PAGE.margin, this.y, 'times-bold', size, INK);
   }
@@ -188,15 +196,18 @@ export function buildReportPdf({ caseData, report, rank, name, date }: ReportPdf
     }
   };
 
-  // The mark; the case, its years, the date and the signature.
-  writer.mark(MARK_HEIGHT);
-  writer.typed('HISTOR · CASE REPORT', { size: TYPE.small, colour: MUTED });
+  // The mark as the H of HISTOR; the case, its years, who investigated, and that the case stays open.
+  writer.brandLine('ISTOR · CASE REPORT');
   writer.space(4);
   writer.title(caseData.title);
   writer.space(2);
   writer.typed(`${years}${caseData.unsolved === true ? ' · UNSOLVED' : ''}`, { colour: MUTED });
   const dated = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  writer.typed(name.trim() === '' ? `Closed on ${dated}` : `Closed on ${dated} · Signed: ${name.trim()}`, { colour: MUTED });
+  const who = name.trim() === '' ? 'An unnamed investigator' : name.trim();
+  const filed = report.verdict === null ? '.' : ` and filed a verdict: ${report.verdict.title}.`;
+  writer.typed(`${who} investigated ${certCaseName(caseData.title)}${filed}`);
+  writer.typed(CERT_UNSOLVED);
+  writer.typed(`Investigation ended on ${dated}.`, { colour: MUTED });
 
   // Their theory, and where historians lean.
   const verdict = report.verdict;

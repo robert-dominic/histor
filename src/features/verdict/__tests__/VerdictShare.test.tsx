@@ -125,7 +125,7 @@ describe('the player signs the card', () => {
     expect(reveal().querySelector('[data-sign="name"]')!.textContent).toBe('');
     await waitFor(() => expect(reveal().querySelector('[data-sign="name"]')!.textContent).toBe('Ann Lee'), { timeout: 3000 });
     expect(localStorage.getItem('histor:player-name')).toBe('Ann Lee');
-    expect(reveal().querySelector('canvas')!.getAttribute('aria-label')).toContain('This certifies that Ann Lee closed the case.');
+    expect(reveal().querySelector('canvas')!.getAttribute('aria-label')).toContain('This certifies that Ann Lee investigated the Mary Celeste and filed a verdict.');
     unmount();
     renderReport();
     expect((screen.getByLabelText('Sign your case file') as HTMLInputElement).value).toBe('Ann Lee');
@@ -171,7 +171,7 @@ describe('sharing', () => {
   const input = { title: 'The Mary Celeste', years: '1872', rank: 'historian' as const, legends: 0 };
 
   test('the words, and the link to the case', () => {
-    expect(shareCardText(input)).toBe('I closed the Mary Celeste case on Histor. Historian. I trusted no legends. Can you tell legend from history?');
+    expect(shareCardText(input)).toBe('I investigated the Mary Celeste case on Histor. Historian. I trusted no legends. The case is still unsolved. Can you tell legend from history?');
     expect(shareUrl(CASE.id)).toBe(`https://histor.space/case/${CASE.id}`);
   });
 
