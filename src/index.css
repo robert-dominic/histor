@@ -23,11 +23,13 @@
   /* The theories on the desk: slate cards, like the ship's log slate, written in chalk. 9.4:1. */
   --color-slate: #2f3a3f; /* a theory card on the desktop desk */
   --color-chalk: #ece6d6; /* writing on slate */
+  --color-chart-ink: #4f3822; /* the old sea chart's brown ink: coasts, route and labels on aged paper (6:1 or more) */
 
   /* Fonts */
   --font-legend: "Grenze Gotisch", "Old Standard TT", Georgia, serif;
   --font-record: "Old Standard TT", Georgia, "Times New Roman", serif;
   --font-voice: "Special Elite", "Courier New", monospace;
+  --font-hand: "Caveat", "Segoe Script", "Bradley Hand", cursive; /* the sea chart's handwritten labels, and nothing else */
 
   /* Easing (motion.md). The same curves are registered for GSAP in src/lib/motion.ts. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

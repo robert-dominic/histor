@@ -218,9 +218,34 @@ export interface VoyagePoint {
   unreached?: boolean;
 }
 
+/** A part of the world, in degrees (east and north positive). */
+export interface ChartArea {
+  west: number;
+  east: number;
+  south: number;
+  north: number;
+}
+
+/**
+ * A small box on the chart that magnifies a crowded area (for the Mary Celeste, the Azores), with its own labels.
+ * The area is in degrees; the box sits where `at` says, as fractions of the chart's width and height (its centre).
+ */
+export interface VoyageInset {
+  area: ChartArea;
+  at: { x: number; y: number };
+  /** The box's width as a fraction of the chart's width. Default 0.32. */
+  width?: number;
+}
+
 /** The route drawn on the story's chart: through the reached points, in order. */
 export interface Voyage {
   points: VoyagePoint[];
+  /** The part of the world the chart shows. Default: the North Atlantic. */
+  view?: ChartArea;
+  /** A magnified box for a crowded area. Optional. */
+  inset?: VoyageInset;
+  /** Where the compass rose sits, as fractions of the chart's width and height (its centre). Default bottom right. */
+  compass?: { x: number; y: number };
 }
 
 /** The closing modal at the end of the story: a line in bold, a few plain lines, and the way into the case files. */

@@ -488,6 +488,10 @@ export const maryCeleste: Case = {
   // Positions from maryceleste.net, "Facts not fiction", item 15 (the slate position is worked out there,
   // not given in the testimony). West and south are negative.
   voyage: {
+    // The Azores: the last log entry, the last slate note and where she was found lie close together, so the chart
+    // magnifies that stretch of sea in a box of its own, set in the open Atlantic below the route.
+    inset: { area: { west: -30, east: -15, south: 36, north: 39.5 }, at: { x: 0.31, y: 0.8 }, width: 0.42 },
+    compass: { x: 0.9, y: 0.84 },
     points: [
       { id: 'new-york', label: 'New York', lat: 40.7, lon: -74.0, chapter: 's-voyage', kind: 'port' },
       { id: 'last-log', label: 'Last log entry', lat: 36.93, lon: -27.33, chapter: 's-last-entry', kind: 'record' },

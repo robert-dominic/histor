@@ -308,7 +308,11 @@ export default function ScrollStory({
         const chart = root.querySelector<HTMLElement>('[data-chart="frame"][data-variant="live"]');
         const reveals = chart === null ? [] : all('[data-chart="reveal"]', chart);
         const ship = chart?.querySelector('[data-chart="ship"]') ?? null;
-        const dots = new Map((chart === null ? [] : all('[data-chart="point"]', chart)).map(dot => [dot.dataset.id, dot]));
+        // A point is a dot on the chart and, when the case magnifies its area, a second dot in the inset.
+        const dots = new Map<string | undefined, HTMLElement[]>();
+        (chart === null ? [] : all('[data-chart="point"], [data-chart="inset-point"]', chart)).forEach(dot => {
+          dots.set(dot.dataset.id, [...(dots.get(dot.dataset.id) ?? []), dot]);
+        });
         const drawChart = (chapter: number) => {
           let shipAt: { x: number; y: number } | null = null;
           route.segments.forEach((segment, index) => {
@@ -667,7 +671,7 @@ export default function ScrollStory({
           />
         )}
 
-        <VoyageChart route={route} variant="live" onExpand={pausePlaying} />
+        <VoyageChart route={route} variant="live" upTo={tick} onExpand={pausePlaying} />
         <ScrollPlayControl player={player} hidden={forkOpen || tick >= count || reducedMotion || !canAnimate} />
         <StoryRail labels={railLabels} current={tick} hidden={forkOpen} onJump={jumpToTick} />
       </section>

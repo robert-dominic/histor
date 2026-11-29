@@ -544,8 +544,34 @@ export function validateCase(caseData: Case): string[] {
 
   // Validate the optional voyage (3.15): unique non-empty ids, non-empty labels, latitudes from -90 to 90,
   // longitudes from -180 to 180, a chapter that is in the story, and a known kind
-  const voyage: { points?: unknown } | undefined | null = caseData.voyage;
+  const voyage: { points?: unknown; view?: unknown; inset?: unknown; compass?: unknown } | undefined | null = caseData.voyage;
   if (voyage !== undefined && voyage !== null) {
+    // The chart's own parts: its view and the inset's area are degrees, west before east, south before north; the
+    // inset's box and the compass sit at fractions of the chart.
+    const isArea = (value: unknown): boolean => {
+      const area = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
+      const numbers = [area.west, area.east, area.south, area.north];
+      return numbers.every(item => typeof item === 'number' && Number.isFinite(item)) && (area.west as number) < (area.east as number) && (area.south as number) < (area.north as number);
+    };
+    const isFraction = (value: unknown): boolean => {
+      const at = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>;
+      return [at.x, at.y].every(item => typeof item === 'number' && item >= 0 && item <= 1);
+    };
+    if (voyage.view !== undefined && !isArea(voyage.view)) {
+      errors.push('Field voyage.view: Must be an area (west < east, south < north, in degrees)');
+    }
+    if (voyage.inset !== undefined) {
+      const inset = (typeof voyage.inset === 'object' && voyage.inset !== null ? voyage.inset : {}) as Record<string, unknown>;
+      if (!isArea(inset.area)) {
+        errors.push('Field voyage.inset.area: Must be an area (west < east, south < north, in degrees)');
+      }
+      if (!isFraction(inset.at)) {
+        errors.push('Field voyage.inset.at: x and y must be fractions from 0 to 1');
+      }
+    }
+    if (voyage.compass !== undefined && !isFraction(voyage.compass)) {
+      errors.push('Field voyage.compass: x and y must be fractions from 0 to 1');
+    }
     if (!Array.isArray(voyage.points) || voyage.points.length === 0) {
       errors.push('Field voyage.points: Must contain at least one point');
     } else {

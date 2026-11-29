@@ -1,40 +1,89 @@
 // src/features/story/VoyageChart.tsx
-// The voyage on an old chart: paper lines on night, a faint grid, the coasts, and the route.
-// Live (the cinematic story): a small inset in the bottom-right corner. Story.tsx draws the route and moves the
+// The voyage on an old sea chart, drawn in code (run C, 6): aged paper underneath (paper-old), the coasts and land in
+// brown ink with a hand-drawn wobble, a compass rose, the route as a dotted ink line, and handwritten labels. Labels
+// never overlap (each stands off its point on a thin leader line when it must), only the active point's is at full
+// size, and a crowded area (the case's `inset`, for the Mary Celeste the Azores) is magnified in a small box of its
+// own with its own labels. Everything comes from the case's voyage data; nothing here names a case.
+// Live (the cinematic story): a small chart in the bottom-right corner. ScrollStory draws the route and moves the
 // ship as the reader scrolls, by the `data-chart` attributes; nothing here is animated through React state.
 // Tapping it opens a larger view with labels; tapping again, the backdrop or Escape closes it.
 // Still (reduced motion): drawn as far as a chapter, inline in that chapter's text, with labels.
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import {
-  CHART_HEIGHT,
-  CHART_WIDTH,
-  COAST_PATHS,
-  GRID,
-  routeUpTo,
-  type ChartPoint,
-  type ChartRoute,
-} from '@/lib/voyage-chart';
+import paperOld from '@/landing/textures/paper-old.webp';
+import { inInsetArea, layoutLabels, routeUpTo, toInset, type ChartPoint, type ChartRoute, type PlacedLabel } from '@/lib/voyage-chart';
 
 interface VoyageChartProps {
   route: ChartRoute;
   variant: 'live' | 'still';
-  /** Still only: draw the route as it stands at the end of this chapter. */
+  /** The chapter the story has reached: still, the chart is drawn as far as it; live, it says which label is the active one. */
   upTo?: number;
   /** Live only: called when the larger view opens. */
   onExpand?: () => void;
 }
 
+const INK = 'var(--color-chart-ink)';
+
 const POINT_FILL: Record<ChartPoint['kind'], string> = {
-  port: 'var(--color-brass)',
-  record: 'var(--color-night-ink)',
-  found: 'var(--color-rust-night)',
+  port: INK,
+  record: 'var(--color-paper)',
+  found: 'var(--color-rust)',
 };
+
+/** One label: handwritten, with its thin leader line when it stands off. */
+function ChartLabel({ label, dim }: { label: PlacedLabel; dim: boolean }) {
+  return (
+    <g data-chart="label-group" data-id={label.id}>
+      {label.leader !== null && (
+        <line x1={label.leader.x1} y1={label.leader.y1} x2={label.leader.x2} y2={label.leader.y2} stroke={INK} strokeWidth="0.5" strokeOpacity="0.8" />
+      )}
+      <text
+        data-chart="label"
+        data-id={label.id}
+        data-active={!dim}
+        x={label.tx}
+        y={label.ty}
+        textAnchor={label.anchor}
+        fontFamily="var(--font-hand)"
+        fontSize={label.size}
+        fontWeight={500}
+        fill={INK}
+        fillOpacity={dim ? 0.85 : 1}
+      >
+        {label.text}
+      </text>
+    </g>
+  );
+}
+
+/** A compass rose: a long four-pointed star, a short one between, two rings and the N. */
+function Compass({ x, y, r }: { x: number; y: number; r: number }) {
+  const long = r;
+  const short = r * 0.62;
+  const star = (reach: number, waist: number) =>
+    `M0 ${-reach}L${waist} ${-waist}L${reach} 0L${waist} ${waist}L0 ${reach}L${-waist} ${waist}L${-reach} 0L${-waist} ${-waist}Z`;
+  return (
+    <g data-chart="compass" transform={`translate(${x} ${y})`} stroke={INK} strokeLinejoin="round">
+      <circle r={r * 0.78} fill="none" strokeWidth="0.5" strokeOpacity="0.8" />
+      <circle r={r * 0.7} fill="none" strokeWidth="0.3" strokeOpacity="0.6" />
+      <path d={star(short, short * 0.22)} transform="rotate(45)" fill={INK} fillOpacity="0.35" strokeWidth="0.4" />
+      <path d={star(long, long * 0.16)} fill="var(--color-paper)" fillOpacity="0.7" strokeWidth="0.5" />
+      <path d={`M0 ${-long}L${long * 0.16} ${-long * 0.16}L0 0Z`} fill={INK} stroke="none" />
+      <path d={`M${long} 0L${long * 0.16} ${long * 0.16}L0 0Z`} fill={INK} fillOpacity="0.55" stroke="none" />
+      <path d={`M0 ${long}L${-long * 0.16} ${long * 0.16}L0 0Z`} fill={INK} stroke="none" />
+      <path d={`M${-long} 0L${-long * 0.16} ${-long * 0.16}L0 0Z`} fill={INK} fillOpacity="0.55" stroke="none" />
+      <text y={-long - 2.2} textAnchor="middle" fontFamily="var(--font-hand)" fontSize={r * 0.62} fontWeight={500} fill={INK} stroke="none">
+        N
+      </text>
+    </g>
+  );
+}
 
 export default function VoyageChart({ route, variant, upTo = 0, onExpand }: VoyageChartProps) {
   const [expanded, setExpanded] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const maskId = useId().replace(/:/g, '');
+  const ids = useId().replace(/:/g, '');
+  const maskId = `${ids}-mask`;
   const listId = useId();
   const live = variant === 'live';
   const still = routeUpTo(route, upTo);
@@ -83,31 +132,36 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
   const ship = live ? start : still.ship;
   const showLabels = !live || expanded;
 
-  const chart = (
-    <svg
-      aria-hidden="true"
-      viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
-      className="block h-auto w-full"
-      data-chart="svg"
-    >
-      <rect width={CHART_WIDTH} height={CHART_HEIGHT} fill="var(--color-night)" />
-      <g stroke="var(--color-paper)" strokeOpacity="0.12" strokeWidth="0.5" vectorEffect="non-scaling-stroke">
-        {GRID.meridians.map(x => (
-          <line key={`m${x}`} x1={x} x2={x} y1={0} y2={CHART_HEIGHT} vectorEffect="non-scaling-stroke" />
-        ))}
-        {GRID.parallels.map(y => (
-          <line key={`p${y}`} x1={0} x2={CHART_WIDTH} y1={y} y2={y} vectorEffect="non-scaling-stroke" />
-        ))}
-      </g>
-      <g fill="var(--color-paper)" fillOpacity="0.07" stroke="var(--color-paper)" strokeOpacity="0.55" strokeWidth="0.8">
-        {COAST_PATHS.map((d, index) => (
-          <path key={index} d={d} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-        ))}
-      </g>
+  const { width, height } = route;
+  const inset = route.inset;
+  const activeId = routeUpTo(route, upTo).ship?.id;
+  const labels = layoutLabels(route, activeId);
+  const insetShown = showLabels && inset !== null;
+  // The inset's own point markers, in its own space.
+  const insetPoints = inset === null ? [] : route.points.filter(point => inInsetArea(inset, point)).map(point => ({ point, at: toInset(inset, point) }));
 
+  const chart = (
+    <svg aria-hidden="true" viewBox={`0 0 ${width} ${height}`} className="block h-auto w-full" data-chart="svg">
       <defs>
+        {/* Ink that is not quite steady: the coasts and the grid wobble a little, as if drawn by hand. */}
+        <filter id={`${ids}-hand`} x="-2%" y="-2%" width="104%" height="104%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <pattern id={`${ids}-hatch`} width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+          <line x1="0" y1="0" x2="0" y2="3" stroke={INK} strokeWidth="0.45" strokeOpacity="0.5" />
+        </pattern>
+        <radialGradient id={`${ids}-edge`} cx="50%" cy="50%" r="75%">
+          <stop offset="60%" stopColor={INK} stopOpacity="0" />
+          <stop offset="100%" stopColor={INK} stopOpacity="0.38" />
+        </radialGradient>
+        {inset !== null && (
+          <clipPath id={`${ids}-inset`}>
+            <rect x={inset.box.x} y={inset.box.y} width={inset.box.w} height={inset.box.h} />
+          </clipPath>
+        )}
         {route.segments.map((segment, index) => (
-          <mask key={index} id={`${maskId}-${index}`} maskUnits="userSpaceOnUse">
+          <mask key={index} id={`${maskId}-${index}`} maskUnits="userSpaceOnUse" x="-20" y="-20" width={width + 40} height={height + 40}>
             {/* Revealed from 1 (hidden) to 0 (drawn): the route draws itself. */}
             <path
               data-chart="reveal"
@@ -123,22 +177,55 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
           </mask>
         ))}
       </defs>
-      {route.segments.map((segment, index) => (
-        <path
-          key={index}
-          data-chart="segment"
-          data-ghostly={segment.ghostly}
-          d={segment.d}
-          mask={`url(#${maskId}-${index})`}
-          fill="none"
-          stroke={segment.ghostly ? 'var(--color-ghost-night)' : 'var(--color-paper)'}
-          strokeOpacity={segment.ghostly ? 0.75 : 0.95}
-          strokeWidth={segment.ghostly ? 1.2 : 1.5}
-          strokeDasharray={segment.ghostly ? '3 4' : undefined}
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      ))}
+
+      {/* Aged paper underneath, with its edges browned. */}
+      <rect width={width} height={height} fill="var(--color-paper)" />
+      <image href={paperOld} width={width} height={height} preserveAspectRatio="xMidYMid slice" opacity="0.85" style={{ mixBlendMode: 'multiply' }} />
+      <rect width={width} height={height} fill={`url(#${ids}-edge)`} />
+
+      <g filter={`url(#${ids}-hand)`}>
+        <g stroke={INK} strokeOpacity="0.2" strokeWidth="0.5">
+          {route.grid.meridians.map(x => (
+            <line key={`m${x}`} x1={x} x2={x} y1={0} y2={height} vectorEffect="non-scaling-stroke" />
+          ))}
+          {route.grid.parallels.map(y => (
+            <line key={`p${y}`} x1={0} x2={width} y1={y} y2={y} vectorEffect="non-scaling-stroke" />
+          ))}
+        </g>
+        {/* The land: brown ink, a light wash and fine hatching, its coast drawn heavier. */}
+        <g id={`${ids}-land`}>
+          {route.coast.map((d, index) => (
+            <g key={index}>
+              <path d={d} fill={INK} fillOpacity="0.14" stroke="none" />
+              <path d={d} fill={`url(#${ids}-hatch)`} stroke="none" />
+              <path d={d} fill="none" stroke={INK} strokeOpacity="0.9" strokeWidth="0.9" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            </g>
+          ))}
+        </g>
+      </g>
+      <rect x="1.5" y="1.5" width={width - 3} height={height - 3} fill="none" stroke={INK} strokeOpacity="0.7" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
+
+      <Compass x={route.compass.x} y={route.compass.y} r={route.compass.r} />
+
+      {/* The route: a dotted ink line. The stretch she sailed alone is rust. */}
+      <g id={`${ids}-route`}>
+        {route.segments.map((segment, index) => (
+          <path
+            key={index}
+            data-chart="segment"
+            data-ghostly={segment.ghostly}
+            d={segment.d}
+            mask={`url(#${maskId}-${index})`}
+            fill="none"
+            stroke={segment.ghostly ? 'var(--color-rust)' : INK}
+            strokeOpacity={0.95}
+            strokeWidth={2.2}
+            strokeDasharray="0.1 6"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+      </g>
 
       {route.unreached.map(point => (
         <circle
@@ -150,8 +237,8 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
           cy={point.y}
           r={3.4}
           fill="none"
-          stroke="var(--color-paper)"
-          strokeOpacity="0.5"
+          stroke={INK}
+          strokeOpacity="0.7"
           strokeWidth="1"
           strokeDasharray="1.5 2"
           vectorEffect="non-scaling-stroke"
@@ -168,31 +255,56 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
             cy={point.y}
             r={point.kind === 'record' ? 2 : 2.8}
             fill={POINT_FILL[point.kind]}
+            stroke={INK}
+            strokeWidth="0.8"
+            vectorEffect="non-scaling-stroke"
             style={{ opacity: isShown(point) ? 1 : 0 }}
           />
         ))}
 
-      {showLabels &&
-        route.points.map(point => (
-          <text
-            key={point.id}
-            data-chart="label"
-            x={point.x + 5}
-            y={point.y + (point.kind === 'record' && point.id !== route.points[1]?.id ? 9 : -5)}
-            fontFamily="var(--font-voice)"
-            fontSize="7"
-            fill={point.unreached ? 'var(--color-ghost-night)' : 'var(--color-night-ink)'}
-            fillOpacity={point.unreached ? 0.8 : 1}
-          >
-            {point.label}
-          </text>
-        ))}
+      {showLabels && labels.main.map(label => <ChartLabel key={label.id} label={label} dim={label.id !== activeId} />)}
+
+      {insetShown && (
+        <g data-chart="inset">
+          <rect x={inset.area.x} y={inset.area.y} width={inset.area.w} height={inset.area.h} fill="none" stroke={INK} strokeWidth="0.7" strokeDasharray="2 1.5" vectorEffect="non-scaling-stroke" />
+          <line x1={inset.link.x1} y1={inset.link.y1} x2={inset.link.x2} y2={inset.link.y2} stroke={INK} strokeWidth="0.6" strokeOpacity="0.8" />
+          <rect x={inset.box.x} y={inset.box.y} width={inset.box.w} height={inset.box.h} fill="var(--color-paper)" />
+          <g clipPath={`url(#${ids}-inset)`}>
+            <image href={paperOld} x={inset.box.x} y={inset.box.y} width={inset.box.w} height={inset.box.h} preserveAspectRatio="xMidYMid slice" opacity="0.85" style={{ mixBlendMode: 'multiply' }} />
+            <g transform={`translate(${inset.box.x - inset.area.x * inset.scale} ${inset.box.y - inset.area.y * inset.scale}) scale(${inset.scale})`}>
+              <use href={`#${ids}-land`} />
+              <use href={`#${ids}-route`} />
+            </g>
+            {insetPoints.map(({ point, at }) => (
+              <circle
+                key={point.id}
+                data-chart="inset-point"
+                data-id={point.id}
+                cx={at.x}
+                cy={at.y}
+                r={point.kind === 'record' ? 2.2 : 3}
+                fill={POINT_FILL[point.kind]}
+                stroke={INK}
+                strokeWidth="0.8"
+                vectorEffect="non-scaling-stroke"
+                // The inset exists only while the chart is open, after the story's own tweens were set up: it follows the
+                // chapter the story has reached instead.
+                style={{ opacity: point === start || still.drawn.some(segment => segment.to === point) ? 1 : 0 }}
+              />
+            ))}
+            {labels.inset.map(label => (
+              <ChartLabel key={label.id} label={label} dim={label.id !== activeId} />
+            ))}
+          </g>
+          <rect x={inset.box.x} y={inset.box.y} width={inset.box.w} height={inset.box.h} fill="none" stroke={INK} strokeWidth="1.1" vectorEffect="non-scaling-stroke" />
+        </g>
+      )}
 
       {ship !== undefined && (
         <g data-chart="ship" transform={`translate(${ship.x} ${ship.y})`}>
           {/* A small hull and sail, sitting on the point. */}
-          <path d="M-4 0.5h8l-1.6 2.2h-4.8Z" fill="var(--color-brass)" />
-          <path d="M0 0.2V-6l3.2 5.6Z" fill="var(--color-night-ink)" />
+          <path d="M-4 0.5h8l-1.6 2.2h-4.8Z" fill={INK} />
+          <path d="M0 0.2V-6l3.2 5.6Z" fill="var(--color-paper)" stroke={INK} strokeWidth="0.5" />
         </g>
       )}
     </svg>
@@ -213,7 +325,7 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
 
   if (!live) {
     return (
-      <figure data-chart="frame" data-variant="still" className="mt-8 w-full max-w-[26rem] overflow-hidden rounded-sm border border-paper/25">
+      <figure data-chart="frame" data-variant="still" className="mt-8 w-full max-w-[26rem] overflow-hidden rounded-sm border border-chart-ink/70">
         {chart}
         <figcaption className="sr-only">Chart of the voyage</figcaption>
         {description}
