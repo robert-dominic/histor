@@ -62,6 +62,9 @@ describe('every moment plays its file', () => {
 
   test('the desk: picking up, opening, pinning, dropping; every stamp; the rank; every button', () => {
     expect(one({ type: 'folder-lift' })).toEqual(['file-pickup']);
+    expect(one({ type: 'reader', open: true })).toEqual(['click']);
+    expect(one({ type: 'reader', open: false })).toEqual(['click']);
+    expect(one({ type: 'page-turn', direction: 'next' })).toEqual(['file-pickup']);
     expect(one({ type: 'flip', evidence: 'e', direction: 'open' })).toEqual(['file-open']);
     expect(one({ type: 'pin', evidence: 'e', target: 't' })).toEqual(['pin']);
     expect(one({ type: 'folder-land' })).toEqual(['file-drop']);

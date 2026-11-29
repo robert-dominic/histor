@@ -1,24 +1,22 @@
 // src/features/board/FileDocument.tsx
-// The document inside a folder: a sheet of paper held by a paper clip, with the file's number, its title, its
-// status stamp and its detail (through PortalText, so the references in it open portals).
-// It starts as plain paper. When the stamp lands (OpenFile sets data-revealed on the sheet), the paper becomes
-// its status (effects.css):
+// The left page of the open file (the reader): a sheet of paper held by a paper clip, with the file's number, its
+// title, its status stamp, "Could support" (the theories it points to) and links to related files. The content lives
+// on the right pages (FileBook.tsx). It starts as plain paper. When the stamp lands (OpenFile sets data-revealed on the
+// sheet), the paper becomes its status (effects.css):
 //   Record: crisp official paper, a letterhead in record ink, and an embossed seal beside the stamp.
-//   Disputed: sheet one holds "The claim", underlined wavy in rust (never struck through) with a hand-drawn "?"
-//   and a note in the margin; a second sheet, askew, holds "The challenge".
-//   Legend: the paper yellows and turns faintly see-through, the ink fades to ghost ink, and a typed slip,
-//   "Where this came from", slides out from under it.
-// Whatever follows the paper (the question, the links) is passed in as children. Motion is applied from outside.
+//   Disputed: the stamp lands smudged and a little crooked.
+//   Legend: the paper yellows and turns faintly see-through, the ink fades to ghost ink, and the pen writes
+//   "You almost believed this." at the foot.
+// Whatever follows (the question, the links) is passed in as children. Motion is applied from outside.
 
 import type { ReactNode, Ref } from 'react';
 import Nib from '@/components/Nib';
 import Stamp from '@/components/Stamp';
+import { Link } from 'react-router-dom';
 import { STAMP_NOTE } from '@/lib/ui-copy';
-import PortalText from '@/features/portals/PortalText';
-import { STATUS_LABEL } from '@/lib/case-files';
-import { firstSentence } from '@/lib/desk';
-import type { Evidence } from '@/types/case';
+import { STATUS_LABEL, fileNumber } from '@/lib/case-files';
 import { deckleOf, paperMarks } from '@/lib/materials';
+import type { Case, Evidence } from '@/types/case';
 
 interface FileDocumentProps {
   evidence: Evidence;
@@ -27,6 +25,11 @@ interface FileDocumentProps {
   headingRef: Ref<HTMLHeadingElement>;
   /** Already shown as its status: a file opened before. Otherwise OpenFile reveals it when the stamp lands. */
   revealed: boolean;
+  /** The case, for the related files' numbers and the board's address. */
+  caseData: Case;
+  /** Files like this one (reader's "Related files"), and the board's path for their links. */
+  related: Evidence[];
+  board: string;
   children?: ReactNode;
 }
 
@@ -65,27 +68,7 @@ function RecordSeal() {
   );
 }
 
-/** A question mark, drawn by hand in the margin: a hook and a dot. */
-function QueryMark() {
-  return (
-    <svg
-      data-file="query"
-      aria-hidden="true"
-      viewBox="0 0 16 26"
-      className="query-mark absolute top-6 -left-[1.1rem] h-6 w-3.5 text-rust sm:-left-8 sm:h-7 sm:w-4"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path pathLength={1} d="M3.2 7.5 C2.6 2.6, 12.8 1.4, 13.2 7.2 C13.5 11.4, 8.2 11.6, 7.9 17.2" />
-      <path pathLength={1} d="M7.8 21.6 L8.1 22.4" />
-    </svg>
-  );
-}
-
-export default function FileDocument({ evidence, number, headingRef, revealed, children }: FileDocumentProps) {
+export default function FileDocument({ evidence, number, headingRef, revealed, caseData, related, board, children }: FileDocumentProps) {
   const deckle = deckleOf(evidence.id);
   const marks = paperMarks(evidence.id);
   return (
@@ -149,17 +132,16 @@ export default function FileDocument({ evidence, number, headingRef, revealed, c
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col gap-3 font-record text-[1.125rem] leading-[1.6]">
-          {evidence.detail.map((paragraph, paragraphIndex) => (
-            <p key={paragraphIndex} data-file-ink>
-              <PortalText text={paragraph} />
-            </p>
-          ))}
-        </div>
+        <section data-file="could-support" aria-labelledby="file-could-support" className="mt-6">
+          <h3 id="file-could-support" className="font-voice text-xs tracking-[0.18em] text-record uppercase">
+            Could support
+          </h3>
+          <p data-file-ink className="mt-1.5 font-record text-[1.0625rem] leading-[1.6] lg:text-[1.125rem]">{evidence.couldSupport ?? evidence.reading.note}</p>
+        </section>
 
         {/* Legend: once the ink has drained, the pen writes the app's word at the foot of the page. */}
         {evidence.status === 'legend' && (
-          <div className="relative mt-7 text-right">
+          <div className="relative mt-5 text-right">
             <p data-file="legend-pen" className="inline-block font-record text-[1.125rem] text-ink italic">
               {STAMP_NOTE.legend}
             </p>
@@ -167,70 +149,27 @@ export default function FileDocument({ evidence, number, headingRef, revealed, c
           </div>
         )}
 
-        {evidence.status === 'disputed' && (
-          <section
-            data-file="claim"
-            aria-labelledby="file-claim"
-            className="relative mt-7 grid gap-x-5 gap-y-2 sm:grid-cols-[1fr_8.5rem]"
-          >
-            <div className="relative">
-              <QueryMark />
-              <h3 id="file-claim" className="font-voice text-xs tracking-[0.18em] text-rust uppercase">
-                The claim
-              </h3>
-              <p
-                data-file="claim-line"
-                data-text={evidence.dispute.claim}
-                className="claim-underline relative mt-1.5 font-record text-[1.0625rem] leading-[1.75]"
-              >
-                {evidence.dispute.claim}
-              </p>
-            </div>
-            {/* A note in the margin: the first full sentence of the challenge, read in full on sheet two. */}
-            <p
-              data-file="margin-note"
-              aria-hidden="true"
-              className="justify-self-end text-right font-voice text-[0.75rem] leading-snug text-rust sm:self-center sm:justify-self-start sm:text-left"
-            >
-              <span className="inline-block -rotate-2">{firstSentence(evidence.dispute.challenge)}</span>
-            </p>
-          </section>
+        {related.length > 0 && (
+          <nav data-file="related" aria-labelledby="file-related" className="mt-6">
+            <h3 id="file-related" className="font-voice text-xs tracking-[0.18em] text-ink/75 uppercase">
+              Related files
+            </h3>
+            <ul className="mt-1.5 flex flex-col gap-1 font-record text-[1rem] leading-snug">
+              {related.map(file => (
+                <li key={file.id}>
+                  <Link
+                    to={`${board}/${file.id}`}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-[0.12em] text-record underline decoration-record/45 underline-offset-[0.2em] hover:decoration-record focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass lg:min-h-0"
+                  >
+                    <span className="font-voice text-[0.75rem] text-ink/75 tabular-nums">{fileNumber(caseData.evidence.findIndex(item => item.id === file.id))}</span>
+                    {file.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         )}
       </article>
-
-      {/* Disputed: the second sheet, laid askew over the foot of the first. The tilt is on the paper inside,
-          so the slide in (on the wrapper) never resets it. */}
-      {evidence.status === 'disputed' && (
-        <div data-file="sheet-two" className="relative z-[2] -mt-5 ml-5 sm:-mt-6 sm:ml-12">
-          <section
-            aria-labelledby="file-challenge"
-            className="rotate-[1.4deg] rounded-[2px] bg-paper px-5 pt-4 pb-5 text-ink shadow-lg shadow-black/40 sm:px-7"
-          >
-            <h3 id="file-challenge" className="font-voice text-xs tracking-[0.18em] text-record uppercase">
-              The challenge
-            </h3>
-            <p data-file="challenge" className="mt-1.5 font-record text-[1.0625rem] leading-normal">
-              {evidence.dispute.challenge}
-            </p>
-          </section>
-        </div>
-      )}
-
-      {/* Legend: a typed slip that slides out from under the sheet. */}
-      {evidence.status === 'legend' && (
-        <div className="relative z-0 mx-4 sm:mx-8">
-          <section
-            data-file="slip"
-            aria-labelledby="file-origin"
-            className="rounded-b-[2px] bg-paper px-4 pt-3 pb-4 text-ink shadow-md shadow-black/35 sm:px-6"
-          >
-            <h3 id="file-origin" className="font-voice text-xs tracking-[0.18em] text-ink/75 uppercase">
-              Where this came from
-            </h3>
-            <p className="mt-1.5 font-voice text-[1.0625rem] leading-normal">{evidence.origin}</p>
-          </section>
-        </div>
-      )}
 
       {children}
     </div>

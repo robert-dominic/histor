@@ -1,15 +1,18 @@
 // src/features/board/OpenFile.tsx
-// One case file, open over the desk. On a desktop the folder rises from where it lay, flies to the centre and
-// grows (GSAP Flip), then its cover flips open around its left edge: the inside of the cover on the left (a
-// typed label and the index card of sources), the document on the right, held by a paper clip. The file counts
+// One case file, open over the desk, read like a book (the reader). On a desktop the folder rises from where it lay,
+// flies to the centre and grows (GSAP Flip), then its cover flips open around its left edge: the left page (the tag,
+// the title, "Could support", related files and the pin question) on the inside of the cover, the content on the right
+// page. Long content continues on more pages, turned with a page-turn (the arrows, a click on the page's edge, or the
+// arrow keys). On a phone it is one page at a time, a flip notebook turned upward: swipe up for the next page, down for
+// the one before. Reduced motion: the pages crossfade. Opening and closing play the click; a turn, a soft paper sound. The file counts
 // as opened as the cover opens. After a short beat its status stamps onto it, and the app asks which theory it
-// points to. On phones the file fills the screen, the cover's inside above the document. With reduced motion
+// points to. With reduced motion
 // it fades in, with no flight and no flip. Every opening plays the full reveal, a file read before as well (review-fixes
 // brief, 3): the pen writes the title, the text settles, the stamp has its moment. A click or a key skips it.
 // Escape and a click outside it close it; the desk flies the folder home and gives it the focus back. Dragged by its manila edge, it is pinned when let go on a theory or the tray, and anywhere else it
 // goes back to the floor, where it was let go (review-fixes brief, 4): opening a file never forces a pin.
 
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type TouchEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
@@ -17,15 +20,16 @@ import { useGSAP } from '@gsap/react';
 import { useInvestigation } from '@/app/InvestigationProvider';
 import FileDocument from '@/features/board/FileDocument';
 import InnerCover from '@/features/board/InnerCover';
+import ReaderPage from '@/features/board/ReaderPage';
+import { PAGE_BUDGET, paginate } from '@/lib/reader-pages';
 import PinHint from '@/features/board/PinHint';
 import PinMenu from '@/features/board/PinMenu';
 import { useDeskHints } from '@/features/board/hints';
 import type { PinnedState } from '@/features/board/Desk';
 import { Draggable, canDrag, clearHotTargets, dropOutcome, dropTargetFor, dropTargets, markHotTarget } from '@/features/board/drag';
 import { Flip, canFly, flightFor, recordFlight, settleOpenFolder } from '@/features/board/flight';
-import { READING_LABEL, fileNumber, nextUnopenedId, pinTargetTitle } from '@/lib/case-files';
+import { READING_LABEL, fileNumber, nextUnopenedId, pinTargetTitle, relatedFiles } from '@/lib/case-files';
 import { buildCaseReport } from '@/lib/case-report';
-import { coverLabel } from '@/lib/desk';
 import { INK_RISE, MOTION, MOTION_QUERIES, STEP, ghostDuration, stampHit, tween } from '@/lib/motion';
 import { createQuillWriter } from '@/lib/quill-writing';
 import { typeLetters } from '@/lib/typewriter';
@@ -97,7 +101,10 @@ const HELD_SCALE = 0.42;
 
 /** Where a press never starts a drag: the paper, its links and buttons, and the menu. */
 const NOT_A_HANDLE =
-  'a, button, input, [role="menu"], [data-file="sheet"], [data-file="sheet-two"], [data-file="slip"], [data-file="reveal"], [data-file="index-card"], [data-file="label"], [data-file="pinned-to"], h3';
+  'a, button, input, [role="menu"], [data-file="sheet"], [data-reader-page], [data-file="reveal"], [data-file="index-card"], [data-file="label"], [data-file="pinned-to"], h3';
+
+/** A swipe must go this far (px) to turn a page. The turn's timings are the `page.*` tokens. */
+const TURN = { swipe: 50 } as const;
 
 /** What Tab can reach inside the open file. Menu items are reached with the arrow keys instead. */
 const TAB_STOPS = 'a[href]:not([tabindex="-1"]), button:not(:disabled):not([tabindex="-1"])';
@@ -130,6 +137,8 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
   // Every opening plays the whole reveal (review-fixes brief, 3). Only where nothing can animate (no matchMedia) is a
   // file read before shown stamped at once. "Opened" is still kept for the case, as before.
   const [shownStamped] = useState(() => typeof window.matchMedia !== 'function' && state.opened.includes(evidence.id));
+  /** The stamp has landed: pages laid out again later (the screen resized) take the status at once. */
+  const [landed, setLanded] = useState(false);
   const board = `/case/${caseData.id}/files`;
   const number = fileNumber(index);
 
@@ -148,6 +157,148 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
     .map(id => caseData.sources.find(source => source.id === id))
     .filter((source): source is Source => source !== undefined);
   const nextId = nextUnopenedId(caseData, state.opened, evidence.id);
+  const related = useMemo(() => relatedFiles(caseData, evidence.id), [caseData, evidence.id]);
+
+  // ---- The reader's pages. Desktop: the left page stays; `page` is the right page shown. Phone: one page at a time,
+  // the left page first (`page` 0), then the content pages.
+  const pages = useMemo(
+    () =>
+      paginate(
+        [
+          { heading: 'What it is', paragraphs: evidence.detail },
+          { heading: 'Who said it, and when', paragraphs: evidence.whoSaid ?? [] },
+          { heading: 'How solid it is', paragraphs: evidence.howSolid ?? [] },
+        ].filter(block => block.paragraphs.length > 0),
+        isDesktop ? PAGE_BUDGET.desktop : PAGE_BUDGET.phone
+      ),
+    [evidence, isDesktop]
+  );
+  const pageCount = isDesktop ? pages.length : pages.length + 1;
+  // A new file, or the screen crossing the laptop width, starts at the first page.
+  const pageKey = `${evidence.id}:${isDesktop ? 'book' : 'notebook'}`;
+  const [paging, setPaging] = useState({ key: pageKey, page: 0 });
+  const page = paging.key === pageKey ? paging.page : 0;
+  const setPage = useCallback((to: number) => setPaging({ key: pageKey, page: to }), [pageKey]);
+  const contentAt = isDesktop ? page : page - 1;
+  const turningRef = useRef(false);
+  const turnedRef = useRef<'next' | 'back' | null>(null);
+
+  /** The element that holds the page on screen now, the one that turns. */
+  const shownPage = useCallback(
+    (at: number) =>
+      (isDesktop || at > 0
+        ? rootRef.current?.querySelector<HTMLElement>(`[data-reader-page="${isDesktop ? at : at - 1}"]`)
+        : rootRef.current?.querySelector<HTMLElement>('[data-file="cover-inside"]')) ?? null,
+    [isDesktop]
+  );
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+
+  /** Turns one page: the page on screen folds away (a crossfade with reduced motion), then the next unfolds. */
+  const turn = useCallback(
+    (direction: 'next' | 'back') => {
+      const to = page + (direction === 'next' ? 1 : -1);
+      if (to < 0 || to >= pageCount || turningRef.current) {
+        return;
+      }
+      skipRef.current?.();
+      emitStoryEvent({ type: 'page-turn', direction });
+      const leaving = shownPage(page);
+      const done = () => {
+        turningRef.current = false;
+        turnedRef.current = direction;
+        setPage(to);
+      };
+      if (leaving === null || typeof window.matchMedia !== 'function') {
+        done();
+        return;
+      }
+      turningRef.current = true;
+      if (reducedMotion) {
+        gsap.to(leaving, { opacity: 0, ...tween('page.fade'), duration: tween('page.fade').duration / 2, onComplete: done });
+      } else if (isDesktop) {
+        // The right page folds toward the spine (its left edge) going on, away from it coming back.
+        gsap.to(leaving, { rotationY: direction === 'next' ? -90 : 90, transformOrigin: direction === 'next' ? '0% 50%' : '100% 50%', ...tween('page.fold'), onComplete: done });
+      } else {
+        // A flip notebook: the page lifts upward over its top edge going on, down over its foot coming back.
+        gsap.to(leaving, { rotationX: direction === 'next' ? 80 : -80, opacity: 0.4, transformOrigin: direction === 'next' ? '50% 0%' : '50% 100%', ...tween('page.fold'), onComplete: done });
+      }
+    },
+    [page, pageCount, shownPage, reducedMotion, isDesktop, setPage]
+  );
+  const turnRef = useRef(turn);
+  useEffect(() => {
+    turnRef.current = turn;
+  });
+
+  // The page that comes in unfolds (or fades in); the page left behind is put back flat.
+  useEffect(() => {
+    const direction = turnedRef.current;
+    turnedRef.current = null;
+    if (direction === null || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    rootRef.current?.querySelectorAll<HTMLElement>('[data-reader-page], [data-file="cover-inside"]').forEach(element => {
+      gsap.set(element, { clearProps: 'transform,opacity,transformOrigin' });
+    });
+    if (!isDesktop && rootRef.current !== null) {
+      rootRef.current.scrollTop = 0;
+    }
+    const arriving = shownPage(page);
+    if (arriving === null) {
+      return;
+    }
+    const tweenIn = reducedMotion
+      ? gsap.fromTo(arriving, { opacity: 0 }, { opacity: 1, ...tween('page.fade'), clearProps: 'opacity' })
+      : isDesktop
+        ? gsap.fromTo(
+            arriving,
+            { rotationY: direction === 'next' ? 90 : -90, transformOrigin: direction === 'next' ? '0% 50%' : '100% 50%' },
+            { rotationY: 0, ...tween('page.unfold'), clearProps: 'transform,transformOrigin' }
+          )
+        : gsap.fromTo(
+            arriving,
+            { rotationX: direction === 'next' ? -80 : 80, opacity: 0.4, transformOrigin: direction === 'next' ? '50% 100%' : '50% 0%' },
+            { rotationX: 0, opacity: 1, ...tween('page.unfold'), clearProps: 'transform,opacity,transformOrigin' }
+          );
+    return () => {
+      tweenIn.kill();
+    };
+  }, [page, isDesktop, reducedMotion, shownPage]);
+
+  // The reader is a modal: the click as it opens, and as it closes.
+  useEffect(() => {
+    emitStoryEvent({ type: 'reader', open: true });
+    return () => emitStoryEvent({ type: 'reader', open: false });
+  }, []);
+
+  // Phone: a swipe up turns to the next page, down to the one before, once the page is scrolled to its end.
+  const swipeRef = useRef<{ x: number; y: number; top: number; bottom: boolean } | null>(null);
+  const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    const root = rootRef.current;
+    const touch = event.touches[0];
+    if (isDesktop || root === null || touch === undefined) {
+      return;
+    }
+    swipeRef.current = { x: touch.clientX, y: touch.clientY, top: root.scrollTop, bottom: root.scrollTop + root.clientHeight >= root.scrollHeight - 2 };
+  };
+  const onTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    const start = swipeRef.current;
+    swipeRef.current = null;
+    const touch = event.changedTouches[0];
+    if (start === null || touch === undefined || (event.target as Element).closest?.('[role="menu"]')) {
+      return;
+    }
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dy) < TURN.swipe || Math.abs(dy) < Math.abs(dx)) {
+      return;
+    }
+    if (dy < 0 && start.bottom) {
+      turn('next');
+    } else if (dy > 0 && start.top <= 0) {
+      turn('back');
+    }
+  };
 
   /** Closing: remember where the open folder is, so the desk can fly it home, then go back to the desk. */
   const close = useCallback(() => {
@@ -161,6 +312,15 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
       if (event.key === 'Escape' && !event.defaultPrevented) {
         event.preventDefault();
         close();
+        return;
+      }
+      // The arrow keys turn the pages (left and right on a laptop; up and down too on a phone), unless a menu has them.
+      const inMenu = (event.target as Element | null)?.closest?.('[role="menu"], input, textarea') != null;
+      const next = ['ArrowRight', 'PageDown'].includes(event.key) || (!window.matchMedia?.(DESKTOP_QUERY).matches && event.key === 'ArrowDown');
+      const back = ['ArrowLeft', 'PageUp'].includes(event.key) || (!window.matchMedia?.(DESKTOP_QUERY).matches && event.key === 'ArrowUp');
+      if (!inMenu && !event.defaultPrevented && (next || back)) {
+        event.preventDefault();
+        turnRef.current(next ? 'next' : 'back');
         return;
       }
       // Any other key finishes the writing reveal (a modifier on its own is not a key press that means anything).
@@ -275,8 +435,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
           const paragraphs = gsap.utils.toArray<HTMLElement>('[data-file-ink]', rootRef.current);
           const text = SplitText.create(paragraphs, { type: 'lines', aria: 'none' });
           parts.push(title, text);
-          const claim = rootRef.current?.querySelector<HTMLElement>('[data-file="claim"]');
-          const settling = [...(text.lines as HTMLElement[]), ...(claim == null ? [] : [claim])];
+          const settling = text.lines as HTMLElement[];
           gsap.set(title.chars, { opacity: 0 });
           gsap.set(settling, { opacity: 0 });
           const letters = title.chars as HTMLElement[];
@@ -316,7 +475,8 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
         // written to the element, never to React state.
         timeline.call(
           () => {
-            rootRef.current?.querySelector('[data-file="sheet"]')?.setAttribute('data-revealed', 'true');
+            rootRef.current?.querySelectorAll('[data-file="sheet"], [data-reader-page]').forEach(sheet => sheet.setAttribute('data-revealed', 'true'));
+            setLanded(true);
             emitStoryEvent({ type: 'stamp', evidence: evidence.id, status: evidence.status });
             emitStoryEvent({ type: `stamp:${evidence.status}`, evidence: evidence.id });
           },
@@ -370,24 +530,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
           );
         }
 
-        if (evidence.status === 'disputed') {
-          // The second sheet slides in askew, over the foot of the first.
-          timeline.fromTo(
-            '[data-file="sheet-two"]',
-            reduced ? { opacity: 0 } : { opacity: 0, x: 56, rotation: 5 },
-            { opacity: 1, x: 0, rotation: 0, ...tween('paper.lift') },
-            landed + 0.15
-          );
-        }
-
         if (evidence.status === 'legend') {
-          // The slip slides out from under the sheet.
-          timeline.fromTo(
-            '[data-file="slip"]',
-            reduced ? { opacity: 0 } : { opacity: 0, yPercent: -100 },
-            { opacity: 1, yPercent: 0, ...tween('paper.move') },
-            landed + 0.5
-          );
           if (!reduced) {
             // Then the ink drifts: words fade a little and return, in a few slow waves, and the text comes to rest
             // at full strength. Opacity only. Started from the timeline, so it is added to this context.
@@ -611,6 +754,8 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
       onKeyDown={trapFocus}
       data-lenis-prevent
       onClick={closeOnOutsideClick}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
       // On a desktop the open file fits the screen and the page never scrolls behind it: the document scrolls
       // inside its paper. On a phone the whole file scrolls.
       className="fixed inset-0 z-40 overflow-x-hidden overflow-y-auto overscroll-contain px-3 pt-[calc(var(--case-header)+1.75rem)] pb-12 sm:px-6 lg:grid lg:place-items-center lg:overflow-hidden lg:px-10 lg:pt-[var(--case-header)] lg:pb-6"
@@ -618,9 +763,9 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
       {/* The desk dims behind the open file. */}
       <div data-file="backdrop" aria-hidden="true" className="fixed inset-0 bg-night/90" />
 
-      {/* Desktop: two halves, the cover swings open into the left one. */}
-      {/* Desktop: big and straight. Both covers together are 80% of the screen wide (at most 75rem), and the folder
-          is between 70% and 86% of the screen high; a long document scrolls inside the paper. */}
+      {/* Desktop: an open book. Both pages together are 80% of the screen wide (at most 75rem), and the book is between
+          70% and 86% of the screen high. The cover swings open into the left half: the left page. The right page holds
+          the content, one page at a time. Phone: one page at a time, the left page first. */}
       <div
         data-file="frame"
         className="relative mx-auto max-w-3xl lg:grid lg:w-[min(80vw,75rem)] lg:max-w-none lg:grid-cols-2"
@@ -629,9 +774,9 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
           ref={folderRef}
           data-file="folder"
           data-flip-id={`file-${evidence.id}`}
-          className="lg:col-start-2 lg:grid lg:min-h-[70svh] lg:max-h-[86svh] lg:grid-rows-[minmax(0,1fr)] lg:[perspective-origin:0%_50%] lg:[perspective:1800px]"
+          className="[perspective:1600px] lg:col-start-2 lg:grid lg:min-h-[70svh] lg:max-h-[86svh] lg:grid-rows-[minmax(0,1fr)] lg:[perspective-origin:0%_50%] lg:[perspective:1800px]"
         >
-          {/* The front cover. Its outside shows only while it is closed; its inside is the inner cover. */}
+          {/* The front cover. Its outside shows only while it is closed; its inside is the left page. */}
           <div
             data-file="cover"
             className="relative z-10 lg:min-h-0 lg:origin-left lg:[grid-area:1/1] lg:[transform-style:preserve-3d]"
@@ -649,75 +794,163 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
             </div>
             <div
               data-file="cover-inside"
-              className="desk-manila rounded-t-[3px] lg:h-full lg:overflow-hidden lg:rounded-[3px] lg:shadow-[0_8px_30px] lg:shadow-black/50 lg:[backface-visibility:hidden] lg:[transform:rotateY(180deg)]"
+              data-page-side="left"
+              hidden={!isDesktop && page !== 0}
+              data-lenis-prevent
+              className="thin-scroll desk-manila evidence-mount rounded-[3px] px-2.5 pt-5 pb-5 sm:px-5 sm:pt-7 lg:h-full lg:overflow-y-auto lg:overscroll-contain lg:shadow-[0_8px_30px] lg:shadow-black/50 lg:[backface-visibility:hidden] lg:[transform:rotateY(180deg)]"
             >
-              <InnerCover label={coverLabel(number, evidence.title)} sources={sources} />
+              <FileDocument
+                evidence={evidence}
+                number={number}
+                headingRef={headingRef}
+                revealed={shownStamped || landed}
+                caseData={caseData}
+                related={related}
+                board={board}
+              >
+                <section aria-labelledby="pin-question" className="mx-2.5 mt-8 border-t border-ink/20 pt-6 sm:mx-5">
+                  <h3 id="pin-question" className="font-voice text-[1.0625rem] text-ink">
+                    Which theory does this point to?
+                  </h3>
+                  <PinHint />
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <PinMenu
+                      theories={caseData.theories}
+                      current={target}
+                      onPin={pin}
+                      onUnpin={isDesktop ? unpin : undefined}
+                      busy={pinning}
+                    />
+                    {target !== undefined && (
+                      <p data-file="pinned-to" className="font-voice text-sm text-ink/80">
+                        Pinned to {pinTargetTitle(caseData, target)}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* A file pinned before: the historians' slip stays clipped to it. */}
+                  {pinReading !== undefined && (
+                    <div data-file="reveal" className="desk-slip deckle-2 mt-5 max-w-xl -rotate-[0.6deg] rounded-[2px] px-4 py-3.5 shadow-md shadow-black/30">
+                      <p className="font-voice text-[0.9375rem] text-ink">
+                        <span data-file="reading" data-reading={pinReading.reading}>
+                          {READING_LABEL[pinReading.reading]}
+                        </span>
+                        <span className="text-ink/75"> · you chose {pinTargetTitle(caseData, pinReading.target)}</span>
+                      </p>
+                      <p className="mt-1.5 font-record text-[1.0625rem] leading-normal">{pinReading.note}</p>
+                    </div>
+                  )}
+                </section>
+
+                <nav aria-label="Case files" className="mx-2.5 mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:mx-5">
+                  <Link
+                    to={board}
+                    data-ui-sound="off"
+                    onClick={() => recordFlight(evidence.id, 'out', folderRef.current)}
+                    className={`${LINK_CLASSES} text-ink/80 underline hover:text-ink`}
+                  >
+                    Back to the board
+                  </Link>
+                  {nextId !== null && (
+                    <Link
+                      to={`${board}/${nextId}`}
+                      className={`${LINK_CLASSES} text-record underline hover:text-ink`}
+                    >
+                      Next file
+                    </Link>
+                  )}
+                </nav>
+              </FileDocument>
             </div>
           </div>
 
-          {/* The back of the folder, manila: the document lies on it, clipped in place. On a desktop its edge is
-              where the folder is grabbed to drag it (data-file="grip"). */}
-          {/* The document scrolls inside its paper (a thin scrollbar), while the folder stays still. */}
+          {/* The right page: the content, one page at a time, on the back of the folder. On a desktop its manila
+              edge is where the folder is grabbed to drag it (data-file="grip"); the page scrolls inside itself if it must. */}
           <div
             data-file="grip"
+            data-page-side="right"
+            hidden={!isDesktop && page === 0}
             onClick={() => skipRef.current?.()}
             data-lenis-prevent
-            className="thin-scroll desk-manila rounded-b-[3px] px-2.5 pt-5 pb-5 shadow-[0_8px_30px] shadow-black/50 sm:px-5 sm:pt-7 sm:pb-7 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:rounded-[3px] lg:[grid-area:1/1]"
+            className="thin-scroll desk-manila evidence-mount relative mt-4 rounded-[3px] px-2.5 pt-5 pb-5 shadow-[0_8px_30px] shadow-black/50 [perspective:1600px] sm:px-5 sm:pt-7 sm:pb-7 lg:mt-0 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:[grid-area:1/1]"
           >
-            <FileDocument evidence={evidence} number={number} headingRef={headingRef} revealed={shownStamped}>
-              <section aria-labelledby="pin-question" className="mx-2.5 mt-8 border-t border-ink/20 pt-6 sm:mx-5">
-                <h3 id="pin-question" className="font-voice text-[1.0625rem] text-ink">
-                  Which theory does this point to?
-                </h3>
-                <PinHint />
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <PinMenu
-                    theories={caseData.theories}
-                    current={target}
-                    onPin={pin}
-                    onUnpin={isDesktop ? unpin : undefined}
-                    busy={pinning}
-                  />
-                  {target !== undefined && (
-                    <p data-file="pinned-to" className="font-voice text-sm text-ink/80">
-                      Pinned to {pinTargetTitle(caseData, target)}
-                    </p>
-                  )}
-                </div>
-
-                {/* A file pinned before: the historians' slip stays clipped to it. */}
-                {pinReading !== undefined && (
-                  <div data-file="reveal" className="desk-slip deckle-2 mt-5 max-w-xl -rotate-[0.6deg] rounded-[2px] px-4 py-3.5 shadow-md shadow-black/30">
-                    <p className="font-voice text-[0.9375rem] text-ink">
-                      <span data-file="reading" data-reading={pinReading.reading}>
-                        {READING_LABEL[pinReading.reading]}
-                      </span>
-                      <span className="text-ink/75"> · you chose {pinTargetTitle(caseData, pinReading.target)}</span>
-                    </p>
-                    <p className="mt-1.5 font-record text-[1.0625rem] leading-normal">{pinReading.note}</p>
-                  </div>
-                )}
-              </section>
-
-              <nav aria-label="Case files" className="mx-2.5 mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:mx-5">
-                <Link
-                  to={board}
-                  onClick={() => recordFlight(evidence.id, 'out', folderRef.current)}
-                  className={`${LINK_CLASSES} text-ink/80 underline hover:text-ink`}
-                >
-                  Back to the board
-                </Link>
-                {nextId !== null && (
-                  <Link
-                    to={`${board}/${nextId}`}
-                    className={`${LINK_CLASSES} text-record underline hover:text-ink`}
-                  >
-                    Next file
-                  </Link>
-                )}
-              </nav>
-            </FileDocument>
+            {pages.map((content, at) => (
+              <ReaderPage
+                key={at}
+                id={evidence.id}
+                status={evidence.status}
+                page={content}
+                index={at}
+                count={pages.length}
+                current={at === contentAt}
+                revealed={shownStamped || landed}
+                footer={at === pages.length - 1 && sources.length > 0 ? <InnerCover sources={sources} /> : undefined}
+              />
+            ))}
+            {/* The page's edges: a click on the right edge turns on, on the left edge back (laptop). */}
+            {isDesktop && contentAt < pages.length - 1 && (
+              <button
+                type="button"
+                data-reader="edge-next"
+                data-ui-sound="off"
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={event => {
+                  event.stopPropagation();
+                  turn('next');
+                }}
+                className="reader-edge absolute inset-y-0 right-0 w-8"
+              />
+            )}
+            {isDesktop && contentAt > 0 && (
+              <button
+                type="button"
+                data-reader="edge-back"
+                data-ui-sound="off"
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={event => {
+                  event.stopPropagation();
+                  turn('back');
+                }}
+                className="reader-edge absolute inset-y-0 left-0 w-8"
+              />
+            )}
           </div>
+
+          {/* The arrows and where the reader is: "Page 2 of 3". */}
+          {pageCount > 1 && (
+            <div
+              data-reader="controls"
+              className="mt-3 flex items-center justify-center gap-4 font-voice text-sm tracking-[0.1em] text-night-ink lg:absolute lg:-bottom-12 lg:left-1/2 lg:mt-0 lg:-translate-x-1/2"
+            >
+              <button
+                type="button"
+                data-reader="back"
+                data-ui-sound="off"
+                aria-label="Previous page"
+                disabled={page === 0}
+                onClick={() => turn('back')}
+                className="grid h-11 w-11 place-items-center rounded-full border border-night-ink/40 text-lg disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
+              >
+                <span aria-hidden="true">{isDesktop ? '←' : '↓'}</span>
+              </button>
+              <p data-reader="where" aria-live="polite">
+                Page {page + 1} of {pageCount}
+              </p>
+              <button
+                type="button"
+                data-reader="next"
+                data-ui-sound="off"
+                aria-label="Next page"
+                disabled={page >= pageCount - 1}
+                onClick={() => turn('next')}
+                className="grid h-11 w-11 place-items-center rounded-full border border-night-ink/40 text-lg disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
+              >
+                <span aria-hidden="true">{isDesktop ? '→' : '↑'}</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

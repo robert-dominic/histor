@@ -223,7 +223,7 @@ describe('portals inside an opened file (story-steps 4)', () => {
     renderAt(`${BASE}/files/${withPortal.id}`);
     // The reveal runs to its end: its line splitting is put back, and the text around the names is rebuilt.
     timelineOf().progress(1);
-    const names = [...document.querySelectorAll<HTMLElement>('[data-file="sheet"] [data-portal-trigger]')];
+    const names = [...document.querySelectorAll<HTMLElement>('[data-reader-page] [data-portal-trigger]')];
     expect(names.length).toBeGreaterThan(0);
     fireEvent.click(names[0]);
     expect(document.querySelector('[data-portal="card"]')).not.toBeNull();
@@ -234,7 +234,7 @@ describe('portals inside an opened file (story-steps 4)', () => {
   test('a name whose element was replaced (as a split and revert does) still opens, by click and by Enter', () => {
     renderAt(`${BASE}/files/${withPortal.id}`);
     timelineOf().progress(1);
-    const name = document.querySelector<HTMLElement>('[data-file="sheet"] [data-portal-trigger]')!;
+    const name = document.querySelector<HTMLElement>('[data-reader-page] [data-portal-trigger]')!;
     const paragraph = name.parentElement!;
     // The same HTML, new elements: React's own handlers would be gone.
     const html = paragraph.innerHTML;
@@ -275,7 +275,6 @@ describe('every stamp is a moment (investigation 1)', () => {
     const crooked = gsap.getTweensOf(stamp()).find(tween => tween.vars.rotation !== undefined)!;
     expect(crooked.vars.rotation).toBe(-4);
     expect(note()?.textContent).toBe('Historians argue over this one.');
-    expect(document.querySelector('[data-file="sheet-two"]')).not.toBeNull();
   });
 
   test('a legend: the ink drains, then the pen writes "You almost believed this." at the foot of the page', () => {

@@ -121,7 +121,7 @@ describe('the open file fits the screen', () => {
     expect(paper.hasAttribute('data-lenis-prevent')).toBe(true);
     expect(paper.className).toContain('lg:overflow-y-auto');
     expect(paper.className).toContain('thin-scroll');
-    expect(paper.contains(document.querySelector('[data-file="sheet"]'))).toBe(true);
+    expect(paper.contains(document.querySelector('[data-reader-page]'))).toBe(true);
   });
 });
 
@@ -155,8 +155,9 @@ describe('the open file is big and straight', () => {
   test('the text is readable: the title at least 28px, the document text at least 17px', () => {
     renderAt(`${BASE}/files/e-lifeboat`);
     expect(document.querySelector('#file-title')?.className).toContain('text-[clamp(2rem,');
-    const paragraphs = document.querySelector('[data-file-ink]')?.parentElement as HTMLElement;
-    expect(paragraphs.className).toContain('text-[1.125rem]');
+    const paragraphs = document.querySelector('[data-reader-page] [data-file-ink]')?.parentElement as HTMLElement;
+    expect(paragraphs.className).toContain('text-[1.0625rem]');
+    expect(paragraphs.className).toContain('lg:text-[1.125rem]');
   });
 });
 

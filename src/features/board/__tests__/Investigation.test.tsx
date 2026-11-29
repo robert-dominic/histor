@@ -9,7 +9,6 @@ import { continuePastGate, resetPhoneGate } from '@/lib/phone-gate';
 import App from '@/App';
 import maryCeleste from '@/cases/mary-celeste/case';
 import { STATUS_LABEL } from '@/lib/case-files';
-import { firstSentence } from '@/lib/desk';
 import { Draggable, FINE_POINTER_QUERY } from '@/features/board/drag';
 import { DESKTOP_QUERY, SMALL_PHONE_QUERY } from '@/lib/use-media-query';
 import { onStoryEvent } from '@/lib/story-events';
@@ -474,31 +473,25 @@ describe('An opened file', () => {
     expect(saved().pins).toStrictEqual({ 'e-lifeboat': CASE.theories[CASE.theories.length - 1].id });
   });
 
-  test('a disputed file shows the claim on sheet one and the challenge on sheet two', () => {
+  test('a file reads as a book: the left page has its tag, title, "Could support" and related files; the right page its content', () => {
     renderAt(`${BASE}/files/e-sword`);
     const sword = evidence('e-sword');
-    if (sword.status !== 'disputed') {
-      throw new Error('Test setup: e-sword is disputed');
+    const left = document.querySelector<HTMLElement>('[data-page-side="left"]')!;
+    expect(within(left).getByRole('heading', { name: sword.title })).toBeDefined();
+    expect(left.querySelector('[data-stamp="disputed"]')?.textContent).toBe(STATUS_LABEL.disputed);
+    expect(within(left).getByRole('region', { name: 'Could support' }).textContent).toContain(sword.couldSupport!);
+    expect(within(left).getByRole('navigation', { name: 'Related files' })).toBeDefined();
+    const right = document.querySelector<HTMLElement>('[data-page-side="right"]')!;
+    for (const heading of ['What it is', 'Who said it, and when', 'How solid it is']) {
+      expect(right.textContent).toContain(heading);
     }
-
-    const claim = screen.getByRole('region', { name: 'The claim' });
-    expect(claim.closest('[data-file="sheet"]')).not.toBeNull();
-    expect(within(claim).getByText(sword.dispute.claim)).toBeDefined();
-    const challenge = screen.getByRole('region', { name: 'The challenge' });
-    expect(challenge.closest('[data-file="sheet-two"]')).not.toBeNull();
-    expect(within(challenge).getByText(sword.dispute.challenge)).toBeDefined();
   });
 
-  test('a legend shows where it came from, on a slip', () => {
+  test('a legend says who first told it, on its right page', () => {
     renderAt(`${BASE}/files/e-legend-breakfast`);
     const breakfast = evidence('e-legend-breakfast');
-    if (breakfast.status !== 'legend') {
-      throw new Error('Test setup: e-legend-breakfast is a legend');
-    }
-
-    const slip = screen.getByRole('region', { name: 'Where this came from' });
-    expect(slip.getAttribute('data-file')).toBe('slip');
-    expect(within(slip).getByText(breakfast.origin)).toBeDefined();
+    const right = document.querySelector<HTMLElement>('[data-page-side="right"]')!;
+    expect(right.textContent).toContain(breakfast.status === 'legend' ? breakfast.origin : '');
     expect(document.querySelector('[data-stamp="legend"]')?.textContent).toBe(STATUS_LABEL.legend);
   });
 
@@ -537,25 +530,22 @@ describe('An opened file', () => {
     expect(document.querySelector('main[aria-labelledby="board-title"]')?.hasAttribute('inert')).toBe(true);
   });
 
-  test('inside the cover: the typed label and an index card of the sources, from the data', () => {
+  test('the last page carries an index card of the sources, from the data', () => {
     const lifeboat = evidence('e-lifeboat');
-    const number = String(CASE.evidence.indexOf(lifeboat) + 1).padStart(2, '0');
     renderAt(`${BASE}/files/e-lifeboat`);
 
-    const label = document.querySelector<HTMLElement>('[data-file="label"]')!;
-    expect(label.textContent).toBe(`Histor · Case file ${number} · ${lifeboat.title}`);
-    expect(label.className).toContain('uppercase');
-
     const card = document.querySelector<HTMLElement>('[data-file="index-card"]')!;
+    expect(card.closest('[data-reader-page]')).not.toBeNull();
     const titles = lifeboat.sources.map(id => CASE.sources.find(source => source.id === id)!.title);
-    expect(within(card).getAllByRole('listitem').map(item => item.textContent)).toStrictEqual(titles);
+    // (The last page may not be the one on screen: it is in the reader, hidden until turned to.)
+    expect(within(card).getAllByRole('listitem', { hidden: true }).map(item => item.textContent)).toStrictEqual(titles);
     for (const id of lifeboat.sources) {
       const source = CASE.sources.find(item => item.id === id)!;
       if (source.url !== undefined && source.url.trim() !== '') {
-        expect(within(card).getByRole('link', { name: source.title }).getAttribute('href')).toBe(source.url);
+        expect(within(card).getByRole('link', { name: source.title, hidden: true }).getAttribute('href')).toBe(source.url);
       }
     }
-    // The document is held by a paper clip, and its detail goes through the portal renderer.
+    // The left page is held by a paper clip.
     expect(document.querySelector('[data-file="sheet"] svg[aria-hidden="true"]')).not.toBeNull();
   });
 
@@ -708,28 +698,9 @@ describe('The reveal', () => {
     expect(document.querySelector('[data-file="claim-line"], [data-file="slip"]')).toBeNull();
   });
 
-  test('a disputed claim is underlined, never struck through, with a "?" and a whole sentence in the margin', () => {
-    const challenge = 'The stains were tested. They were not blood. No one checked twice.';
-    const sword = evidence('e-sword');
-    if (sword.status !== 'disputed') {
-      throw new Error('Test setup: e-sword is disputed');
-    }
+  test('nothing in a file is struck through', () => {
     renderAt(`${BASE}/files/e-sword`);
-
-    const line = document.querySelector<HTMLElement>('[data-file="claim-line"]')!;
-    expect(line.className).toContain('claim-underline');
-    expect(line.dataset.text).toBe(sword.dispute.claim);
-    // Nothing in the file is struck through.
-    const file = screen.getByRole('dialog');
-    expect(file.querySelector('s, del, strike, [class*="line-through"]')).toBeNull();
-    expect(document.querySelector('[data-file="query"] path')).not.toBeNull();
-
-    const note = document.querySelector<HTMLElement>('[data-file="margin-note"]')!;
-    expect(note.textContent).toBe(firstSentence(sword.dispute.challenge));
-    expect(sword.dispute.challenge.startsWith(note.textContent ?? '')).toBe(true);
-    expect(note.textContent).toMatch(/[.!?]["”’)]?$/);
-    // The note is cut at a sentence's end, never in the middle of one.
-    expect(firstSentence(challenge)).toBe('The stains were tested.');
+    expect(screen.getByRole('dialog').querySelector('s, del, strike, [class*="line-through"]')).toBeNull();
   });
 
   test('a file opened before plays its reveal again, and reaches its status (review-fixes 3)', () => {
@@ -751,9 +722,7 @@ describe('The reveal', () => {
     renderAt(`${BASE}/files/e-legend-breakfast`);
 
     await waitFor(() => expect(sheet().getAttribute('data-revealed')).toBe('true'), { timeout: 4000 });
-    await waitFor(() => expect(document.querySelector<HTMLElement>('[data-file="slip"]')!.style.opacity).toBe('1'), {
-      timeout: 4000,
-    });
+    expect(document.querySelector('[data-reader-page]')?.getAttribute('data-revealed')).toBe('true');
     expect(document.querySelector('.ink-word')).toBeNull();
     expect(document.querySelector<HTMLElement>('[data-file-ink]')!.style.filter).toBe('');
   });

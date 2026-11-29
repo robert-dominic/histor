@@ -54,6 +54,9 @@ export type StoryEvent =
   // The interface (music brief, 4): any button or link pressed (the app's own click listener sends these), a toggle
   // switched, the ? guide opened or closed, the pointer onto a file on the floor.
   | { type: 'ui-click' }
+  // The file reader opens or closes (the click, both ways), and a page of it is turned (a soft paper sound).
+  | { type: 'reader'; open: boolean }
+  | { type: 'page-turn'; direction: 'next' | 'back' }
   | { type: 'ui-toggle' }
   | { type: 'guide'; open: boolean }
   | { type: 'file-hover' }

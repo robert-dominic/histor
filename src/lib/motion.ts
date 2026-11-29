@@ -16,6 +16,9 @@ export type TokenName =
   | 'paper.lift'
   | 'paper.move'
   | 'paper.land'
+  | 'page.fold'
+  | 'page.unfold'
+  | 'page.fade'
   | 'stamp.hit'
   | 'stamp.shake'
   | 'stamp.spread'
@@ -77,6 +80,11 @@ export const MOTION: Record<TokenName, MotionToken> = {
   'paper.lift': { ease: 'power2.out', duration: 0.35 },
   /** A paper travelling across the screen. */
   'paper.move': { ease: 'power3.inOut', duration: 0.6 },
+  /** The reader's page turn: the page folding away toward the spine (or the notebook's top), then the next unfolding. */
+  'page.fold': { ease: 'power2.in', duration: 0.22 },
+  'page.unfold': { ease: 'power2.out', duration: 0.22 },
+  /** Reduced motion: the reader's pages crossfade instead. */
+  'page.fade': { ease: 'power1.out', duration: 0.25 },
   /** A paper coming to rest, with a small overshoot. */
   'paper.land': { ease: 'back.out(1.15)', duration: 0.5 },
   /** The press of a stamp: a hard drop. `stampHit` follows it with a settle. */

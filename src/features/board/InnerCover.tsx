@@ -1,27 +1,16 @@
 // src/features/board/InnerCover.tsx
-// The inside of a folder's front cover: manila, with a typed label ("HISTOR · CASE FILE 07 · THE GALLEY") and a
-// small index card listing the file's sources by title, linked where the source has an address.
-// On a desktop it is the back of the cover that flips open, on the left; on phones it sits above the document.
+// The sources' index card, at the foot of the reader's last page: the file's sources by title, linked where the
+// source has an address.
 
 import type { Source } from '@/types/case';
 
 interface InnerCoverProps {
-  /** The typed label, e.g. "Histor · Case file 07 · The galley". Set in capitals by CSS. */
-  label: string;
   sources: Source[];
 }
 
-export default function InnerCover({ label, sources }: InnerCoverProps) {
+export default function InnerCover({ sources }: InnerCoverProps) {
   return (
-    <div className="flex flex-col gap-6 px-5 pt-5 pb-6 sm:px-8 sm:pt-7 lg:pb-10">
-      {/* The typed label, on a paper strip stuck to the manila. */}
-      <p
-        data-file="label"
-        className="self-start rounded-[1px] bg-paper/85 px-3 py-1.5 font-voice text-[0.8125rem] leading-snug tracking-[0.14em] text-ink uppercase shadow-[0_1px_2px] shadow-black/25"
-      >
-        {label}
-      </p>
-
+    <div className="flex flex-col gap-6">
       {sources.length > 0 && (
         <section
           data-file="index-card"
