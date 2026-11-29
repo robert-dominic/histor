@@ -42,8 +42,8 @@ describe('the 26 files', () => {
     expect(caseRank(report)).toBe('investigator');
   });
 
-  it('a legend that was not opened stays sealed and is not counted; one set aside is not trusted', () => {
-    expect(legendsTrustedCount(sealed([], { 'e-legend-ghost': 't-sinking' }, 't-sinking'))).toBe(0);
+  it('a legend pinned as support counts even when it was not opened; one set aside is not trusted', () => {
+    expect(legendsTrustedCount(sealed([], { 'e-legend-ghost': 't-sinking' }, 't-sinking'))).toBe(1);
     expect(legendsTrustedCount(sealed(['e-legend-ghost'], { 'e-legend-ghost': 'none' }, 't-sinking'))).toBe(0);
   });
 
