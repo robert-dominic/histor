@@ -93,11 +93,11 @@ describe('validateCase: roll call', () => {
       'Sophia Briggs',
       'Albert Richardson',
       'Andrew Gilling',
-      'William Head',
+      'Edward William Head',
       'Volkert Lorenzen',
       'Boz Lorenzen',
       'Arian Martens',
-      'Gottlieb Goodschaal',
+      'Gottlieb Goudschaal',
     ]);
     expect(rollCall.every(entry => entry.role.trim() !== '')).toBe(true);
   });

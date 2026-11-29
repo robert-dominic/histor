@@ -55,7 +55,7 @@ export const maryCeleste: Case = {
       body: [
         'In November 1872, a small cargo ship called the {{ref:mary-celeste|Mary Celeste}} left New York.\nToday, the world remembers her as the ghost ship.\nShe was heading for {{ref:genoa|Genoa}}, in Italy, carrying 1,701 barrels of {{ref:alcohol|industrial alcohol}}.',
         'She was not a lucky ship.\nShe was built in Nova Scotia, Canada, eleven years earlier, under another name: the Amazon.\nHer first captain fell ill on her very first voyage, and died.\nYears later she was wrecked in a storm, rebuilt, and renamed, in the hope that her luck would change.',
-        'Ten people sailed on her that November:\n**Benjamin Briggs**, the captain, 37.\n**Sarah Briggs**, his wife.\n**Sophia Briggs**, their daughter, two years old.\n**Albert Richardson**, first mate.\n**Andrew Gilling**, second mate.\n**Edward Head**, the cook.\n**Volkert and Boz Lorenzen**, brothers, sailors.\n**Arian Martens** and **Gottlieb Goodschaad**, sailors.',
+        'Ten people sailed on her that November:\n**Benjamin Briggs**, the captain, 37.\n**Sarah Briggs**, his wife.\n**Sophia Briggs**, their daughter, two years old.\n**Albert Richardson**, first mate.\n**Andrew Gilling**, second mate.\n**Edward Head**, the steward and cook.\n**Volkert and Boz Lorenzen**, brothers, sailors.\n**Arian Martens** and **Gottlieb Goudschaal**, sailors.',
         "The Briggs had a son, too: Arthur, seven years old.\nHe stayed at home, so he wouldn't miss school.",
         'That decision saved his life.',
       ],
@@ -114,8 +114,8 @@ export const maryCeleste: Case = {
       heading: "What doesn't add up",
       body: [
         "In Gibraltar, a court began to ask questions.\nLeading them was {{ref:solly-flood|Frederick Solly-Flood}}, the colony's Attorney General.\nHe was sure there had been a crime: mutiny, murder, or a trick by the men who found her.",
-        'The hearings went on for three months.\nNo proof of any crime was ever found.',
-        "The Dei Gratia's crew were paid for saving the ship, but only about a sixth of what she and her cargo were worth.\nMany saw it as a sign that the court never fully trusted them.",
+        'The hearings went on for more than three months.\nNo proof of any crime was ever found.',
+        "The Dei Gratia's crew were paid for saving the ship, but only about a fifth of what she and her cargo were worth.\nMany saw it as a sign that the court never fully trusted them.",
         'But the bigger questions remain.',
         "Why would an experienced captain leave a ship that wasn't sinking,\nfor a small open boat, in the middle of the Atlantic, with his wife and baby daughter?",
         'Why take the instruments and the papers, but leave the food, the water, and everything they owned?',
