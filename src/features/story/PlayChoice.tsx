@@ -13,7 +13,7 @@ import { MOTION_QUERIES, QUICK_OUT, tween } from '@/lib/motion';
 import { typeElement } from '@/lib/typewriter';
 import { finishOnPress } from '@/lib/skip-typing';
 import { pauseSmoothScroll, resumeSmoothScroll } from '@/lib/smooth-scroll';
-import { sound } from '@/lib/sound';
+import { sound, useSoundChannel } from '@/lib/sound';
 import { emitStoryEvent } from '@/lib/story-events';
 import { loadStoryMode, saveStoryMode } from '@/lib/story-mode';
 import CaseCard from '@/components/CaseCard';
@@ -38,7 +38,9 @@ export default function PlayChoice({ title, caseNumber, onChoose }: PlayChoicePr
   const readRef = useRef<HTMLButtonElement>(null);
   const soundRef = useRef<HTMLInputElement>(null);
   const choosingRef = useRef(false);
-  const [soundOn, setSoundOn] = useState(() => sound.isOn('effects'));
+  // The switch is the engine's own state: it takes effect at once and always matches the header's button.
+  const { on: soundOn } = useSoundChannel('effects');
+  const setSoundOn = (on: boolean) => sound.setOn('effects', on);
   /** The choice made last time, highlighted. */
   const [last] = useState<PlayMode>(() => loadStoryMode()?.mode ?? 'play');
 
