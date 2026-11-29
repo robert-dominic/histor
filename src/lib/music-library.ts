@@ -6,9 +6,16 @@ import type { Track } from '@/types/case';
 
 export const MUSIC_LIBRARY: Record<'landing' | 'story', Track[]> = {
   landing: [
-    { src: '/audio/music/landing/01.mp3', title: '01', credit: 'Pixabay' },
-    { src: '/audio/music/landing/02.mp3', title: '02', credit: 'Pixabay' },
-    { src: '/audio/music/landing/03.mp3', title: '03', credit: 'Pixabay' },
+    { src: '/audio/music/landing/01.mp3', title: '01', credit: 'Music by Nikita Kondrashev (Leberch) from Pixabay (https://pixabay.com/users/leberch-42823964/, track 355604)' },
+    { src: '/audio/music/landing/02.mp3', title: '02', credit: 'Music by Viacheslav Starostin from Pixabay (https://pixabay.com/users/viacheslavstarostin-50153119/, track 473843)' },
+    { src: '/audio/music/landing/03.mp3', title: '03', credit: 'Music by Nikita Kondrashev (Leberch) from Pixabay (https://pixabay.com/users/leberch-42823964/, track 578734)' },
+    { src: '/audio/music/landing/04.mp3', title: '04', credit: 'Music by Hannah Pugel (FoggySunrise) from Pixabay (https://pixabay.com/users/foggysunrise-45463935/, track 371923)' },
+    { src: '/audio/music/landing/05.mp3', title: '05', credit: 'Music by Alana Jordan from Pixabay (https://pixabay.com/users/alanajordan-25247407/, track 378783)' },
+    { src: '/audio/music/landing/06.mp3', title: '06', credit: 'Music by Shashika Wisidagama (Freedom AI Studio) from Pixabay (https://pixabay.com/users/freedom_ai_studio-57116069/, track 614909)' },
+    { src: '/audio/music/landing/07.mp3', title: '07', credit: 'Music by naginomori from Pixabay (https://pixabay.com/users/naginomori-57391771/, track 603800)' },
+    { src: '/audio/music/landing/08.mp3', title: '08', credit: 'Music by Universfield from Pixabay (https://pixabay.com/users/universfield-28281460/, track 161660)' },
+    { src: '/audio/music/landing/09.mp3', title: '09', credit: 'Music by Nikita Kondrashev (Leberch) from Pixabay (https://pixabay.com/users/leberch-42823964/, track 611639)' },
+    { src: '/audio/music/landing/10.mp3', title: '10', credit: 'Music by AlexGrohl from Pixabay (https://pixabay.com/users/alexgrohl-25289918/, track 629166)' },
   ],
   story: [
     { src: '/audio/music/story/deep-sea.mp3', title: 'Deep Sea', credit: 'Universfield (Pixabay)' },
