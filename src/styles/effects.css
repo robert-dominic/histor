@@ -154,16 +154,13 @@
 
 /* Old wood at night: long, uneven grain lines in a near-night brown, no image files. */
 .desk-surface {
-  background-color: color-mix(in srgb, var(--color-night), var(--color-brass) 7%);
+  /* The desk's wood (run C, 5): dark and low-contrast, so nothing on it competes with the files. */
+  background-color: var(--color-night);
   background-image:
-    repeating-linear-gradient(
-      91deg,
-      color-mix(in srgb, var(--color-night), var(--color-brass) 10%) 0 2px,
-      transparent 2px 9px,
-      color-mix(in srgb, var(--color-night), var(--color-brass) 4%) 9px 10px,
-      transparent 10px 23px
-    ),
-    linear-gradient(180deg, color-mix(in srgb, var(--color-night), var(--color-brass) 9%), var(--color-night));
+    linear-gradient(color-mix(in srgb, var(--color-night) 72%, transparent), color-mix(in srgb, var(--color-night) 72%, transparent)),
+    url('../costume/textures/desk-wood.webp');
+  background-size: auto, cover;
+  background-position: center;
 }
 
 /* A strong vignette: the desk's edges fall away into the dark. */
@@ -217,17 +214,14 @@
 
 /* The board: near-black felt, slightly textured. */
 .desk-felt {
-  background-color: color-mix(in srgb, var(--color-night), black 35%);
+  /* The board is cork (run C, 5), darkened to sit in the palette; the files are taped to it and the red thread runs on top. */
+  background-color: color-mix(in srgb, var(--color-night), black 20%);
   background-image:
-    radial-gradient(color-mix(in srgb, var(--color-night-ink) 5%, transparent) 0.6px, transparent 0.8px),
-    radial-gradient(color-mix(in srgb, black 30%, transparent) 0.6px, transparent 0.8px);
-  background-size:
-    4px 4px,
-    7px 7px;
-  background-position:
-    0 0,
-    2px 3px;
-  box-shadow: inset 0 0 40px color-mix(in srgb, black 60%, transparent);
+    linear-gradient(color-mix(in srgb, var(--color-night) 52%, transparent), color-mix(in srgb, var(--color-night) 52%, transparent)),
+    url('../costume/textures/cork-board.webp');
+  background-size: auto, cover;
+  background-position: center;
+  box-shadow: inset 0 0 40px color-mix(in srgb, black 60%, transparent), 0 0 0 5px #17110c;
 }
 
 /* A paper note: paper with a faint fold of light across it. */
@@ -582,13 +576,13 @@ body::after {
 /* The board as worn sailcloth (a case's materials, CaseTheme.materials.board): a coarse weave, faint salt and tide
    stains, and ragged, frayed edges. */
 [data-material-board="sailcloth"] .desk-felt {
-  background-color: color-mix(in srgb, var(--color-paper), var(--color-night) 72%);
+  background-color: color-mix(in srgb, var(--color-night), black 20%);
   background-image:
     radial-gradient(60% 40% at 18% 30%, color-mix(in srgb, var(--color-chalk) 7%, transparent), transparent 70%),
     radial-gradient(45% 35% at 78% 72%, color-mix(in srgb, var(--color-brass) 9%, transparent), transparent 72%),
-    radial-gradient(closest-side at 62% 20%, transparent 78%, color-mix(in srgb, var(--color-chalk) 9%, transparent) 86%, transparent 94%),
-    repeating-linear-gradient(0deg, color-mix(in srgb, black 16%, transparent) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, color-mix(in srgb, white 5%, transparent) 0 1px, transparent 1px 3px);
+    linear-gradient(color-mix(in srgb, var(--color-night) 52%, transparent), color-mix(in srgb, var(--color-night) 52%, transparent)),
+    url('../costume/textures/cork-board.webp');
+  background-size: auto, auto, auto, cover;
   box-shadow: inset 0 0 50px color-mix(in srgb, black 55%, transparent);
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0.00 0.39 L1.25 0.24 L2.50 0.69 L3.75 0.17 L5.00 0.58 L6.25 0.43 L7.50 0.15 L8.75 0.56 L10.00 0.13 L11.25 0.49 L12.50 0.16 L13.75 0.18 L15.00 0.48 L16.25 0.84 L17.50 0.21 L18.75 0.30 L20.00 0.66 L21.25 0.95 L22.50 0.62 L23.75 0.46 L25.00 0.98 L26.25 0.14 L27.50 0.87 L28.75 0.36 L30.00 0.23 L31.25 0.21 L32.50 0.38 L33.75 0.83 L35.00 0.26 L36.25 0.62 L37.50 0.68 L38.75 0.44 L40.00 0.59 L41.25 0.16 L42.50 0.15 L43.75 0.29 L45.00 0.71 L46.25 0.48 L47.50 0.38 L48.75 0.63 L50.00 0.51 L51.25 0.37 L52.50 0.81 L53.75 0.73 L55.00 0.32 L56.25 0.62 L57.50 0.57 L58.75 0.89 L60.00 0.76 L61.25 0.36 L62.50 0.98 L63.75 0.21 L65.00 0.48 L66.25 0.78 L67.50 0.24 L68.75 0.54 L70.00 0.14 L71.25 0.70 L72.50 0.79 L73.75 0.62 L75.00 0.89 L76.25 0.38 L77.50 0.73 L78.75 0.63 L80.00 0.62 L81.25 0.51 L82.50 0.86 L83.75 0.95 L85.00 0.53 L86.25 0.70 L87.50 0.15 L88.75 0.73 L90.00 0.68 L91.25 0.99 L92.50 0.84 L93.75 0.36 L95.00 0.45 L96.25 0.70 L97.50 0.12 L98.75 0.52 L100.00 0.25 L99.79 1.25 L99.85 2.50 L99.21 3.75 L99.78 5.00 L99.68 6.25 L99.55 7.50 L99.12 8.75 L99.83 10.00 L99.50 11.25 L99.41 12.50 L99.10 13.75 L99.16 15.00 L99.12 16.25 L99.65 17.50 L99.53 18.75 L99.58 20.00 L99.10 21.25 L99.04 22.50 L99.76 23.75 L99.74 25.00 L99.69 26.25 L99.69 27.50 L99.46 28.75 L99.37 30.00 L99.66 31.25 L99.90 32.50 L99.52 33.75 L99.57 35.00 L99.39 36.25 L99.04 37.50 L99.28 38.75 L99.44 40.00 L99.34 41.25 L99.29 42.50 L99.85 43.75 L99.09 45.00 L99.20 46.25 L99.11 47.50 L99.18 48.75 L99.55 50.00 L99.54 51.25 L99.81 52.50 L99.33 53.75 L99.84 55.00 L99.84 56.25 L99.71 57.50 L99.75 58.75 L99.59 60.00 L99.85 61.25 L99.90 62.50 L99.76 63.75 L99.81 65.00 L99.57 66.25 L99.88 67.50 L99.11 68.75 L99.35 70.00 L99.77 71.25 L99.67 72.50 L99.59 73.75 L99.57 75.00 L99.79 76.25 L99.14 77.50 L99.01 78.75 L99.48 80.00 L99.46 81.25 L99.82 82.50 L99.81 83.75 L99.59 85.00 L99.66 86.25 L99.15 87.50 L99.75 88.75 L99.88 90.00 L99.04 91.25 L99.42 92.50 L99.77 93.75 L99.41 95.00 L99.88 96.25 L99.42 97.50 L99.02 98.75 L99.12 100.00 L98.75 99.27 L97.50 99.66 L96.25 99.57 L95.00 99.75 L93.75 99.21 L92.50 99.42 L91.25 99.20 L90.00 99.60 L88.75 99.70 L87.50 99.17 L86.25 99.01 L85.00 99.13 L83.75 99.17 L82.50 99.16 L81.25 99.23 L80.00 99.70 L78.75 99.43 L77.50 99.58 L76.25 99.87 L75.00 99.87 L73.75 99.65 L72.50 99.67 L71.25 99.28 L70.00 99.04 L68.75 99.50 L67.50 99.06 L66.25 99.01 L65.00 99.04 L63.75 99.57 L62.50 99.70 L61.25 99.70 L60.00 99.72 L58.75 99.72 L57.50 99.34 L56.25 99.09 L55.00 99.14 L53.75 99.47 L52.50 99.31 L51.25 99.18 L50.00 99.82 L48.75 99.31 L47.50 99.08 L46.25 99.20 L45.00 99.22 L43.75 99.47 L42.50 99.74 L41.25 99.19 L40.00 99.60 L38.75 99.18 L37.50 99.03 L36.25 99.54 L35.00 99.54 L33.75 99.05 L32.50 99.25 L31.25 99.75 L30.00 99.79 L28.75 99.76 L27.50 99.09 L26.25 99.17 L25.00 99.77 L23.75 99.16 L22.50 99.02 L21.25 99.31 L20.00 99.58 L18.75 99.41 L17.50 99.78 L16.25 99.89 L15.00 99.03 L13.75 99.32 L12.50 99.43 L11.25 99.06 L10.00 99.51 L8.75 99.12 L7.50 99.16 L6.25 99.71 L5.00 99.67 L3.75 99.64 L2.50 99.68 L1.25 99.37 L0.00 99.67 L0.48 98.75 L0.22 97.50 L0.92 96.25 L0.42 95.00 L0.51 93.75 L0.63 92.50 L0.91 91.25 L0.48 90.00 L0.93 88.75 L0.55 87.50 L0.58 86.25 L0.57 85.00 L0.12 83.75 L0.50 82.50 L0.26 81.25 L0.10 80.00 L0.82 78.75 L0.26 77.50 L0.53 76.25 L0.75 75.00 L0.60 73.75 L0.39 72.50 L0.57 71.25 L0.60 70.00 L0.81 68.75 L0.20 67.50 L0.60 66.25 L0.32 65.00 L0.35 63.75 L0.80 62.50 L0.56 61.25 L0.61 60.00 L0.78 58.75 L0.92 57.50 L0.50 56.25 L0.65 55.00 L0.55 53.75 L0.56 52.50 L0.72 51.25 L0.51 50.00 L0.58 48.75 L0.53 47.50 L0.95 46.25 L0.73 45.00 L0.89 43.75 L0.95 42.50 L0.33 41.25 L0.60 40.00 L0.95 38.75 L0.86 37.50 L0.22 36.25 L0.21 35.00 L0.50 33.75 L0.17 32.50 L0.32 31.25 L0.17 30.00 L0.70 28.75 L0.81 27.50 L0.91 26.25 L0.24 25.00 L0.74 23.75 L0.69 22.50 L0.23 21.25 L0.89 20.00 L0.97 18.75 L0.30 17.50 L0.96 16.25 L0.46 15.00 L0.54 13.75 L0.99 12.50 L0.85 11.25 L0.25 10.00 L0.49 8.75 L0.56 7.50 L0.41 6.25 L0.28 5.00 L0.39 3.75 L0.75 2.50 L0.12 1.25Z'/%3E%3C/svg%3E");
   mask-size: 100% 100%;

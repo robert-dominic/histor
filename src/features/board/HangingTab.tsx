@@ -78,9 +78,11 @@ export default function HangingTab({ evidence, number, href, reading, slipOpen, 
         aria-expanded={slipOpen}
         aria-controls={slipId}
         onClick={() => onToggleSlip(evidence.id)}
-        className="desk-manila evidence-aged evidence-scorched relative flex w-full items-baseline gap-2 rounded-t-[3px] rounded-b-[1px] px-3 pt-3.5 pb-2 text-left text-ink shadow-md shadow-black/60 outline-offset-2 transition-[scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brass active:scale-[0.97]"
+        className="desk-folder-old evidence-scorched relative flex w-full items-baseline gap-2 rounded-t-[3px] rounded-b-[1px] px-3 pt-3.5 pb-2 text-left text-ink shadow-md shadow-black/60 outline-offset-2 transition-[scale] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brass active:scale-[0.97]"
         style={{ rotate: `${rotate}deg` }}
       >
+        {/* Taped to the board; the red thread ends at the pin on top of the tape. */}
+        <span aria-hidden="true" data-board="tab-tape" className="desk-folder-tape" style={{ top: '-0.2rem', right: 'auto', left: '0.5rem', rotate: `${-rotate * 3 - 4}deg` }} />
         <span aria-hidden="true" data-board="tab-pin" className="desk-pin absolute top-1 left-4 size-2 rounded-full" />
         <span className="font-voice text-[0.6875rem] tracking-[0.14em] text-ink/80 tabular-nums">
           <span className="sr-only">File </span>
