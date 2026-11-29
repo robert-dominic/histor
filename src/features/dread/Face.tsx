@@ -12,7 +12,7 @@ import faceImage from '@/costume/textures/face.webp';
 import { FACE_EYES, FACE_MOUTH, FACE_VIEW, driftDelay, driftTarget, gazeOffset } from '@/lib/face-gaze';
 import { MOTION_QUERIES, tween } from '@/lib/motion';
 
-export default function Face({ className = '' }: { className?: string }) {
+export default function Face({ className = '', mirror = false }: { className?: string; mirror?: boolean }) {
   const id = useId().replace(/:/g, '');
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -29,7 +29,7 @@ export default function Face({ className = '' }: { className?: string }) {
       const follow = (event: PointerEvent) => {
         const box = svg.getBoundingClientRect();
         const offset = gazeOffset({ x: event.clientX, y: event.clientY }, { x: box.left + box.width / 2, y: box.top + box.height * (FACE_EYES[0].y / FACE_VIEW.height) });
-        moveX(offset.x);
+        moveX(mirror ? -offset.x : offset.x);
         moveY(offset.y);
       };
       window.addEventListener('pointermove', follow, { passive: true });
@@ -49,7 +49,7 @@ export default function Face({ className = '' }: { className?: string }) {
       call?.kill();
       gsap.killTweensOf(gaze);
     };
-  }, []);
+  }, [mirror]);
 
   return (
     <svg ref={svgRef} aria-hidden="true" viewBox={`0 0 ${FACE_VIEW.width} ${FACE_VIEW.height}`} className={className} data-face="svg">

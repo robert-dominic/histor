@@ -9,6 +9,7 @@ import { isLoading } from '@/lib/loading';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import Face from '@/features/dread/Face';
+import { pickFaceVariant, variantStyle, type FaceVariant } from '@/lib/face-looks';
 import { EYE, eyePlacement, eyeDue, faceForced, nextEyeAt, slideFrom, type EyePlacement } from '@/lib/eye-watch';
 import { MOTION_QUERIES, tween } from '@/lib/motion';
 import { isStoryReading } from '@/lib/story-reading';
@@ -23,6 +24,7 @@ const onCasePage = () => window.location.pathname.startsWith('/case/') && !/\/re
 export default function EyeWatcher() {
   const [showing, setShowing] = useState<EyePlacement | null>(null);
   const faceRef = useRef<HTMLDivElement>(null);
+  const [variant, setVariant] = useState<FaceVariant | null>(null);
 
   // Activity, counted once a second; the face when it is due and a clear place at an edge is found.
   useEffect(() => {
@@ -47,6 +49,7 @@ export default function EyeWatcher() {
         forcedFor = window.location.href;
         open = true;
         nextAt = nextEyeAt(active, Math.random, onDesk(), isPhone());
+        setVariant(pickFaceVariant());
         setShowing(eyePlacement({ width: window.innerWidth, height: window.innerHeight }));
         return;
       }
@@ -61,6 +64,7 @@ export default function EyeWatcher() {
       const viewport = { width: window.innerWidth, height: window.innerHeight };
       open = true;
       nextAt = nextEyeAt(active, Math.random, onDesk(), isPhone());
+      setVariant(pickFaceVariant());
       setShowing(eyePlacement(viewport));
     }, 1000);
     const done = () => {
@@ -93,14 +97,14 @@ export default function EyeWatcher() {
       },
     });
     timeline
-      .fromTo(root, { opacity: 0, ...from }, { opacity: 1, x: 0, y: 0, ...fade })
+      .fromTo(root, { opacity: 0, ...from }, { opacity: variant?.look.opacity ?? 1, x: 0, y: 0, ...fade })
       .to(root, { opacity: 0, ...from, ...fade }, `+=${Math.max(0, stay - fade.duration)}`);
     return () => {
       timeline.kill();
     };
-  }, [showing]);
+  }, [showing, variant]);
 
-  if (showing === null) {
+  if (showing === null || variant === null) {
     return null;
   }
   return (
@@ -112,7 +116,9 @@ export default function EyeWatcher() {
       className="pointer-events-none fixed z-[44] opacity-0"
       style={{ left: showing.left, top: showing.top, width: EYE.width, height: EYE.height }}
     >
-      <Face className="block h-full w-full" />
+      <div className="h-full w-full" data-eye-look={variant.look.id} style={variantStyle(variant)}>
+        <Face className="block h-full w-full" mirror={variant.mirror} />
+      </div>
     </div>
   );
 }
