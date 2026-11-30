@@ -1,0 +1,12 @@
+// src/types/voice.ts
+/** One case's narration clips (written by `npm run voice:import`). */
+export interface VoiceLibrary {
+  /** Who it is credited to (credits.txt of the recordings; a default line otherwise). */
+  credit: string;
+  /** Per chapter, its title clip ('' when there is none). */
+  title: string[];
+  /** Per chapter, one clip per step ([] when the recording did not match the story's steps). */
+  steps: string[][];
+  /** The central question's clip. */
+  question: string | null;
+}
