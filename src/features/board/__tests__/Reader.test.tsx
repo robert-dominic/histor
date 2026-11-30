@@ -88,13 +88,13 @@ describe('the reader: a folder with two pages', () => {
     expect(document.querySelector('[data-reader-page] [style*="blur"]')).toBeNull();
   });
 
-  test('opening: the folder fades in and rises about 20px, once, with no swing', () => {
+  test('opening: the folder rises, then its cover swings open; only transforms and opacity', () => {
     stubScreen(true);
     renderAt(`${BASE}/files/${long.id}`);
     const tweens = gsap.getTweensOf(document.querySelector('[data-file="folder"]'));
-    expect(tweens.some(tween => tween.vars.y === 0 && tween.vars.opacity === 1)).toBe(true);
+    expect(tweens.some(tween => tween.vars.scale === 1.04)).toBe(true);
     for (const tween of tweens) {
-      expect(tween.vars.rotationY).toBeUndefined();
+      expect(tween.vars.x).toBeUndefined();
       expect(tween.vars.rotationX).toBeUndefined();
     }
   });

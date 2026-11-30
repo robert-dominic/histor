@@ -25,6 +25,8 @@ import type { Theory } from '@/types/case';
 export const OVER_NOTE = { scale: 0.55, opacity: 0.85 } as const;
 /** The stacking of a folder in the hand: above everything on the desk but the open file. */
 const HELD_Z = 60;
+/** The carried copy on the body: the highest layer. */
+const PROXY_Z = 2147483000;
 
 /**
  * A folder in the hand must show above everything, whichever row it came from: its own `zIndex` only counts inside its
@@ -50,6 +52,61 @@ export function liftAncestors(target: Element): () => void {
     element.style.zIndex = zIndex;
     element.style.overflow = overflow;
   });
+}
+
+/**
+ * The copy of a folder carried in the hand: a clone on the document body (fixed, above everything) that follows the
+ * original, which stays hidden in place until the drop. It escapes every stacking context of the board and the floor.
+ */
+export interface DragProxy {
+  element: HTMLElement;
+  follow: () => void;
+  remove: () => void;
+}
+
+export function createDragProxy(original: HTMLElement): DragProxy {
+  const clone = original.cloneNode(true) as HTMLElement;
+  clone.removeAttribute('id');
+  clone.removeAttribute('data-flip-id');
+  clone.removeAttribute('data-draggable');
+  clone.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+  clone.setAttribute('aria-hidden', 'true');
+  clone.setAttribute('data-drag-proxy', 'true');
+  clone.setAttribute('tabindex', '-1');
+  clone.style.cssText = '';
+  Object.assign(clone.style, {
+    position: 'fixed',
+    zIndex: String(PROXY_Z),
+    margin: '0',
+    pointerEvents: 'none',
+    width: `${original.offsetWidth}px`,
+    height: `${original.offsetHeight}px`,
+    transformOrigin: '50% 50%',
+  });
+  document.body.appendChild(clone);
+  const follow = () => {
+    const box = original.getBoundingClientRect();
+    gsap.set(clone, {
+      left: box.left + box.width / 2 - original.offsetWidth / 2,
+      top: box.top + box.height / 2 - original.offsetHeight / 2,
+      x: 0,
+      y: 0,
+      scaleX: Number(gsap.getProperty(original, 'scaleX')) || 1,
+      scaleY: Number(gsap.getProperty(original, 'scaleY')) || 1,
+      rotation: Number(gsap.getProperty(original, 'rotation')) || 0,
+      opacity: Number(gsap.getProperty(original, 'opacity')),
+    });
+  };
+  original.style.visibility = 'hidden';
+  follow();
+  return {
+    element: clone,
+    follow,
+    remove: () => {
+      clone.remove();
+      original.style.visibility = '';
+    },
+  };
 }
 
 export interface DeskDragConfig {
@@ -85,7 +142,7 @@ export function createDeskDrag(config: DeskDragConfig): () => void {
   let targets: Element[] = [];
   let hot: Element | null = null;
   let overNote = false;
-  let lowerAncestors: () => void = () => undefined;
+  let proxy: DragProxy | null = null;
   // Over anything that can be carried, the hand: grab, and grabbing while it is carried (the fix list).
   config.elements.forEach(element => (element.dataset.draggable = 'true'));
   const draggables = Draggable.create(config.elements, {
@@ -103,13 +160,14 @@ export function createDeskDrag(config: DeskDragConfig): () => void {
       config.onLift?.(this.target as HTMLElement);
       emitStoryEvent({ type: 'folder-lift' });
       gsap.set(this.target, { zIndex: HELD_Z });
-      lowerAncestors();
-      lowerAncestors = liftAncestors(this.target as Element);
+      proxy?.remove();
+      proxy = createDragProxy(this.target as HTMLElement);
       document.documentElement.dataset.dragging = 'true';
     },
     onDrag() {
       const element = this.target as HTMLElement;
       hot = markHotTarget(this as unknown as Draggable, targets);
+      proxy?.follow();
       const over = isNote(hot, config.theories);
       if (over !== overNote) {
         overNote = over;
@@ -126,8 +184,8 @@ export function createDeskDrag(config: DeskDragConfig): () => void {
       const element = this.target as HTMLElement;
       clearHotTargets(targets);
       delete document.documentElement.dataset.dragging;
-      lowerAncestors();
-      lowerAncestors = () => undefined;
+      proxy?.remove();
+      proxy = null;
       config.onLetGo?.(element);
       emitStoryEvent({ type: 'folder-land' });
       const place = { x: Number(gsap.getProperty(element, 'x')), y: Number(gsap.getProperty(element, 'y')) };
@@ -138,7 +196,7 @@ export function createDeskDrag(config: DeskDragConfig): () => void {
     },
   });
   return () => {
-    lowerAncestors();
+    proxy?.remove();
     clearHotTargets(targets);
     delete document.documentElement.dataset.dragging;
     draggables.forEach(draggable => draggable.kill());

@@ -47,7 +47,7 @@ import {
   dropTargets,
   markHotTarget,
 } from "@/features/board/drag";
-import { canFly, flightFor, recordFlight } from "@/features/board/flight";
+import { recordFlight } from "@/features/board/flight";
 import {
   READING_LABEL,
   fileNumber,
@@ -72,8 +72,8 @@ const TIMING = {
   seal: MOTION["paper.lift"].duration,
 } as const;
 
-/** The folder rises this far (px) as it fades in. */
-const RISE = 20;
+/** The closed folder rises to this scale before its cover opens. */
+const LIFTED = 1.04;
 
 /** The sheet on top lifts this far (px) up and to the right as it fades out, and comes back from there. */
 const LIFT = { x: 16, y: -24 } as const;
@@ -92,7 +92,7 @@ const STAMP_MOMENT = {
 const CLOSED = { width: 124, height: 96 } as const;
 
 /** The cover, swung fully open (degrees); past 90 it is edge-on and gone. */
-const COVER_OPEN = -178;
+const COVER_OPEN = -180;
 
 /** A cover's perspective, in px. */
 const COVER_PERSPECTIVE = 1600;
@@ -121,6 +121,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
   const folderRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const coverRef = useRef<HTMLDivElement>(null);
+  const shadowRef = useRef<HTMLDivElement>(null);
   /** True while the folder is closing and flying home, so nothing else is taken. */
   const closingRef = useRef(false);
   /** Set once the file has been marked opened, so a re-run of the animation never says so twice. */
@@ -315,52 +316,36 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
     return () => emitStoryEvent({ type: "reader", open: false });
   }, []);
 
-  /** Closing: remember where the open folder is, so the desk can fly it home, then go back to the desk. */
+  /** Closing, the opening in reverse: the cover swings shut over the pages, then the folder lowers and goes. */
   const close = useCallback(() => {
     if (closingRef.current) {
       return;
     }
     const folder = folderRef.current;
     const cover = coverRef.current;
-    const home = document.querySelector<HTMLElement>(
-      `[data-flip-id="file-${evidence.id}"]:not([data-file="folder"])`,
-    );
-    const at = home?.getBoundingClientRect();
-    const here = folder?.getBoundingClientRect();
-    if (
-      !canFly() ||
-      folder === null ||
-      cover === null ||
-      at === undefined ||
-      here === undefined ||
-      here.width === 0 ||
-      at.width === 0
-    ) {
-      recordFlight(evidence.id, "out", folder);
+    const shadow = shadowRef.current;
+    if (folder === null || cover === null || typeof window.matchMedia !== "function" || folder.getBoundingClientRect().width === 0) {
+      recordFlight(evidence.id, "out", null);
       navigate(board);
       return;
     }
-    // The cover swings shut, then the closed folder flies back to its spot (a small, fast move); the desk takes it from there.
     closingRef.current = true;
-    const timeline = gsap.timeline({
-      onComplete: () => {
+    const reduced = window.matchMedia(MOTION_QUERIES.reduced).matches;
+    const timeline = gsap.timeline({ onComplete: () => {
         recordFlight(evidence.id, "out", null);
         navigate(board);
       },
     });
-    timeline.set(cover, {
-      autoAlpha: 1,
-      rotateY: COVER_OPEN,
-      transformPerspective: COVER_PERSPECTIVE,
-    });
-    timeline.to(cover, { rotateY: 0, ...tween("folder.swing") });
-    timeline.to(folder, {
-      x: at.left + at.width / 2 - (here.left + here.width / 2),
-      y: at.top + at.height / 2 - (here.top + here.height / 2),
-      scaleX: at.width / here.width,
-      scaleY: at.height / here.height,
-      ...tween("paper.lift"),
-    });
+    if (reduced) {
+      timeline.to(folder, { opacity: 0, ...tween("page.fade") });
+      return;
+    }
+    timeline.set(cover, { autoAlpha: 1, rotateY: COVER_OPEN, transformPerspective: COVER_PERSPECTIVE });
+    timeline.to(cover, { rotateY: 0, ...tween("folder.swing") }, 0);
+    timeline.to(folder, { scale: LIFTED, ...tween("folder.swing") }, 0);
+    timeline.to(folder, { scale: 1, ...tween("folder.rise") });
+    timeline.to(shadow, { opacity: 0, ...tween("folder.rise") }, "<");
+    timeline.to(folder, { opacity: 0, ...tween("folder.rise") }, "<");
   }, [board, evidence.id, navigate]);
 
   // Escape closes the file. A portal open inside it takes Escape first (it stops the key at the document).
@@ -424,59 +409,25 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
           { opacity: 1, duration: TIMING.backdrop },
           0,
         );
-        // Opened from the floor: the closed folder lifts from its spot and travels to the centre, then its cover swings
-        // open onto the pages. Otherwise (no spot, a phone, reduced motion) the folder fades in, rising about 20px; reduced: a fade.
+        // The closed folder rises (scale to 1.04, a growing shadow), then its cover swings open around the spine,
+        // revealing the pages already laid out beneath. Reduced motion: a crossfade.
         const cover = coverRef.current;
-        const from =
-          !reduced && canFly()
-            ? (flightFor(evidence.id, "in")?.box ?? null)
-            : null;
-        const here = folder?.getBoundingClientRect();
+        const shadow = shadowRef.current;
         let lead = 0;
-        if (
-          from !== null &&
-          cover !== null &&
-          folder !== null &&
-          here !== undefined &&
-          here.width > 0 &&
-          here.height > 0
-        ) {
-          gsap.set(folder, {
-            opacity: 1,
-            x: from.left + from.width / 2 - (here.left + here.width / 2),
-            y: from.top + from.height / 2 - (here.top + here.height / 2),
-            scaleX: from.width / here.width,
-            scaleY: from.height / here.height,
-          });
-          gsap.set(cover, {
-            autoAlpha: 1,
-            rotateY: 0,
-            transformPerspective: COVER_PERSPECTIVE,
-          });
-          const travel = tween("paper.lift").duration;
-          timeline.to(
-            folder,
-            { x: 0, y: 0, scaleX: 1, scaleY: 1, ...tween("paper.lift") },
-            0,
-          );
-          timeline.to(
-            cover,
-            { rotateY: COVER_OPEN, ...tween("folder.swing") },
-            travel,
-          );
-          timeline.set(
-            cover,
-            { autoAlpha: 0 },
-            travel + tween("folder.swing").duration,
-          );
-          lead = travel + tween("folder.swing").duration;
+        if (!reduced && cover !== null && folder !== null) {
+          const rise = tween("folder.rise").duration;
+          const swing = tween("folder.swing").duration;
+          gsap.set(folder, { opacity: 1, scale: 1 });
+          gsap.set(cover, { autoAlpha: 1, rotateY: 0, transformPerspective: COVER_PERSPECTIVE });
+          timeline.to(folder, { scale: LIFTED, ...tween("folder.rise") }, 0);
+          timeline.to(shadow, { opacity: 1, ...tween("folder.rise") }, 0);
+          timeline.to(cover, { rotateY: COVER_OPEN, ...tween("folder.swing") }, rise);
+          timeline.to(folder, { scale: 1, ...tween("folder.swing") }, rise);
+          timeline.to(shadow, { opacity: 0, ...tween("folder.swing") }, rise);
+          timeline.set(cover, { autoAlpha: 0 }, rise + swing);
+          lead = rise + swing;
         } else {
-          timeline.fromTo(
-            folder,
-            reduced ? { opacity: 0 } : { opacity: 0, y: RISE },
-            { opacity: 1, y: 0, duration: TIMING.enter },
-            0,
-          );
+          timeline.fromTo(folder, { opacity: 0 }, { opacity: 1, ...tween("page.fade") }, 0);
         }
 
         // Plain paper first; after a beat the stamp presses in (motion.md).
@@ -901,7 +852,15 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
           data-file="cover"
           aria-hidden="true"
           className="reader-cover"
-        />
+        >
+          <div className="reader-cover-front">
+            <span className="rubber-stamp">UNEXAMINED</span>
+            <p className="font-voice text-sm tracking-[0.18em] text-ink/80">FILE {number}</p>
+            <p className="font-legend text-4xl leading-tight text-ink">{evidence.title}</p>
+          </div>
+          <div className="reader-cover-back" />
+        </div>
+        <div ref={shadowRef} data-file="lift-shadow" aria-hidden="true" className="reader-lift-shadow" />
 
         {/* The left page: always the same, never paginated. */}
         <div

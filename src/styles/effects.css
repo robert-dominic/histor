@@ -994,14 +994,41 @@ html[data-landing-stage='held'] {
   z-index: 40;
   visibility: hidden;
   pointer-events: none;
-  border-radius: 3px;
   transform-origin: 0 50%;
+  transform-style: preserve-3d;
+}
+.reader-cover-front,
+.reader-cover-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
   backface-visibility: hidden;
   background:
     url('../costume/textures/folder-old.webp') center / cover no-repeat,
     #2a1c12;
   outline: 4px solid #17110c;
   box-shadow: inset 0 0 40px rgb(0 0 0 / 0.35);
+}
+.reader-cover-front {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2.5rem;
+}
+.reader-cover-back {
+  transform: rotateY(180deg);
+}
+/* The soft shadow of the folder as it rises: a layer whose opacity changes. */
+.reader-lift-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 3px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.6);
 }
 .reader-folder {
   background:

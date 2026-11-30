@@ -3,7 +3,7 @@
 // Opening a file on the desktop: one click opens it at once with the full flight, a file read before included;
 // the file fits the screen and its document scrolls inside the paper; Escape, a click outside and "Back to the
 // board" close it, and the folder flies home and lands.
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import gsap from 'gsap';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import App from '@/App';
@@ -73,16 +73,19 @@ describe('opening a file by clicking its folder', () => {
     expect(flights[0][0]).toBe('e-lifeboat');
   });
 
-  test('the folder fades in and rises about 20px over 0.35s, once: no flight, no swing', () => {
+  test('the closed folder rises to 1.04 in 0.2s, then the cover swings open to -180 in 0.5s; no flight', () => {
     const from = vi.spyOn(Flip, 'from');
     renderAt(`${BASE}/files`);
     fireEvent.click(folderLink('e-lifeboat'));
     expect(from).not.toHaveBeenCalled();
     const folder = document.querySelector('[data-file="folder"]') as HTMLElement;
-    const rise = gsap.getTweensOf(folder).find(tween => tween.vars.opacity === 1)!;
-    expect(rise.duration()).toBeCloseTo(0.35);
-    expect(rise.vars.y).toBe(0);
-    expect(gsap.getTweensOf(folder).some(tween => tween.vars.rotationY !== undefined)).toBe(false);
+    const cover = document.querySelector('[data-file="cover"]') as HTMLElement;
+    const rise = gsap.getTweensOf(folder).find(tween => tween.vars.scale === 1.04)!;
+    expect(rise.duration()).toBeCloseTo(0.2);
+    const swing = gsap.getTweensOf(cover).find(tween => tween.vars.rotateY === -180)!;
+    expect(swing.duration()).toBeCloseTo(0.5);
+    expect(swing.vars.ease).toBe('power2.inOut');
+    expect(swing.startTime() - rise.startTime()).toBeCloseTo(0.2);
   });
 
   test('a file read before opens the same way, and its stamp is still to land (review-fixes 3)', () => {
@@ -158,18 +161,4 @@ describe('closing a file', () => {
     expect(window.location.pathname).toBe(`${BASE}/files`);
   });
 
-  test('the folder flies back with paper.move, then lands with paper.land', () => {
-    const from = vi.spyOn(Flip, 'from');
-    renderAt(`${BASE}/files`);
-    fireEvent.click(folderLink('e-lifeboat'));
-    from.mockClear();
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(from).toHaveBeenCalledTimes(1);
-    const options = from.mock.calls[0][1] as { ease: string; duration: number; onComplete: () => void };
-    expect(options).toMatchObject({ ease: 'power3.inOut', duration: 0.6 });
-    const home = document.querySelector('[data-board="folder"][data-evidence-id="e-lifeboat"]') as HTMLElement;
-    act(() => options.onComplete());
-    const landing = gsap.getTweensOf(home).find(tween => tween.vars.ease === 'back.out(1.15)');
-    expect(landing).toBeDefined();
-  });
 });
