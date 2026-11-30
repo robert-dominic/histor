@@ -20,6 +20,8 @@ interface Flight {
   id: string;
   direction: FlightDirection;
   state: FlipState | null;
+  /** Where the element was on the screen (only where folders fly). */
+  box: DOMRect | null;
   at: number;
 }
 
@@ -42,7 +44,8 @@ export function canFly(): boolean {
  */
 export function recordFlight(id: string, direction: FlightDirection, element: Element | null): void {
   const state = element !== null && canFly() ? Flip.getState(element) : null;
-  pending = { id, direction, state, at: Date.now() };
+  const box = element !== null && canFly() ? element.getBoundingClientRect() : null;
+  pending = { id, direction, state, box, at: Date.now() };
 }
 
 /** The recorded flight for file `id` in `direction`, if it was recorded a moment ago. Reading it does not clear it. */

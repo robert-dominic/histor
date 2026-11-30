@@ -16,6 +16,7 @@ export type TokenName =
   | 'paper.lift'
   | 'paper.move'
   | 'paper.land'
+  | 'folder.swing'
   | 'page.fold'
   | 'page.unfold'
   | 'page.fade'
@@ -92,6 +93,8 @@ export const MOTION: Record<TokenName, MotionToken> = {
   'page.unfold': { ease: 'power2.out', duration: 0.22 },
   /** Reduced motion: the reader's pages crossfade instead. */
   'page.fade': { ease: 'power1.out', duration: 0.25 },
+  /** A folder's cover swinging open onto its pages, or shut. */
+  'folder.swing': { ease: 'power2.inOut', duration: 0.28 },
   /** A paper coming to rest, with a small overshoot. */
   'paper.land': { ease: 'back.out(1.15)', duration: 0.5 },
   /** The press of a stamp: a hard drop. `stampHit` follows it with a settle. */

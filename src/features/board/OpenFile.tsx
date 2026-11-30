@@ -12,37 +12,64 @@
 // points to. Escape and a click outside close it; the desk flies the folder home. Dragged by its folder edge, it is
 // pinned when let go on a theory or the tray, and anywhere else it goes back to the floor, where it was let go.
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
-import { useInvestigation } from '@/app/InvestigationProvider';
-import FileDocument from '@/features/board/FileDocument';
-import ReaderPage, { RelatedFiles } from '@/features/board/ReaderPage';
-import { PAGE_BUDGET, paginate, type ReaderPage as Page } from '@/lib/reader-pages';
-import { measurePages, type PageRoom } from '@/features/board/reader-measure';
-import PinHint from '@/features/board/PinHint';
-import PinMenu from '@/features/board/PinMenu';
-import { useDeskHints } from '@/features/board/hints';
-import type { PinnedState } from '@/features/board/Desk';
-import { Draggable, canDrag, clearHotTargets, dropOutcome, dropTargetFor, dropTargets, markHotTarget } from '@/features/board/drag';
-import { recordFlight } from '@/features/board/flight';
-import { READING_LABEL, fileNumber, nextUnopenedId, pinTargetTitle, relatedFiles } from '@/lib/case-files';
-import { buildCaseReport } from '@/lib/case-report';
-import { MOTION, MOTION_QUERIES, STEP, stampHit, tween } from '@/lib/motion';
-import { useDeskOutlet } from '@/features/board/desk-outlet';
-import { emitStoryEvent } from '@/lib/story-events';
-import { DESKTOP_QUERY, useMediaQuery } from '@/lib/use-media-query';
-import type { Evidence, PinTarget, Source } from '@/types/case';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
+import { Link, useNavigate } from "react-router-dom";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { useInvestigation } from "@/app/InvestigationProvider";
+import FileDocument from "@/features/board/FileDocument";
+import ReaderPage, { RelatedFiles } from "@/features/board/ReaderPage";
+import {
+  PAGE_BUDGET,
+  paginate,
+  type ReaderPage as Page,
+} from "@/lib/reader-pages";
+import { measurePages, type PageRoom } from "@/features/board/reader-measure";
+import PinHint from "@/features/board/PinHint";
+import PinMenu from "@/features/board/PinMenu";
+import { useDeskHints } from "@/features/board/hints";
+import type { PinnedState } from "@/features/board/Desk";
+import {
+  Draggable,
+  canDrag,
+  clearHotTargets,
+  dropOutcome,
+  dropTargetFor,
+  dropTargets,
+  markHotTarget,
+} from "@/features/board/drag";
+import { canFly, flightFor, recordFlight } from "@/features/board/flight";
+import {
+  READING_LABEL,
+  fileNumber,
+  nextUnopenedId,
+  pinTargetTitle,
+  relatedFiles,
+} from "@/lib/case-files";
+import { buildCaseReport } from "@/lib/case-report";
+import { MOTION, MOTION_QUERIES, STEP, stampHit, tween } from "@/lib/motion";
+import { useDeskOutlet } from "@/features/board/desk-outlet";
+import { emitStoryEvent } from "@/lib/story-events";
+import { DESKTOP_QUERY, useMediaQuery } from "@/lib/use-media-query";
+import type { Evidence, PinTarget, Source } from "@/types/case";
 
 gsap.registerPlugin(useGSAP, Draggable);
 
 /** Seconds. Opening a file happens many times: it is quick, and the stamp waits a short beat. */
 const TIMING = {
-  backdrop: MOTION['paper.lift'].duration,
-  enter: MOTION['paper.lift'].duration,
+  backdrop: MOTION["paper.lift"].duration,
+  enter: MOTION["paper.lift"].duration,
   stampBeat: STEP.fast,
-  seal: MOTION['paper.lift'].duration,
+  seal: MOTION["paper.lift"].duration,
 } as const;
 
 /** The folder rises this far (px) as it fades in. */
@@ -61,18 +88,25 @@ const STAMP_MOMENT = {
   crooked: -4,
 } as const;
 
-/** The size of a folder in the hand, while it is dragged across the desk. */
-const HELD_SCALE = 0.42;
+/** The size of a closed folder (7.75rem by 6rem): what the folder shrinks to in the hand, and on the way home. */
+const CLOSED = { width: 124, height: 96 } as const;
+
+/** The cover, swung fully open (degrees); past 90 it is edge-on and gone. */
+const COVER_OPEN = -178;
+
+/** A cover's perspective, in px. */
+const COVER_PERSPECTIVE = 1600;
 
 /** Where a press never starts a drag: the paper, its links and buttons, and the menu. */
 const NOT_A_HANDLE =
   'a, button, input, [role="menu"], [data-file="sheet"], [data-reader-page], [data-reader="controls"], [data-file="reveal"], [data-file="index-card"], [data-file="label"], [data-file="pinned-to"], h3';
 
 /** What Tab can reach inside the open file. Menu items are reached with the arrow keys instead. */
-const TAB_STOPS = 'a[href]:not([tabindex="-1"]), button:not(:disabled):not([tabindex="-1"])';
+const TAB_STOPS =
+  'a[href]:not([tabindex="-1"]), button:not(:disabled):not([tabindex="-1"])';
 
 const LINK_CLASSES =
-  'inline-flex min-h-11 items-center font-voice text-sm tracking-[0.1em] uppercase underline-offset-4 transition-[color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass';
+  "inline-flex min-h-11 items-center font-voice text-sm tracking-[0.1em] uppercase underline-offset-4 transition-[color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass";
 
 interface OpenFileProps {
   evidence: Evidence;
@@ -86,6 +120,9 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const folderRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const coverRef = useRef<HTMLDivElement>(null);
+  /** True while the folder is closing and flying home, so nothing else is taken. */
+  const closingRef = useRef(false);
   /** Set once the file has been marked opened, so a re-run of the animation never says so twice. */
   const markedRef = useRef(false);
   /** True from the moment a pin begins, so a second choice (or a waiting drop) does nothing. */
@@ -93,7 +130,11 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
   /** Always the latest `pin`, for the timeline and the key handler. */
   // Every opening plays the stamp's moment. Only where nothing can animate (no matchMedia) is a file read before shown
   // stamped at once. "Opened" is still kept for the case, as before.
-  const [shownStamped] = useState(() => typeof window.matchMedia !== 'function' && state.opened.includes(evidence.id));
+  const [shownStamped] = useState(
+    () =>
+      typeof window.matchMedia !== "function" &&
+      state.opened.includes(evidence.id),
+  );
   /** The stamp has landed: pages laid out again later (the screen resized) take the status at once. */
   const [landed, setLanded] = useState(false);
   const board = `/case/${caseData.id}/files`;
@@ -107,14 +148,20 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
   }, [target]);
   // How historians read the pin comes from the case report, so the board and the report always agree.
   const pinReading = useMemo(
-    () => buildCaseReport(caseData, state).pins.find(pin => pin.evidenceId === evidence.id),
-    [caseData, state, evidence.id]
+    () =>
+      buildCaseReport(caseData, state).pins.find(
+        (pin) => pin.evidenceId === evidence.id,
+      ),
+    [caseData, state, evidence.id],
   );
   const sources = evidence.sources
-    .map(id => caseData.sources.find(source => source.id === id))
+    .map((id) => caseData.sources.find((source) => source.id === id))
     .filter((source): source is Source => source !== undefined);
   const nextId = nextUnopenedId(caseData, state.opened, evidence.id);
-  const related = useMemo(() => relatedFiles(caseData, evidence.id), [caseData, evidence.id]);
+  const related = useMemo(
+    () => relatedFiles(caseData, evidence.id),
+    [caseData, evidence.id],
+  );
 
   // ---- The reader's sheets. The left page is fixed. The right page is a pile of sheets; `page` is the one on top.
   // The sheets are cut by what really fits (nothing scrolls): the room is measured on an invisible copy of a sheet, at
@@ -132,11 +179,17 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
       const width = Math.round(probe.clientWidth);
       // On a laptop the folder is as tall as its taller page, up to 86% of the screen (at most 56rem): a sheet may use
       // that, less the folder's padding and the Back / Next row. On a phone the pile has a fixed height.
-      const height = isDesktop ? Math.round(Math.min(window.innerHeight * 0.86, 56 * 16) - 48 - 64) : Math.round(probe.clientHeight);
-      setRoom(before => (before.width === width && before.height === height ? before : { width, height }));
+      const height = isDesktop
+        ? Math.round(Math.min(window.innerHeight * 0.86, 56 * 16) - 48 - 64)
+        : Math.round(probe.clientHeight);
+      setRoom((before) =>
+        before.width === width && before.height === height
+          ? before
+          : { width, height },
+      );
     };
     read();
-    if (typeof ResizeObserver === 'undefined') {
+    if (typeof ResizeObserver === "undefined") {
       return;
     }
     const observer = new ResizeObserver(read);
@@ -146,33 +199,61 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
   }, [isDesktop]);
   const sheets = useMemo((): Page[] => {
     const blocks = [
-      { heading: 'What it is', paragraphs: evidence.detail },
-      { heading: 'Who said it, and when', paragraphs: evidence.whoSaid ?? [] },
-      { heading: 'How solid it is', paragraphs: evidence.howSolid ?? [] },
-    ].filter(block => block.paragraphs.length > 0);
-    return measured ? measurePages(blocks, room, related.map(file => ({ number: fileNumber(caseData.evidence.findIndex(item => item.id === file.id)), title: file.title }))) : paginate(blocks, isDesktop ? PAGE_BUDGET.desktop : PAGE_BUDGET.phone);
+      { heading: "What it is", paragraphs: evidence.detail },
+      { heading: "Who said it, and when", paragraphs: evidence.whoSaid ?? [] },
+      { heading: "How solid it is", paragraphs: evidence.howSolid ?? [] },
+    ].filter((block) => block.paragraphs.length > 0);
+    return measured
+      ? measurePages(
+          blocks,
+          room,
+          related.map((file) => ({
+            number: fileNumber(
+              caseData.evidence.findIndex((item) => item.id === file.id),
+            ),
+            title: file.title,
+          })),
+        )
+      : paginate(blocks, isDesktop ? PAGE_BUDGET.desktop : PAGE_BUDGET.phone);
   }, [evidence, isDesktop, measured, room, related, caseData]);
   const [paging, setPaging] = useState({ key: sheets.length, page: 0 });
   // The sheets can be cut again (a resize): the pile starts from the top then.
-  const page = paging.key === sheets.length ? Math.min(paging.page, sheets.length - 1) : 0;
-  const setPage = useCallback((to: number) => setPaging({ key: sheets.length, page: to }), [sheets.length]);
+  const page =
+    paging.key === sheets.length ? Math.min(paging.page, sheets.length - 1) : 0;
+  const setPage = useCallback(
+    (to: number) => setPaging({ key: sheets.length, page: to }),
+    [sheets.length],
+  );
   const turningRef = useRef(false);
   /** After a turn: the sheet to put back to plain (it was lifted away), and which way it went. */
-  const turnedRef = useRef<{ direction: 'next' | 'back'; left: HTMLElement | null } | null>(null);
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const sheetAt = useCallback((at: number) => rootRef.current?.querySelector<HTMLElement>(`[data-reader-page="${at}"]`) ?? null, []);
+  const turnedRef = useRef<{
+    direction: "next" | "back";
+    left: HTMLElement | null;
+  } | null>(null);
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const sheetAt = useCallback(
+    (at: number) =>
+      rootRef.current?.querySelector<HTMLElement>(
+        `[data-reader-page="${at}"]`,
+      ) ?? null,
+    [],
+  );
 
   /** Turns one sheet. Next: the top sheet lifts up and to the right and fades out, the next lies already beneath.
    * Back: the sheet slides down again on top. Only that sheet moves. Reduced motion: it only fades. */
   const turn = useCallback(
-    (direction: 'next' | 'back') => {
-      const to = page + (direction === 'next' ? 1 : -1);
+    (direction: "next" | "back") => {
+      const to = page + (direction === "next" ? 1 : -1);
       if (to < 0 || to >= sheets.length || turningRef.current) {
         return;
       }
-      emitStoryEvent({ type: 'page-turn', direction });
+      emitStoryEvent({ type: "page-turn", direction });
       const leaving = sheetAt(page);
-      if (direction === 'back' || leaving === null || typeof window.matchMedia !== 'function') {
+      if (
+        direction === "back" ||
+        leaving === null ||
+        typeof window.matchMedia !== "function"
+      ) {
         turnedRef.current = { direction, left: null };
         setPage(to);
         return;
@@ -181,7 +262,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
       gsap.to(leaving, {
         ...(reducedMotion ? {} : { x: LIFT.x, y: LIFT.y }),
         opacity: 0,
-        ...tween('paper.lift'),
+        ...tween("paper.lift"),
         onComplete: () => {
           turningRef.current = false;
           turnedRef.current = { direction, left: leaving };
@@ -189,7 +270,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
         },
       });
     },
-    [page, sheets.length, sheetAt, reducedMotion, setPage]
+    [page, sheets.length, sheetAt, reducedMotion, setPage],
   );
   const turnRef = useRef(turn);
   useEffect(() => {
@@ -203,51 +284,107 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
       return;
     }
     if (turned.left !== null) {
-      gsap.set(turned.left, { clearProps: 'transform' });
+      gsap.set(turned.left, { clearProps: "transform" });
     }
     const arriving = sheetAt(page);
-    if (turned.direction !== 'back' || arriving === null || typeof window.matchMedia !== 'function') {
+    if (
+      turned.direction !== "back" ||
+      arriving === null ||
+      typeof window.matchMedia !== "function"
+    ) {
       return;
     }
     turningRef.current = true;
     gsap.fromTo(
       arriving,
       reducedMotion ? { opacity: 0 } : { x: LIFT.x, y: LIFT.y, opacity: 0 },
-      { x: 0, y: 0, opacity: 1, ...tween('paper.lift'), clearProps: 'transform,opacity', onComplete: () => void (turningRef.current = false) }
+      {
+        x: 0,
+        y: 0,
+        opacity: 1,
+        ...tween("paper.lift"),
+        clearProps: "transform,opacity",
+        onComplete: () => void (turningRef.current = false),
+      },
     );
   }, [page, reducedMotion, sheetAt]);
 
   // The reader is a modal: the click as it opens, and as it closes.
   useEffect(() => {
-    emitStoryEvent({ type: 'reader', open: true });
-    return () => emitStoryEvent({ type: 'reader', open: false });
+    emitStoryEvent({ type: "reader", open: true });
+    return () => emitStoryEvent({ type: "reader", open: false });
   }, []);
 
   /** Closing: remember where the open folder is, so the desk can fly it home, then go back to the desk. */
   const close = useCallback(() => {
-    recordFlight(evidence.id, 'out', folderRef.current);
-    navigate(board);
+    if (closingRef.current) {
+      return;
+    }
+    const folder = folderRef.current;
+    const cover = coverRef.current;
+    const home = document.querySelector<HTMLElement>(
+      `[data-flip-id="file-${evidence.id}"]:not([data-file="folder"])`,
+    );
+    const at = home?.getBoundingClientRect();
+    const here = folder?.getBoundingClientRect();
+    if (
+      !canFly() ||
+      folder === null ||
+      cover === null ||
+      at === undefined ||
+      here === undefined ||
+      here.width === 0 ||
+      at.width === 0
+    ) {
+      recordFlight(evidence.id, "out", folder);
+      navigate(board);
+      return;
+    }
+    // The cover swings shut, then the closed folder flies back to its spot (a small, fast move); the desk takes it from there.
+    closingRef.current = true;
+    const timeline = gsap.timeline({
+      onComplete: () => {
+        recordFlight(evidence.id, "out", null);
+        navigate(board);
+      },
+    });
+    timeline.set(cover, {
+      autoAlpha: 1,
+      rotateY: COVER_OPEN,
+      transformPerspective: COVER_PERSPECTIVE,
+    });
+    timeline.to(cover, { rotateY: 0, ...tween("folder.swing") });
+    timeline.to(folder, {
+      x: at.left + at.width / 2 - (here.left + here.width / 2),
+      y: at.top + at.height / 2 - (here.top + here.height / 2),
+      scaleX: at.width / here.width,
+      scaleY: at.height / here.height,
+      ...tween("paper.lift"),
+    });
   }, [board, evidence.id, navigate]);
 
   // Escape closes the file. A portal open inside it takes Escape first (it stops the key at the document).
   useEffect(() => {
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) {
+      if (event.key === "Escape" && !event.defaultPrevented) {
         event.preventDefault();
         close();
         return;
       }
       // The arrow keys turn the sheets, unless a menu has them.
-      const inMenu = (event.target as Element | null)?.closest?.('[role="menu"], input, textarea') != null;
-      const next = ['ArrowRight', 'PageDown'].includes(event.key);
-      const back = ['ArrowLeft', 'PageUp'].includes(event.key);
+      const inMenu =
+        (event.target as Element | null)?.closest?.(
+          '[role="menu"], input, textarea',
+        ) != null;
+      const next = ["ArrowRight", "PageDown"].includes(event.key);
+      const back = ["ArrowLeft", "PageUp"].includes(event.key);
       if (!inMenu && !event.defaultPrevented && (next || back)) {
         event.preventDefault();
-        turnRef.current(next ? 'next' : 'back');
+        turnRef.current(next ? "next" : "back");
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [close]);
 
   // The first visit's hints: a file is open, so the Pin menu's hint is next.
@@ -267,67 +404,167 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
           return;
         }
         markedRef.current = true;
-        dispatch({ type: 'OPEN_EVIDENCE', evidenceId: evidence.id });
-        emitStoryEvent({ type: 'folder-open', evidence: evidence.id });
+        dispatch({ type: "OPEN_EVIDENCE", evidenceId: evidence.id });
+        emitStoryEvent({ type: "folder-open", evidence: evidence.id });
       };
       markOpened();
-      if (typeof window.matchMedia !== 'function') {
+      if (typeof window.matchMedia !== "function") {
         return;
       }
       const mm = gsap.matchMedia();
-      mm.add(MOTION_QUERIES, context => {
+      mm.add(MOTION_QUERIES, (context) => {
         const reduced = context.conditions?.reduced === true;
         const folder = folderRef.current;
-        const timeline = gsap.timeline({ defaults: { ease: MOTION['paper.lift'].ease } });
-        timeline.fromTo('[data-file="backdrop"]', { opacity: 0 }, { opacity: 1, duration: TIMING.backdrop }, 0);
-        // The folder fades in and rises about 20px, once. No flight, no swing. Reduced motion: a fade.
-        timeline.fromTo(folder, reduced ? { opacity: 0 } : { opacity: 0, y: RISE }, { opacity: 1, y: 0, duration: TIMING.enter }, 0);
+        const timeline = gsap.timeline({
+          defaults: { ease: MOTION["paper.lift"].ease },
+        });
+        timeline.fromTo(
+          '[data-file="backdrop"]',
+          { opacity: 0 },
+          { opacity: 1, duration: TIMING.backdrop },
+          0,
+        );
+        // Opened from the floor: the closed folder lifts from its spot and travels to the centre, then its cover swings
+        // open onto the pages. Otherwise (no spot, a phone, reduced motion) the folder fades in, rising about 20px; reduced: a fade.
+        const cover = coverRef.current;
+        const from =
+          !reduced && canFly()
+            ? (flightFor(evidence.id, "in")?.box ?? null)
+            : null;
+        const here = folder?.getBoundingClientRect();
+        let lead = 0;
+        if (
+          from !== null &&
+          cover !== null &&
+          folder !== null &&
+          here !== undefined &&
+          here.width > 0 &&
+          here.height > 0
+        ) {
+          gsap.set(folder, {
+            opacity: 1,
+            x: from.left + from.width / 2 - (here.left + here.width / 2),
+            y: from.top + from.height / 2 - (here.top + here.height / 2),
+            scaleX: from.width / here.width,
+            scaleY: from.height / here.height,
+          });
+          gsap.set(cover, {
+            autoAlpha: 1,
+            rotateY: 0,
+            transformPerspective: COVER_PERSPECTIVE,
+          });
+          const travel = tween("paper.lift").duration;
+          timeline.to(
+            folder,
+            { x: 0, y: 0, scaleX: 1, scaleY: 1, ...tween("paper.lift") },
+            0,
+          );
+          timeline.to(
+            cover,
+            { rotateY: COVER_OPEN, ...tween("folder.swing") },
+            travel,
+          );
+          timeline.set(
+            cover,
+            { autoAlpha: 0 },
+            travel + tween("folder.swing").duration,
+          );
+          lead = travel + tween("folder.swing").duration;
+        } else {
+          timeline.fromTo(
+            folder,
+            reduced ? { opacity: 0 } : { opacity: 0, y: RISE },
+            { opacity: 1, y: 0, duration: TIMING.enter },
+            0,
+          );
+        }
 
         // Plain paper first; after a beat the stamp presses in (motion.md).
-        const stampAt = TIMING.enter + TIMING.stampBeat;
-        const landed = stampAt + MOTION['stamp.hit'].duration + STEP.fast;
+        const stampAt = (lead > 0 ? lead : TIMING.enter) + TIMING.stampBeat;
+        const landed = stampAt + MOTION["stamp.hit"].duration + STEP.fast;
         timeline.add(stampHit('[data-file="stamp"]', { reduced }), stampAt);
         // As it lands, the paper becomes its status. The end states live in effects.css, keyed on data-revealed;
         // written to the element, never to React state.
         timeline.call(
           () => {
-            rootRef.current?.querySelectorAll('[data-file="sheet"], [data-reader-page]').forEach(sheet => sheet.setAttribute('data-revealed', 'true'));
+            rootRef.current
+              ?.querySelectorAll('[data-file="sheet"], [data-reader-page]')
+              .forEach((sheet) => sheet.setAttribute("data-revealed", "true"));
             setLanded(true);
-            emitStoryEvent({ type: 'stamp', evidence: evidence.id, status: evidence.status });
-            emitStoryEvent({ type: `stamp:${evidence.status}`, evidence: evidence.id });
+            emitStoryEvent({
+              type: "stamp",
+              evidence: evidence.id,
+              status: evidence.status,
+            });
+            emitStoryEvent({
+              type: `stamp:${evidence.status}`,
+              evidence: evidence.id,
+            });
           },
           undefined,
-          landed
+          landed,
         );
-        const stamp = rootRef.current?.querySelector<HTMLElement>('[data-file="stamp"]') ?? null;
-        if (evidence.status === 'record' && !reduced) {
+        const stamp =
+          rootRef.current?.querySelector<HTMLElement>('[data-file="stamp"]') ??
+          null;
+        if (evidence.status === "record" && !reduced) {
           // It lands heavy: the folder gives a tiny shake, and the ink spreads a little as it settles.
           timeline.to(
             folder,
-            { keyframes: { x: [0, -STAMP_MOMENT.shake, STAMP_MOMENT.shake, -STAMP_MOMENT.shake / 2, 0] }, ...tween('stamp.shake') },
-            stampAt + MOTION['stamp.hit'].duration
+            {
+              keyframes: {
+                x: [
+                  0,
+                  -STAMP_MOMENT.shake,
+                  STAMP_MOMENT.shake,
+                  -STAMP_MOMENT.shake / 2,
+                  0,
+                ],
+              },
+              ...tween("stamp.shake"),
+            },
+            stampAt + MOTION["stamp.hit"].duration,
           );
           if (stamp !== null) {
-            timeline.fromTo(stamp, { scale: 1 }, { scale: STAMP_MOMENT.spread, ...tween('stamp.spread') }, landed);
+            timeline.fromTo(
+              stamp,
+              { scale: 1 },
+              { scale: STAMP_MOMENT.spread, ...tween("stamp.spread") },
+              landed,
+            );
           }
         }
-        if (evidence.status === 'disputed' && !reduced && stamp !== null) {
+        if (evidence.status === "disputed" && !reduced && stamp !== null) {
           // It lands a little crooked.
-          timeline.fromTo(stamp, { rotation: 0 }, { rotation: STAMP_MOMENT.crooked, ...tween('paper.land') }, landed - STEP.fast);
+          timeline.fromTo(
+            stamp,
+            { rotation: 0 },
+            { rotation: STAMP_MOMENT.crooked, ...tween("paper.land") },
+            landed - STEP.fast,
+          );
         }
-        if (evidence.status === 'record') {
+        if (evidence.status === "record") {
           // The seal presses in beside the stamp.
-          timeline.fromTo('[data-file="seal"]', reduced ? { opacity: 0 } : { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1, duration: TIMING.seal }, landed);
+          timeline.fromTo(
+            '[data-file="seal"]',
+            reduced ? { opacity: 0 } : { opacity: 0, scale: 1.1 },
+            { opacity: 1, scale: 1, duration: TIMING.seal },
+            landed,
+          );
         }
       });
     },
-    { scope: rootRef }
+    { scope: rootRef },
   );
 
   /** A click outside the folder (on the dimmed desk) closes the file, like Escape. */
   const closeOnOutsideClick = (event: MouseEvent<HTMLDivElement>) => {
     // A portal card opened inside the file is not "outside" it (its clicks bubble through React).
-    if ((event.target as Element).closest('[data-file="folder"], [data-portal="root"]') === null) {
+    if (
+      (event.target as Element).closest(
+        '[data-file="folder"], [data-portal="root"]',
+      ) === null
+    ) {
       close();
     }
   };
@@ -341,11 +578,11 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
    * theory if it was pinned, and the file closes; the desk flies the folder from the hand to its new spot.
    */
   const putOnFloor = (point: { x: number; y: number }, unpinIt: boolean) => {
-    recordFlight(evidence.id, 'out', folderRef.current);
+    recordFlight(evidence.id, "out", folderRef.current);
     if (desk !== null) {
       desk.dropOnFloor(evidence.id, point, unpinIt);
     } else if (unpinIt) {
-      dispatch({ type: 'UNPIN_EVIDENCE', evidenceId: evidence.id });
+      dispatch({ type: "UNPIN_EVIDENCE", evidenceId: evidence.id });
     }
     navigate(board);
   };
@@ -355,18 +592,22 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
   });
   const unpin = () => {
     desk?.forgetFloorSpot(evidence.id);
-    dispatch({ type: 'UNPIN_EVIDENCE', evidenceId: evidence.id });
+    dispatch({ type: "UNPIN_EVIDENCE", evidenceId: evidence.id });
   };
   /** Tab stays inside the open file. */
   const trapFocus = (event: KeyboardEvent<HTMLDivElement>) => {
     const root = event.currentTarget;
-    if (event.key !== 'Tab' || !root.contains(document.activeElement)) {
+    if (event.key !== "Tab" || !root.contains(document.activeElement)) {
       return;
     }
     // Sorted into document order by hand: not every DOM returns a selector list's matches that way.
-    const stops = [...root.querySelectorAll<HTMLElement>(TAB_STOPS)].filter(stop => !stop.closest('[hidden]')).sort((a, b) =>
-      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
-    );
+    const stops = [...root.querySelectorAll<HTMLElement>(TAB_STOPS)]
+      .filter((stop) => !stop.closest("[hidden]"))
+      .sort((a, b) =>
+        a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+          ? -1
+          : 1,
+      );
     if (stops.length === 0) {
       return;
     }
@@ -385,17 +626,17 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
   /** The pin itself: the desk takes over from here, flying the folder to its place. */
   const finishPin = useCallback(
     (choice: PinTarget) => {
-      recordFlight(evidence.id, 'out', folderRef.current);
+      recordFlight(evidence.id, "out", folderRef.current);
       dispatch({
-        type: 'PIN_EVIDENCE',
+        type: "PIN_EVIDENCE",
         evidenceId: evidence.id,
         target: choice,
       });
-      emitStoryEvent({ type: 'pin', evidence: evidence.id, target: choice });
+      emitStoryEvent({ type: "pin", evidence: evidence.id, target: choice });
       const pinned: PinnedState = { pinned: evidence.id };
       navigate(board, { state: pinned });
     },
-    [board, dispatch, evidence.id, navigate]
+    [board, dispatch, evidence.id, navigate],
   );
 
   // Desktop, fine pointer, full motion: the folder can be grabbed by its manila edge (or the inside of its cover)
@@ -411,16 +652,19 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
         return;
       }
       const backdrop = root.querySelector('[data-file="backdrop"]');
+      const cover = coverRef.current;
       const triggers = [folder];
       let targets: Element[] = [];
       let hot: Element | null = null;
 
       // The folder's edge is a handle: the hand over it, grabbing while carried.
-      triggers.forEach(trigger => ((trigger as HTMLElement).dataset.draggable = 'true'));
+      triggers.forEach(
+        (trigger) => ((trigger as HTMLElement).dataset.draggable = "true"),
+      );
       const [draggable] = Draggable.create(folder, {
-        type: 'x,y',
-        cursor: 'grab',
-        activeCursor: 'grabbing',
+        type: "x,y",
+        cursor: "grab",
+        activeCursor: "grabbing",
         trigger: triggers,
         minimumMovement: 6,
         zIndexBoost: false,
@@ -436,20 +680,44 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
         },
         onDragStart() {
           targets = dropTargets();
-          root.dataset.dragging = 'true';
+          root.dataset.dragging = "true";
           emitStoryEvent({
-            type: 'flip',
+            type: "flip",
             evidence: evidence.id,
-            direction: 'close',
+            direction: "close",
           });
+          // The cover shuts first, and the folder shrinks to its closed size under the cursor.
+          if (cover !== null) {
+            gsap.fromTo(
+              cover,
+              {
+                autoAlpha: 1,
+                rotateY: COVER_OPEN,
+                transformPerspective: COVER_PERSPECTIVE,
+              },
+              { rotateY: 0, ...tween("folder.swing"), overwrite: true },
+            );
+          }
+          const open = folder.getBoundingClientRect();
           gsap.to(folder, {
-            scale: HELD_SCALE,
-            ...tween('paper.lift'),
-            overwrite: 'auto',
+            scaleX:
+              open.width > 0
+                ? CLOSED.width /
+                  (open.width /
+                    (Number(gsap.getProperty(folder, "scaleX")) || 1))
+                : 0.2,
+            scaleY:
+              open.height > 0
+                ? CLOSED.height /
+                  (open.height /
+                    (Number(gsap.getProperty(folder, "scaleY")) || 1))
+                : 0.2,
+            ...tween("paper.lift"),
+            overwrite: "auto",
           });
           gsap.to(backdrop, {
             opacity: 0.2,
-            ...tween('hover'),
+            ...tween("hover"),
             overwrite: true,
           });
         },
@@ -464,40 +732,55 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
             x: box.left + box.width / 2,
             y: box.top + box.height / 2,
           };
-          const outcome = dropOutcome({ from: 'open-file', pinned: pinnedRef.current }, dropTargetFor(hot, caseData.theories, at), at);
+          const outcome = dropOutcome(
+            { from: "open-file", pinned: pinnedRef.current },
+            dropTargetFor(hot, caseData.theories, at),
+            at,
+          );
           hot = null;
-          if (outcome.kind === 'pin') {
+          if (outcome.kind === "pin") {
             finishPin(outcome.target);
             return;
           }
-          if (outcome.kind === 'settle' || outcome.kind === 'unpin') {
-            putOnFloorRef.current(at, outcome.kind === 'unpin');
+          if (outcome.kind === "settle" || outcome.kind === "unpin") {
+            putOnFloorRef.current(at, outcome.kind === "unpin");
             return;
           }
           // (No other outcome for the open file; should one come, it opens again where it was.)
           delete root.dataset.dragging;
           emitStoryEvent({
-            type: 'flip',
+            type: "flip",
             evidence: evidence.id,
-            direction: 'open',
+            direction: "open",
           });
+          if (cover !== null) {
+            gsap.to(cover, {
+              rotateY: COVER_OPEN,
+              ...tween("folder.swing"),
+              overwrite: true,
+              onComplete: () => void gsap.set(cover, { autoAlpha: 0 }),
+            });
+          }
           gsap.to(folder, {
             x: 0,
             y: 0,
-            scale: 1,
-            ...tween('paper.lift'),
-            overwrite: 'auto',
+            scaleX: 1,
+            scaleY: 1,
+            ...tween("paper.lift"),
+            overwrite: "auto",
           });
-          gsap.to(backdrop, { opacity: 1, ...tween('hover'), overwrite: true });
+          gsap.to(backdrop, { opacity: 1, ...tween("hover"), overwrite: true });
         },
       });
       return () => {
         clearHotTargets(targets);
         draggable.kill();
-        triggers.forEach(trigger => delete (trigger as HTMLElement).dataset.draggable);
+        triggers.forEach(
+          (trigger) => delete (trigger as HTMLElement).dataset.draggable,
+        );
       };
     },
-    { scope: rootRef }
+    { scope: rootRef },
   );
 
   /** Pins the file: the desk takes over from here, flying the folder to its place. */
@@ -511,13 +794,21 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
 
   /** The pin question, on the left page, under "Could support". */
   const pinSection = (
-    <section aria-labelledby="pin-question" className="mt-6 border-t border-ink/20 pt-5">
+    <section
+      aria-labelledby="pin-question"
+      className="mt-6 border-t border-ink/20 pt-5"
+    >
       <h3 id="pin-question" className="font-voice text-[1.0625rem] text-ink">
         Which theory does this point to?
       </h3>
       <PinHint />
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <PinMenu theories={caseData.theories} current={target} onPin={pin} onUnpin={isDesktop ? unpin : undefined} />
+        <PinMenu
+          theories={caseData.theories}
+          current={target}
+          onPin={pin}
+          onUnpin={isDesktop ? unpin : undefined}
+        />
         {target !== undefined && (
           <p data-file="pinned-to" className="font-voice text-sm text-ink/80">
             Pinned to {pinTargetTitle(caseData, target)}
@@ -527,32 +818,54 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
 
       {/* A file pinned before: the historians' slip stays clipped to it. */}
       {pinReading !== undefined && (
-        <div data-file="reveal" className="desk-slip evidence-aged relative mt-4 max-w-xl -rotate-[0.6deg] rounded-[2px] px-4 py-3 shadow-md shadow-black/30">
+        <div
+          data-file="reveal"
+          className="desk-slip evidence-aged relative mt-4 max-w-xl -rotate-[0.6deg] rounded-[2px] px-4 py-3 shadow-md shadow-black/30"
+        >
           <p className="font-voice text-[0.9375rem] text-ink">
             <span data-file="reading" data-reading={pinReading.reading}>
               {READING_LABEL[pinReading.reading]}
             </span>
-            <span className="text-ink/75"> · you chose {pinTargetTitle(caseData, pinReading.target)}</span>
+            <span className="text-ink/75">
+              {" "}
+              · you chose {pinTargetTitle(caseData, pinReading.target)}
+            </span>
           </p>
-          <p className="mt-1.5 font-record text-[1.0625rem] leading-normal">{pinReading.note}</p>
+          <p className="mt-1.5 font-record text-[1.0625rem] leading-normal">
+            {pinReading.note}
+          </p>
         </div>
       )}
     </section>
   );
   const linksNav = (
-    <nav aria-label="Case files" className="mt-auto flex pt-6 flex-wrap items-center justify-between gap-x-6 gap-y-1">
-      <Link to={board} data-ui-sound="off" onClick={() => recordFlight(evidence.id, 'out', folderRef.current)} className={`${LINK_CLASSES} text-ink/80 underline hover:text-ink`}>
+    <nav
+      aria-label="Case files"
+      className="mt-auto flex pt-6 flex-wrap items-center justify-between gap-x-6 gap-y-1"
+    >
+      <Link
+        to={board}
+        data-ui-sound="off"
+        onClick={(event) => {
+          event.preventDefault();
+          close();
+        }}
+        className={`${LINK_CLASSES} text-ink/80 underline hover:text-ink`}
+      >
         Back to the board
       </Link>
       {nextId !== null && (
-        <Link to={`${board}/${nextId}`} className={`${LINK_CLASSES} text-record underline hover:text-ink`}>
+        <Link
+          to={`${board}/${nextId}`}
+          className={`${LINK_CLASSES} text-record underline hover:text-ink`}
+        >
           Next file
         </Link>
       )}
     </nav>
   );
   const buttonClasses =
-    'inline-flex min-h-11 items-center rounded-[2px] border border-night-ink/40 px-4 font-voice text-sm tracking-[0.1em] text-night-ink disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass';
+    "inline-flex min-h-11 items-center rounded-[2px] border border-night-ink/40 px-4 font-voice text-sm tracking-[0.1em] text-night-ink disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass";
 
   return (
     <div
@@ -568,7 +881,11 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
       className="fixed inset-0 z-40 overflow-y-auto overscroll-contain px-3 pt-[calc(var(--case-header)+1rem)] pb-10 sm:px-6 lg:grid lg:place-items-center lg:overflow-hidden lg:px-10 lg:pt-[var(--case-header)] lg:pb-6"
     >
       {/* The desk dims behind the open file. */}
-      <div data-file="backdrop" aria-hidden="true" className="fixed inset-0 bg-night/90" />
+      <div
+        data-file="backdrop"
+        aria-hidden="true"
+        className="fixed inset-0 bg-night/90"
+      />
 
       {/* The open folder (old folder paper) with two pages of old paper: the left page never changes; the right page is
           a pile of sheets. Both pages together are 80% of the screen wide on a laptop (at most 75rem). */}
@@ -578,8 +895,20 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
         data-flip-id={`file-${evidence.id}`}
         className="reader-folder relative mx-auto flex max-w-3xl flex-col gap-4 rounded-[3px] p-3 shadow-[0_8px_30px] shadow-black/60 sm:p-5 lg:grid lg:max-h-[min(86svh,56rem)] lg:grid-rows-[minmax(0,1fr)] lg:w-[min(80vw,75rem)] lg:max-w-none lg:grid-cols-2 lg:gap-5 lg:p-6"
       >
+        {/* The cover: swings open onto the pages, and shuts again. Hidden unless the folder is flying. */}
+        <div
+          ref={coverRef}
+          data-file="cover"
+          aria-hidden="true"
+          className="reader-cover"
+        />
+
         {/* The left page: always the same, never paginated. */}
-        <div data-page-side="left" data-lenis-prevent className="relative min-h-0 lg:overflow-y-auto lg:overscroll-contain">
+        <div
+          data-page-side="left"
+          data-lenis-prevent
+          className="relative min-h-0 lg:overflow-y-auto lg:overscroll-contain"
+        >
           <FileDocument
             evidence={evidence}
             number={number}
@@ -593,23 +922,66 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
         </div>
 
         {/* The right page: the content, a pile of sheets. Only the top sheet moves (Next, Back). */}
-        <div data-page-side="right" className="flex min-h-0 flex-col justify-start gap-3">
-          <div data-reader="pile" className="relative grid h-[min(30rem,62svh)] min-h-0 lg:h-auto lg:flex-1">
+        <div
+          data-page-side="right"
+          className="flex min-h-0 flex-col justify-start gap-3"
+        >
+          <div
+            data-reader="pile"
+            className="relative grid h-[min(30rem,62svh)] min-h-0 lg:h-auto lg:flex-1"
+          >
             {sheets.map((content, at) => (
-              <ReaderPage key={at} id={evidence.id} status={evidence.status} page={content} index={at} count={sheets.length} depth={at - page} revealed={shownStamped || landed} footer={<RelatedFiles related={related} caseData={caseData} board={board} />} />
+              <ReaderPage
+                key={at}
+                id={evidence.id}
+                status={evidence.status}
+                page={content}
+                index={at}
+                count={sheets.length}
+                depth={at - page}
+                revealed={shownStamped || landed}
+                footer={
+                  <RelatedFiles
+                    related={related}
+                    caseData={caseData}
+                    board={board}
+                  />
+                }
+              />
             ))}
             {/* An invisible copy of a sheet's size, to measure the room a sheet has. */}
-            <div ref={probeRef} aria-hidden="true" className="pointer-events-none invisible absolute inset-0" />
+            <div
+              ref={probeRef}
+              aria-hidden="true"
+              className="pointer-events-none invisible absolute inset-0"
+            />
           </div>
           {sheets.length > 1 && (
-            <div data-reader="controls" className="flex items-center justify-between gap-4 font-voice text-sm tracking-[0.1em] text-night-ink">
-              <button type="button" data-reader="back" data-ui-sound="off" disabled={page === 0} onClick={() => turn('back')} className={buttonClasses}>
+            <div
+              data-reader="controls"
+              className="flex items-center justify-between gap-4 font-voice text-sm tracking-[0.1em] text-night-ink"
+            >
+              <button
+                type="button"
+                data-reader="back"
+                data-ui-sound="off"
+                disabled={page === 0}
+                onClick={() => turn("back")}
+                className={buttonClasses}
+              >
                 ← Back
               </button>
               <p data-reader="where" aria-live="polite">
                 Page {page + 1} of {sheets.length}
               </p>
-              <button type="button" data-reader="next" data-ui-sound="off" disabled={page >= sheets.length - 1} onClick={() => turn('next')} className={buttonClasses}>
+              <button
+                type="button"
+                data-reader="next"
+                data-ui-sound="off"
+                disabled={page >= sheets.length - 1}
+                onClick={() => turn("next")}
+                className={buttonClasses}
+              >
                 Next →
               </button>
             </div>

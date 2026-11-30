@@ -11,6 +11,7 @@ const NAMES: TokenName[] = [
   'paper.lift',
   'paper.move',
   'paper.land',
+  'folder.swing',
   'page.fold',
   'page.unfold',
   'page.fade',
