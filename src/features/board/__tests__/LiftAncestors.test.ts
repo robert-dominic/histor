@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // A folder in the hand shows above everything: its parents are raised while it is carried, then put back.
 import { expect, test } from 'vitest';
 import { liftAncestors } from '@/features/board/use-desk-drag';
