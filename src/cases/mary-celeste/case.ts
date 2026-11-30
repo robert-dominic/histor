@@ -4,6 +4,7 @@ import refBenjaminBriggsImage from './assets/images/ref-benjamin-briggs.webp';
 import refGibraltarImage from './assets/images/ref-gibraltar.webp';
 import refMaryCelesteImage from './assets/images/ref-mary-celeste.webp';
 import refSarahBriggsImage from './assets/images/ref-sarah-briggs.webp';
+import refConanDoyleImage from './assets/images/ref-conan-doyle.webp';
 import refSophiaBriggsImage from './assets/images/ref-sophia-briggs.webp';
 import foundImage from './assets/images/s-found.webp';
 import inquiryImage from './assets/images/s-inquiry.webp';
@@ -139,7 +140,7 @@ export const maryCeleste: Case = {
       heading: 'The legend grows',
       body: [
         'The court closed the case. The mystery stayed open.',
-        'Twelve years later, a young writer named Arthur Conan Doyle published a story about the ship, without signing his name.\nHe called her the "Marie Celeste", and filled the tale with invented details.\nMany readers believed it was true.\nThe wrong name stuck. So did some of the details.',
+        'Twelve years later, a young writer named {{ref:conan-doyle|Arthur Conan Doyle}}, the man who would later create Sherlock Holmes, published a story about the ship, without signing his name.\nHe called her the "Marie Celeste", and filled the tale with invented details.\nMany readers believed it was true.\nThe wrong name stuck. So did some of the details.',
         'Since then, people have blamed almost everything:\na mutiny, pirates, a sea monster, a waterspout,\na seaquake, poisoned food, fumes from the alcohol in the hold,\nand, of course, ghosts.',
         'Scientists have tested theories in laboratories.\nWriters have filled books, and filmmakers have made films.\nIn Britain, her name even became a word: an empty place, abandoned without explanation, is called "a Mary Celeste".',
         'For 150 years, people have argued.\nNo one has proved what happened.',
@@ -343,7 +344,7 @@ export const maryCeleste: Case = {
       origin: 'A Los Angeles Times retelling in June 1883, full of invented details: "The fire was burning in the galley. The dinner was standing untasted and scarcely cold." Later retellings spread the image further.',
       reading: { supports: ['t-unnatural'], weakens: [], note: 'Could support: Something unnatural, if you trust the legend over the record.' } },
     { id: 'e-legend-name', status: 'legend', title: 'The "Marie" Celeste',
-      detail: ['In January 1884, the Cornhill Magazine published "J. Habakuk Jephson\'s Statement", an unsigned story by a 25-year-old ship\'s surgeon named Arthur Conan Doyle. He renamed the ship the Marie Celeste and invented a new captain, a new route and a murderous passenger.'],
+      detail: ['In January 1884, the Cornhill Magazine published "J. Habakuk Jephson\'s Statement", an unsigned story by a 25-year-old ship\'s surgeon named {{ref:conan-doyle|Arthur Conan Doyle}}. He renamed the ship the Marie Celeste and invented a new captain, a new route and a murderous passenger.'],
       whoSaid: ['Conan Doyle, 1884.'],
       howSolid: ['Fiction. But many readers, and even a newspaper, took it as a true account, and the wrong name is still used today.'],
       couldSupport: 'Drunken mutiny, the way the story tells it.',
@@ -435,6 +436,14 @@ export const maryCeleste: Case = {
         isIllustration: false,
       },
       profile: ['Wife of Captain Briggs. She sailed with him, together with their two-year-old daughter.'] },
+    { id: 'conan-doyle', kind: 'person', label: 'Arthur Conan Doyle', sources: ['src-doyle'],
+      image: {
+        src: refConanDoyleImage,
+        alt: 'Black-and-white portrait photograph of a middle-aged man with a moustache, wearing a dark suit.',
+        credit: 'Arthur Conan Doyle, photograph by Walter Benington, 1914. Public domain, via Wikimedia Commons (https://commons.wikimedia.org/wiki/File:Arthur_Conan_Doyle_by_Walter_Benington,_1914.png).',
+        isIllustration: false,
+      },
+      profile: ["Arthur Conan Doyle (1859–1930), a young doctor and writer in 1884. Three years later he created Sherlock Holmes. His unsigned Mary Celeste story invented the name 'Marie Celeste' and many of the details people still believe."] },
     { id: 'sophia-briggs', kind: 'person', label: 'Sophia Briggs', sources: ['src-rmg', 'src-maryceleste-net'],
       image: {
         src: refSophiaBriggsImage,

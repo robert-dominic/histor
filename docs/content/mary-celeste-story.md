@@ -121,7 +121,7 @@ No trace of it, or of the ten people in it, was ever found.
 
 The court closed the case. The mystery stayed open.
 
-Twelve years later, a young writer named Arthur Conan Doyle published a story about the ship, without signing his name.
+Twelve years later, a young writer named Arthur Conan Doyle, the man who would later create Sherlock Holmes, published a story about the ship, without signing his name.
 He called her the "Marie Celeste", and filled the tale with invented details.
 Many readers believed it was true.
 The wrong name stuck. So did some of the details.
