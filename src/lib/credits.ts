@@ -8,6 +8,7 @@ import { allStoryTracks } from '@/lib/story-music';
 import { storyImageCredit } from '@/lib/image-credit';
 import { MUSIC_ENABLED } from '@/lib/sound/levels';
 import { SOUND_CREDIT } from '@/lib/sound-credit';
+import { VOICE_LIBRARY } from '@/lib/voice-library';
 import type { Case } from '@/types/case';
 
 export interface CreditLine {
@@ -39,7 +40,10 @@ export function caseCredits(caseData: Case): CaseCreditGroup {
     caseId: caseData.id,
     title: caseData.title,
     images: images.filter((line, index, all) => all.findIndex(other => other.what === line.what && other.credit === line.credit) === index),
-    sound: [{ what: 'Sound effects', credit: `${SOUND_CREDIT.source} (${new URL(SOUND_CREDIT.url).host}): free to use, no attribution required` }],
+    sound: [
+      { what: 'Sound effects', credit: `${SOUND_CREDIT.source} (${new URL(SOUND_CREDIT.url).host}): free to use, no attribution required` },
+      ...(VOICE_LIBRARY[caseData.id] === undefined ? [] : [{ what: 'Narration', credit: VOICE_LIBRARY[caseData.id].credit }]),
+    ],
     music,
   };
 }

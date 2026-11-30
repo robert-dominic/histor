@@ -24,7 +24,7 @@ import ListenButton from '@/features/story/ListenButton';
 import ScrollPlayControl from '@/features/story/ScrollPlayControl';
 import StoryRail from '@/features/story/StoryRail';
 import VoyageChart from '@/features/story/VoyageChart';
-import { useScrollPlayer } from '@/features/story/use-scroll-player';
+import { useScrollPlayer, type VoiceLead, type VoiceUnit } from '@/features/story/use-scroll-player';
 import { dayNightStep, imageGrade } from '@/lib/day-night';
 import { imageSources } from '@/lib/image-sources';
 import { MOTION, MOTION_QUERIES, STEP, tween } from '@/lib/motion';
@@ -35,6 +35,8 @@ import { weightedPieces } from '@/lib/story-emphasis';
 import { savePosition, type StoryPosition } from '@/lib/story-position';
 import { buildRoute } from '@/lib/voyage-chart';
 import { questionLines } from '@/lib/phrases';
+import { narrator } from '@/lib/sound';
+import { VOICE_LIBRARY } from '@/lib/voice-library';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
 import type { Narration, Reference, Source, StorySection, Voyage } from '@/types/case';
 
@@ -126,6 +128,32 @@ export default function ScrollStory({
     const el = questionRef.current;
     return el === null ? Math.max(0, document.documentElement.scrollHeight - window.innerHeight) : el.getBoundingClientRect().top + window.scrollY;
   }, []);
+  // The narration (public/audio/voice, `npm run voice:import`): a clip per chapter title and per step, and the question's.
+  // A chapter whose recording did not match its steps has none (the library holds [] for it).
+  const voiceClips = useMemo(() => {
+    const library = VOICE_LIBRARY[caseId];
+    return story.map((section, index) => ({
+      title: library?.title[index] || null,
+      steps: section.body.map((_, step) => (library?.steps[index]?.length === section.body.length ? library.steps[index][step] : null)),
+    }));
+  }, [caseId, story]);
+  const questionClip = VOICE_LIBRARY[caseId]?.question ?? null;
+  const hasVoice = useMemo(() => voiceClips.some(chapter => chapter.title !== null || chapter.steps.some(Boolean)) || questionClip !== null, [voiceClips, questionClip]);
+  const voice = useMemo<VoiceLead | undefined>(
+    () =>
+      hasVoice
+        ? {
+            narrator,
+            units: () =>
+              [...(rootRef.current?.querySelectorAll<HTMLElement>('[data-voice-unit]') ?? [])].map<VoiceUnit>(element => ({
+                element,
+                src: element.dataset.voiceSrc ?? null,
+                highlight: element.dataset.voiceUnit === 'step',
+              })),
+          }
+        : undefined,
+    [hasVoice]
+  );
   const player = useScrollPlayer(
     !reducedMotion && canAnimate,
     questionTop,
@@ -133,8 +161,10 @@ export default function ScrollStory({
       if (!hasQuestion) {
         openFork();
       }
-    }
+    },
+    voice
   );
+  const { playingNow } = player;
   const { play: startPlaying, pause: pausePlaying } = player;
 
   // "Play the story": once the hook has gone, the page starts to scroll by itself.
@@ -404,10 +434,20 @@ export default function ScrollStory({
               emitStoryEvent({ type: 'question-line', index: at, direction: 'forward' });
             });
             setQuestionPlayed(true);
+            // "Play the story": the question is read aloud, and the closing modal waits for the voice.
+            const spoken = questionClip !== null && playingNow() ? narrator.play(questionClip) : null;
             holdTimer.current?.kill();
             holdTimer.current = gsap.delayedCall(tween('scroll.question').duration + SCROLL_PACE.questionHold + phrases.length * STEP.base, () => {
-              if (!dismissedRef.current && !forkOpenRef.current) {
-                openFork();
+              const open = () => {
+                if (!dismissedRef.current && !forkOpenRef.current) {
+                  openFork();
+                }
+              };
+              const clip = questionClip === null ? null : narrator.current(questionClip);
+              if (spoken !== null && clip !== null) {
+                void clip.then(open);
+              } else {
+                open();
               }
             });
           };
@@ -437,7 +477,7 @@ export default function ScrollStory({
       });
       return () => mm.revert();
     },
-    { scope: rootRef, dependencies: [story, route, count, canAnimate, openFork] }
+    { scope: rootRef, dependencies: [story, route, count, canAnimate, openFork, questionClip, playingNow] }
   );
 
   const jumpToTick = (target: number) => {
@@ -524,7 +564,11 @@ export default function ScrollStory({
             >
               <div className="min-h-svh pt-[calc(var(--case-header)+clamp(3rem,12svh,7rem))] pb-[28svh]">
               <div className={COLUMN}>
-                <div data-story="group">
+                <div
+                  data-story="group"
+                  data-voice-unit={hasVoice ? 'title' : undefined}
+                  data-voice-src={voiceClips[index].title ?? undefined}
+                >
                   {section.kicker !== undefined && (
                     <p data-story="kicker" className="font-voice text-[0.8125rem] tracking-[0.2em] text-ghost-night uppercase">
                       {section.kicker}
@@ -538,6 +582,8 @@ export default function ScrollStory({
                   <div
                     key={paragraphIndex}
                     data-story="group"
+                    data-voice-unit={hasVoice ? 'step' : undefined}
+                    data-voice-src={voiceClips[index].steps[paragraphIndex] ?? undefined}
                     className="flex flex-col gap-[0.6em] font-record text-[1.125rem] leading-[1.7] text-pretty text-night-ink/90 lg:text-[clamp(1.375rem,1.1rem+0.5vw,1.5rem)] lg:leading-[1.75]"
                   >
                     {paragraph.split('\n').map((line, lineIndex) => (

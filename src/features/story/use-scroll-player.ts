@@ -4,14 +4,42 @@
 // that scrolls, or a grab of the scrollbar pauses it. Space plays and pauses. One animation frame loop runs only while
 // it plays; nothing runs when it is paused. Position is written with `jumpToY`, so the smooth scroller follows.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { jumpToY } from '@/lib/smooth-scroll';
+import { startVoiceHighlight } from '@/features/story/voice-highlight';
+import { tween } from '@/lib/motion';
+import { jumpToY, scrollToY } from '@/lib/smooth-scroll';
+import type { Narrator } from '@/lib/sound/narration';
+import { NARRATION } from '@/lib/sound/levels';
+import { readingSeconds } from '@/lib/voice-timing';
 import { setStoryReading } from '@/lib/story-reading';
 import { SCROLL_PACE } from '@/lib/story-pages';
 
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
 
+/** One thing the voice reads: a chapter's title or one step of its text, with its clip (null: none). */
+export interface VoiceUnit {
+  element: HTMLElement;
+  src: string | null;
+  /** Its words light up in time with the voice (a step; not a title). */
+  highlight: boolean;
+}
+
+/** The voice leading the story: units in reading order, and the narrator that speaks them. */
+export interface VoiceLead {
+  units: () => VoiceUnit[];
+  narrator: Narrator;
+}
+
+/** Where a unit sits when it is read: its top this share of the screen from the top. */
+const READ_AT = 0.3;
+/** A unit whose top is below this share of the screen (from the top) has not been read yet. */
+const UNREAD_BELOW = 0.12;
+
+const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
+
 export interface ScrollPlayer {
   playing: boolean;
+  /** Whether it plays now, read at once (for code that runs outside React's render). */
+  playingNow: () => boolean;
   play: () => void;
   pause: () => void;
   toggle: () => void;
@@ -24,23 +52,97 @@ export interface ScrollPlayer {
 export function useScrollPlayer(
   enabled: boolean,
   stopAt: () => number,
-  onEnd: () => void
+  onEnd: () => void,
+  voice?: VoiceLead
 ): ScrollPlayer {
   const [playing, setPlaying] = useState(false);
   const playingRef = useRef(false);
   const frame = useRef(0);
   const stopRef = useRef(stopAt);
   const endRef = useRef(onEnd);
+  const voiceRef = useRef(voice);
+  /** The voiced run now going (a new number for each; 0 when none). */
+  const run = useRef(0);
+  const stopHighlight = useRef<() => void>(() => undefined);
   useEffect(() => {
     stopRef.current = stopAt;
     endRef.current = onEnd;
+    voiceRef.current = voice;
   });
 
   const pause = useCallback(() => {
     playingRef.current = false;
     cancelAnimationFrame(frame.current);
+    if (run.current !== 0) {
+      // The voice goes quiet with the page; playing again begins the step again.
+      run.current = 0;
+      stopHighlight.current();
+      voiceRef.current?.narrator.stop();
+    }
     setPlaying(false);
   }, []);
+
+  /** The voice leads: for each unit, scroll to it, let it be read (the clip, or a reading time), then the next. */
+  const playVoiced = useCallback(
+    async (lead: VoiceLead) => {
+      const mine = (run.current += 1);
+      const alive = () => playingRef.current && run.current === mine;
+      const units = lead.units();
+      let index = units.findIndex(unit => unit.element.getBoundingClientRect().top > window.innerHeight * UNREAD_BELOW);
+      if (index === -1) {
+        index = units.length;
+      }
+      const goTo = (y: number) =>
+        new Promise<void>(resolve => {
+          const distance = Math.abs(y - window.scrollY);
+          if (distance < 4) {
+            resolve();
+            return;
+          }
+          const duration = Math.min(1.8, Math.max(0.6, distance / 900));
+          const timer = window.setTimeout(resolve, duration * 1000 + 300);
+          scrollToY(y, {
+            ease: tween('layout').ease,
+            duration,
+            onComplete: () => {
+              window.clearTimeout(timer);
+              resolve();
+            },
+          });
+        });
+      for (; index < units.length && alive(); index += 1) {
+        const unit = units[index];
+        const y = unit.element.getBoundingClientRect().top + window.scrollY - window.innerHeight * READ_AT;
+        await goTo(Math.max(0, Math.min(stopRef.current(), y)));
+        if (!alive()) {
+          return;
+        }
+        let spoken = false;
+        if (unit.src !== null) {
+          const done = lead.narrator.play(unit.src);
+          spoken = lead.narrator.current(unit.src) !== null;
+          if (spoken && unit.highlight) {
+            stopHighlight.current = startVoiceHighlight(unit.element, lead.narrator);
+          }
+          await done;
+          stopHighlight.current();
+        }
+        if (!alive()) {
+          return;
+        }
+        // No recording, or the sound is off: the step stays for about as long as it takes to read.
+        await wait((spoken ? NARRATION.beat : readingSeconds(unit.element.textContent ?? '') + NARRATION.beat) * 1000);
+      }
+      if (alive()) {
+        await goTo(stopRef.current());
+        if (alive()) {
+          pause();
+          endRef.current();
+        }
+      }
+    },
+    [pause]
+  );
 
   const play = useCallback(() => {
     if (!enabled || playingRef.current) {
@@ -48,6 +150,11 @@ export function useScrollPlayer(
     }
     playingRef.current = true;
     setPlaying(true);
+    const lead = voiceRef.current;
+    if (lead !== undefined && lead.units().some(unit => unit.src !== null)) {
+      void playVoiced(lead);
+      return;
+    }
     let position = window.scrollY;
     let last = performance.now();
     const tick = (now: number) => {
@@ -67,7 +174,7 @@ export function useScrollPlayer(
       frame.current = requestAnimationFrame(tick);
     };
     frame.current = requestAnimationFrame(tick);
-  }, [enabled, pause]);
+  }, [enabled, pause, playVoiced]);
 
   const toggle = useCallback(() => (playingRef.current ? pause() : play()), [pause, play]);
 
@@ -114,7 +221,19 @@ export function useScrollPlayer(
     };
   }, [playing, pause]);
 
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current);
+      if (run.current !== 0) {
+        run.current = 0;
+        stopHighlight.current();
+        voiceRef.current?.narrator.stop();
+      }
+    },
+    []
+  );
 
-  return { playing, play, pause, toggle };
+  const playingNow = useCallback(() => playingRef.current, []);
+
+  return { playing, playingNow, play, pause, toggle };
 }

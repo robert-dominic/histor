@@ -96,6 +96,15 @@ export class Narrator {
     return this.done;
   }
 
+  /** Where the clip playing now has got to, in seconds, and how long it is (once known); null when none plays. */
+  progress(): { time: number; duration: number } | null {
+    const audio = this.audio;
+    if (audio === null) {
+      return null;
+    }
+    return { time: audio.currentTime, duration: Number.isFinite(audio.duration) ? audio.duration : 0 };
+  }
+
   /** The promise of `src` while it plays, or null. */
   current(src: string): Promise<void> | null {
     return this.source === src ? this.done : null;
