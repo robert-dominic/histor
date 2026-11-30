@@ -56,10 +56,10 @@ export default function NotFound() {
       <main data-page="case" aria-labelledby="not-found-title" className="relative grid min-h-svh place-items-center bg-night px-4 pt-28 pb-16 text-night-ink">
         <CaseCard caseNumber="CASE No. 404" wrapClassName="max-w-xl" className="flex flex-col items-start gap-5 text-ink">
           <h1 id="not-found-title" className="font-legend text-[clamp(2.25rem,1.8rem+2.4vw,3.25rem)] leading-none">
-            This page has vanished.
+            Nothing on record.
           </h1>
           <p className="font-record text-[1.1875rem] leading-[1.6] text-ink">
-            No crew. No logbook. No lifeboat. Whatever was here is gone without a trace, and no one knows where it went.
+            We searched the archive: no file, no witness, no trace of this page. Perhaps it never existed. Perhaps it was never meant to be found.
           </p>
           <StampButton onPress={() => navigate('/')} className="mt-2 self-center sm:self-start">
             RETURN TO THE ARCHIVE
