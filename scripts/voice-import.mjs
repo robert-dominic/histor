@@ -3,6 +3,7 @@
 // into one small MP3 per step, in public/audio/voice/<case>/:
 //   chN.wav      -> chN-1.mp3 ... chN-K.mp3, one per step (blank-line block) of "## Chapter N" in docs/content/<case>-story.md
 //   titles.wav   -> title-1.mp3 ... one per chapter
+//   hook.wav     -> hook-1.mp3 ... one per line of the "## Hook" section (the dateline is not read)
 //   question.wav -> question.mp3 (one clip)
 // A file is cut at its long pauses (ffmpeg silencedetect). If the pauses are not clearly longer than the rest, nothing is
 // written for that file and it is reported: it never guesses. Each clip is trimmed of its silence, loudness
@@ -21,6 +22,12 @@ const noise = Number(process.env.VOICE_NOISE ?? -40);
 const pause = Number(process.env.VOICE_PAUSE ?? 0.3);
 /** The chosen pauses must beat the longest one left over by at least this, in seconds. */
 const MARGIN = 0.4;
+
+/** The hook's lines: the plain lines under "## Hook" (the italic dateline is not one). */
+function hookLinesOf(markdown) {
+  const section = /^## Hook[^\n]*\n([\s\S]*?)(?=^---\s*$|^## )/m.exec(markdown)?.[1] ?? '';
+  return section.split('\n').filter(line => line.trim() !== '' && !/^\*.*\*$/.test(line.trim())).length;
+}
 
 /** Steps per chapter: the blank-line separated blocks under each "## Chapter N" heading. */
 function stepsOf(markdown) {
@@ -73,9 +80,10 @@ function splitAtLongest(file, count) {
   return { segments, chosen: chosen.map(c => c.length), unchosen };
 }
 
+// The cut is an atrim inside the filter chain: seeking these WAVs (-ss) lands on silence past about 10s.
 function encode(file, [from, to], out) {
-  const filter = 'silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=1:stop_threshold=-45dB:stop_duration=0.3,loudnorm=I=-18:TP=-2,afade=t=in:d=0.02';
-  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-ss', String(from), '-to', String(to + 0.1), '-i', file, '-af', filter, '-ac', '1', '-ar', '44100', '-b:a', '64k', out]);
+  const filter = `atrim=start=${from}:end=${to + 0.1},asetpts=PTS-STARTPTS,silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=1:stop_threshold=-45dB:stop_duration=0.3,loudnorm=I=-18:TP=-2,afade=t=in:d=0.02`;
+  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', file, '-af', filter, '-ac', '1', '-ar', '44100', '-b:a', '64k', out]);
 }
 
 if (!existsSync(source)) {
@@ -84,11 +92,13 @@ if (!existsSync(source)) {
 }
 const story = readFileSync(join(root, 'docs', 'content', `${caseId}-story.md`), 'utf8');
 const counts = stepsOf(story);
+const hookCount = hookLinesOf(story);
 mkdirSync(target, { recursive: true });
 
 const jobs = [
   ...counts.map((count, index) => ({ file: `ch${index + 1}.wav`, expected: count, prefix: `ch${index + 1}-`, name: n => `ch${index + 1}-${n}.mp3` })),
   { file: 'titles.wav', expected: counts.length, prefix: 'title-', name: n => `title-${n}.mp3` },
+  ...(hookCount > 0 ? [{ file: 'hook.wav', expected: hookCount, prefix: 'hook-', name: n => `hook-${n}.mp3` }] : []),
   { file: 'question.wav', expected: 1, prefix: 'question.', name: () => 'question.mp3' },
 ];
 
@@ -128,7 +138,7 @@ for (const job of jobs) {
 }
 // The library the app reads (src/lib/voice-library.ts): only chapters whose clips are all there.
 const present = readdirSync(target);
-const library = { credit: 'Narration generated with Gemini 3.8 Flash TTS in Google AI Studio (voice: Riko).', title: [], steps: [], question: null };
+const library = { credit: 'Narration generated with Gemini 3.8 Flash TTS in Google AI Studio (voice: Riko).', title: [], steps: [], hook: [], question: null };
 try {
   library.credit = readFileSync(join(source, 'credits.txt'), 'utf8').split('\n')[0].trim() || library.credit;
 } catch {
@@ -141,6 +151,8 @@ counts.forEach((count, index) => {
   const title = `title-${index + 1}.mp3`;
   library.title.push(present.includes(title) ? web(title) : '');
 });
+const hookNames = Array.from({ length: hookCount }, (_, k) => `hook-${k + 1}.mp3`);
+library.hook = hookCount > 0 && hookNames.every(name => present.includes(name)) ? hookNames.map(web) : [];
 library.question = present.includes('question.mp3') ? web('question.mp3') : null;
 const libraryFile = join(root, 'src', 'lib', 'voice-library.ts');
 const previous = existsSync(libraryFile) ? /export const VOICE_LIBRARY[^=]*= (\{[\s\S]*\});\n$/.exec(readFileSync(libraryFile, 'utf8')) : null;

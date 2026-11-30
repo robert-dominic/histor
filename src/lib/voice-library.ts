@@ -20,6 +20,7 @@ export const VOICE_LIBRARY: Record<string, VoiceLibrary> = {
       [],
       []
     ],
+    "hook": [],
     "question": "/audio/voice/mary-celeste/question.mp3"
   }
 };

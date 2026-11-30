@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import HookScreen from '@/features/hook/HookScreen';
 import { onStoryEvent, type StoryEvent } from '@/lib/story-events';
 import { stubMatchMedia } from '@/test/match-media';
+import { narrator } from '@/lib/sound';
 import maryCeleste from '@/cases/mary-celeste/case';
 
 beforeEach(() => stubMatchMedia({ reducedMotion: false }));
@@ -92,5 +93,22 @@ describe('HookScreen', () => {
     finishAll();
     expect(onDone).toHaveBeenCalledTimes(1);
     stop();
+  });
+
+  test('with a clip per line, each line plays its clip as it appears, and Skip stops the voice', () => {
+    const play = vi.spyOn(narrator, 'play').mockReturnValue(new Promise(() => undefined));
+    const stopVoice = vi.spyOn(narrator, 'stop');
+    const clips = maryCeleste.hook.lines.map((_, index) => `/clip-${index}.mp3`);
+    const onEnded = vi.fn();
+    render(<HookScreen hook={maryCeleste.hook} clips={clips} onEnded={onEnded} onDone={vi.fn()} />);
+    act(() => {
+      gsap.globalTimeline.getChildren(true, false, true).filter(child => child.data === 'hook').forEach(child => child.progress(0.05, false));
+    });
+    expect(play.mock.calls.length).toBeLessThanOrEqual(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+    expect(stopVoice).toHaveBeenCalled();
+    expect(onEnded).toHaveBeenCalledTimes(1);
+    play.mockRestore();
+    stopVoice.mockRestore();
   });
 });

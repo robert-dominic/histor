@@ -7,6 +7,8 @@ export interface VoiceLibrary {
   title: string[];
   /** Per chapter, one clip per step ([] when the recording did not match the story's steps). */
   steps: string[][];
+  /** One clip per hook line ([] when there is none). */
+  hook: string[];
   /** The central question's clip. */
   question: string | null;
 }

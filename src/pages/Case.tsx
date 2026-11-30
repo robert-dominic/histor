@@ -21,6 +21,7 @@ import { useStoryMusic } from '@/features/story/use-story-music';
 import { storyPlaylist } from '@/lib/story-music';
 import { formatCaseYears } from '@/lib/case-years';
 import { emitStoryEvent } from '@/lib/story-events';
+import { VOICE_LIBRARY } from '@/lib/voice-library';
 import { validateCase } from '@/lib/validate-case';
 
 export default function Case() {
@@ -173,6 +174,7 @@ export default function Case() {
           <HookScreen
             key={visitKey}
             hook={caseData.hook}
+            clips={VOICE_LIBRARY[caseData.id]?.hook}
             image={caseData.story[0]?.image}
             onEnded={() => setHookPhase({ visit: visitKey, phase: 'dissolving' })}
             onDone={() => setHookPhase({ visit: visitKey, phase: 'gone' })}
