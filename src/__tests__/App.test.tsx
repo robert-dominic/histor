@@ -92,22 +92,25 @@ describe('App routing', () => {
   });
 
   test.each(['/about', '/case', '/case/mary-celeste/extra', '/cases/mary-celeste'])(
-    'any other address shows "Page not found" with a link home: %s',
+    'any other address shows the vanished-page card with a way home: %s',
     path => {
       renderAppAt(path);
 
-      expect(screen.getByText('Page not found')).toBeDefined();
-      expect(screen.getByRole('link', { name: 'Return to home' }).getAttribute('href')).toBe('/');
+      expect(screen.getByText('This page has vanished.')).toBeDefined();
+      expect(screen.getByText('CASE No. 404')).toBeDefined();
+      expect(screen.getByRole('button', { name: 'RETURN TO THE ARCHIVE' })).toBeDefined();
     }
   );
 
-  test('"Return to home" on the "Page not found" page navigates to the home page', () => {
+  test('"Return to the archive" on the vanished page navigates to the home page', () => {
     renderAppAt('/about');
 
-    fireEvent.click(screen.getByRole('link', { name: 'Return to home' }));
+    fireEvent.click(screen.getByRole('button', { name: 'RETURN TO THE ARCHIVE' }));
+    // The stamp presses in, then continues.
+    act(() => gsap.globalTimeline.getChildren(false, false, true).forEach(child => child.progress(1)));
 
     expect(window.location.pathname).toBe('/');
-    expect(screen.queryByText('Page not found')).toBeNull();
+    expect(screen.queryByText('This page has vanished.')).toBeNull();
     expect(within(screen.getByRole('list', { name: 'The cases' })).getAllByRole('listitem', { hidden: true })).toHaveLength(registry.length);
   });
 
