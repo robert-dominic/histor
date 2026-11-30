@@ -16,7 +16,6 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
-import CreditInfo from '@/components/CreditInfo';
 import Fork, { type ForkProps } from '@/features/fork/Fork';
 import PortalProvider from '@/features/portals/PortalProvider';
 import PortalText from '@/features/portals/PortalText';
@@ -28,7 +27,6 @@ import VoyageChart from '@/features/story/VoyageChart';
 import { useScrollPlayer } from '@/features/story/use-scroll-player';
 import { dayNightStep, imageGrade } from '@/lib/day-night';
 import { imageSources } from '@/lib/image-sources';
-import { storyImageCredit } from '@/lib/image-credit';
 import { MOTION, MOTION_QUERIES, STEP, tween } from '@/lib/motion';
 import { pauseSmoothScroll, resumeSmoothScroll, jumpToY, scrollToY } from '@/lib/smooth-scroll';
 import { SCROLL_PACE } from '@/lib/story-pages';
@@ -500,12 +498,6 @@ export default function ScrollStory({
                         {image.caption}
                       </p>
                     )}
-                    <CreditInfo
-                      credit={storyImageCredit(image)}
-                      attribute="data-story"
-                      placement="below"
-                      className="top-[var(--case-header)] right-0 z-10 lg:right-1"
-                    />
                   </>
                 )}
               </figure>
