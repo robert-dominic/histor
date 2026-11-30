@@ -4,10 +4,10 @@
 //   chN.wav      -> chN-1.mp3 ... chN-K.mp3, one per step (blank-line block) of "## Chapter N" in docs/content/<case>-story.md
 //   titles.wav   -> title-1.mp3 ... one per chapter
 //   question.wav -> question.mp3 (one clip)
-// A file is cut at its long pauses (ffmpeg silencedetect). If the clip count differs from the step count, nothing is
-// written for that file and the mismatch is reported: it never guesses. Each clip is trimmed of its silence, loudness
+// A file is cut at its long pauses (ffmpeg silencedetect). If the pauses are not clearly longer than the rest, nothing is
+// written for that file and it is reported: it never guesses. Each clip is trimmed of its silence, loudness
 // matched, and encoded as mono MP3 at 64 kbps.
-// Tuning: VOICE_NOISE (dB, default -40) and VOICE_PAUSE (seconds, default 0.8). Usage: node scripts/voice-import.mjs [case-id]
+// Tuning: VOICE_NOISE (dB, default -40) and VOICE_PAUSE (shortest silence counted, seconds, default 0.3). Usage: node scripts/voice-import.mjs [case-id]
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -18,7 +18,9 @@ const root = resolve(import.meta.dirname, '..');
 const source = join(process.env.HISTOR_MEDIA ?? join(homedir(), 'histor-media'), 'voice', caseId);
 const target = join(root, 'public', 'audio', 'voice', caseId);
 const noise = Number(process.env.VOICE_NOISE ?? -40);
-const pause = Number(process.env.VOICE_PAUSE ?? 0.8);
+const pause = Number(process.env.VOICE_PAUSE ?? 0.3);
+/** The chosen pauses must beat the longest one left over by at least this, in seconds. */
+const MARGIN = 0.4;
 
 /** Steps per chapter: the blank-line separated blocks under each "## Chapter N" heading. */
 function stepsOf(markdown) {
@@ -44,25 +46,31 @@ function stepsOf(markdown) {
   return chapters.map(chapter => chapter.steps);
 }
 
-/** The speech segments of a file: [start, end] seconds between the pauses of at least `pause`. */
-function segmentsOf(file) {
-  const result = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', `silencedetect=noise=${noise}dB:d=${pause}`, '-f', 'null', '-'], { encoding: 'utf8' });
-  const log = result.stderr;
+/** Every silence of a file: { start, end } in seconds (ffmpeg silencedetect, a low bar so no pause is missed). */
+function silencesOf(file) {
+  const log = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', `silencedetect=noise=${noise}dB:d=${pause}`, '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
   const total = Number(/Duration: (\d+):(\d+):(\d+\.\d+)/.exec(log)?.slice(1).reduce((sum, part, i) => sum + Number(part) * [3600, 60, 1][i], 0));
   const starts = [...log.matchAll(/silence_start: (-?[\d.]+)/g)].map(match => Math.max(0, Number(match[1])));
   const ends = [...log.matchAll(/silence_end: ([\d.]+)/g)].map(match => Number(match[1]));
-  const segments = [];
-  let from = 0;
-  starts.forEach((start, index) => {
-    if (start - from > 0.2) {
-      segments.push([from, start]);
-    }
-    from = ends[index] ?? total;
-  });
-  if (total - from > 0.2) {
-    segments.push([from, total]);
+  const silences = starts.map((start, index) => ({ start, end: ends[index] ?? total }));
+  return { total, silences };
+}
+
+/**
+ * Cuts a file into `count` clips at its `count - 1` longest pauses, in the middle of each. Returns the clips, the
+ * length of each pause chosen, and the longest pause not chosen. Fewer pauses than needed: no clips.
+ */
+function splitAtLongest(file, count) {
+  const { total, silences } = silencesOf(file);
+  const ranked = silences.map(silence => ({ ...silence, length: silence.end - silence.start })).sort((a, b) => b.length - a.length);
+  const chosen = ranked.slice(0, count - 1).sort((a, b) => a.start - b.start);
+  const unchosen = ranked.slice(count - 1)[0]?.length ?? 0;
+  if (chosen.length < count - 1) {
+    return { segments: [], chosen: chosen.map(c => c.length), unchosen };
   }
-  return segments;
+  const cuts = [0, ...chosen.map(c => (c.start + c.end) / 2), total];
+  const segments = cuts.slice(0, -1).map((from, i) => [from, cuts[i + 1]]);
+  return { segments, chosen: chosen.map(c => c.length), unchosen };
 }
 
 function encode(file, [from, to], out) {
@@ -85,6 +93,7 @@ const jobs = [
 ];
 
 const problems = [];
+const report = [];
 let written = 0;
 for (const job of jobs) {
   const path = join(source, job.file);
@@ -92,10 +101,17 @@ for (const job of jobs) {
     problems.push(`${job.file}: missing`);
     continue;
   }
-  const segments = job.file === 'question.wav' ? [[0, Number.MAX_SAFE_INTEGER / 1e9]] : segmentsOf(path);
-  if (segments.length !== job.expected) {
-    problems.push(`${job.file}: ${segments.length} clips found, ${job.expected} expected (noise ${noise} dB, pause ${pause}s). Nothing written for it.`);
-    continue;
+  let segments = [[0, 9999]];
+  if (job.file !== 'question.wav') {
+    const split = splitAtLongest(path, job.expected);
+    const shortest = Math.min(...split.chosen);
+    const f = list => list.map(n => n.toFixed(2)).join(' ');
+    report.push(`${job.file.padEnd(12)} N=${job.expected}  chosen: ${f(split.chosen)}  longest unchosen: ${split.unchosen.toFixed(2)}  gap: ${(shortest - split.unchosen).toFixed(2)}`);
+    if (split.segments.length !== job.expected || (job.expected > 1 && shortest - split.unchosen < MARGIN)) {
+      problems.push(`${job.file}: the chosen pauses are not clearly longer than the rest (needs ${MARGIN}s). Not imported: re-record this one.`);
+      continue;
+    }
+    segments = split.segments;
   }
   // The old clips of this file go first, so a changed count never leaves strays.
   for (const old of readdirSync(target)) {
@@ -112,7 +128,7 @@ for (const job of jobs) {
 }
 // The library the app reads (src/lib/voice-library.ts): only chapters whose clips are all there.
 const present = readdirSync(target);
-const library = { credit: 'Narration made for Histor.', title: [], steps: [], question: null };
+const library = { credit: 'Narration generated with Gemini 3.8 Flash TTS in Google AI Studio (voice: Riko).', title: [], steps: [], question: null };
 try {
   library.credit = readFileSync(join(source, 'credits.txt'), 'utf8').split('\n')[0].trim() || library.credit;
 } catch {
@@ -134,6 +150,7 @@ writeFileSync(
   libraryFile,
   `// src/lib/voice-library.ts: written by \`npm run voice:import\`. Do not edit.\n// The narration clips of each case (public/audio/voice/<case-id>/): per chapter its title clip and one clip per step\n// ('' or [] where a recording did not match the story and was not imported).\nimport type { VoiceLibrary } from '@/types/voice';\n\nexport const VOICE_LIBRARY: Record<string, VoiceLibrary> = ${JSON.stringify(all, null, 2)};\n`
 );
+console.log(`\n${report.join('\n')}`);
 console.log(`\n${written} clips written to public/audio/voice/${caseId}/`);
 if (problems.length > 0) {
   console.error(`\nMISMATCH, not guessed:\n  ${problems.join('\n  ')}`);

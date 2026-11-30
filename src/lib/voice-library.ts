@@ -5,13 +5,13 @@ import type { VoiceLibrary } from '@/types/voice';
 
 export const VOICE_LIBRARY: Record<string, VoiceLibrary> = {
   "mary-celeste": {
-    "credit": "Narration made for Histor.",
+    "credit": "Narration generated with Gemini 3.8 Flash TTS in Google AI Studio (voice: Riko).",
     "title": [
-      "",
-      "",
-      "",
-      "",
-      ""
+      "/audio/voice/mary-celeste/title-1.mp3",
+      "/audio/voice/mary-celeste/title-2.mp3",
+      "/audio/voice/mary-celeste/title-3.mp3",
+      "/audio/voice/mary-celeste/title-4.mp3",
+      "/audio/voice/mary-celeste/title-5.mp3"
     ],
     "steps": [
       [],
