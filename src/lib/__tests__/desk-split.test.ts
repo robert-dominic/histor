@@ -3,7 +3,7 @@
 // 12px or more, the board gets the rest, never less than it needs for its notes.
 import { describe, expect, test } from 'vitest';
 import maryCeleste from '@/cases/mary-celeste/case';
-import { BOARD_MIN_PX, FLOOR_AT_LEAST, deskSplit } from '@/lib/desk-split';
+import { BOARD_MIN_PX, BOARD_SHARE, FLOOR_AT_LEAST, deskSplit } from '@/lib/desk-split';
 import { LABEL_PX, MIN_LABEL_PX, MIN_SCALE, floorHeightFor, floorLayout, type FolderBox } from '@/lib/floor';
 
 const FOLDER: FolderBox = { width: 124, height: 96, label: { x: 8, y: 0, width: 100, height: 60 } };
@@ -27,10 +27,11 @@ describe('deskSplit', () => {
     expect(split.board + split.floorRow).toBe(room);
   });
 
-  test('about 55/45 where the floor needs no more; more floor only when the folders need it', () => {
+  test('about 58/42 where the floor needs no more; more floor only when the folders need it', () => {
     const { room, floorWidth } = deskAt(1920, 1080);
     const split = deskSplit(room, floorWidth, IDS.length, FOLDER);
     expect(split.floorRow / room).toBeCloseTo(FLOOR_AT_LEAST, 2);
+    expect(split.board / room).toBeCloseTo(BOARD_SHARE, 2);
   });
 
   test('never smaller than the board needs: on a short screen the board keeps its least room', () => {

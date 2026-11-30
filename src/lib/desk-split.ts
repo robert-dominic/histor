@@ -1,12 +1,14 @@
 // src/lib/desk-split.ts
 // How the desktop desk shares its height between the board of theories and the floor (story-steps brief, 5.2),
 // worked out floor-first: the floor gets the height its folders need to lie apart with their labels at 12px or more
-// (`floorHeightFor`), and at least `FLOOR_AT_LEAST` of the room; the board takes the rest, never less than it needs
+// (`floorHeightFor`), and at least `FLOOR_AT_LEAST` of the room (the board about 58%); the board takes the rest, never less than it needs
 // for its notes.
 import { floorHeightFor, type FolderBox } from '@/lib/floor';
 
-/** The floor's share of the room it gets at the least: about 55/45 with the board. */
-export const FLOOR_AT_LEAST = 0.45;
+/** The board's share of the room it is given when the floor needs no more: about 58%, the floor the other 42%. */
+export const BOARD_SHARE = 0.58;
+/** The floor's share of the room it gets at the least. */
+export const FLOOR_AT_LEAST = 1 - BOARD_SHARE;
 /** The board is never shorter than this, in px: room for its notes and a strip or two under each. */
 export const BOARD_MIN_PX = 300;
 /** What the floor's row holds besides the floor itself, in px: the "Case files · n" label (1.25rem) and padding. */
