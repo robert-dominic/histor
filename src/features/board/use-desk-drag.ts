@@ -26,6 +26,32 @@ export const OVER_NOTE = { scale: 0.55, opacity: 0.85 } as const;
 /** The stacking of a folder in the hand: above everything on the desk but the open file. */
 const HELD_Z = 60;
 
+/**
+ * A folder in the hand must show above everything, whichever row it came from: its own `zIndex` only counts inside its
+ * parents' stacking contexts (the floor row lies under the board's). While it is carried, the parents up to the desk
+ * are raised and let it overflow; the returned function puts them back.
+ */
+export function liftAncestors(target: Element): () => void {
+  const saved: { element: HTMLElement; zIndex: string; overflow: string }[] = [];
+  for (let parent = target.parentElement; parent !== null && parent.dataset.desk === undefined; parent = parent.parentElement) {
+    const style = getComputedStyle(parent);
+    if (style.position === 'static' && style.zIndex === 'auto' && style.overflow === 'visible') {
+      continue;
+    }
+    saved.push({ element: parent, zIndex: parent.style.zIndex, overflow: parent.style.overflow });
+    if (style.position !== 'static') {
+      parent.style.zIndex = '45';
+    }
+    if (style.overflow === 'hidden' || style.overflow === 'clip') {
+      parent.style.overflow = 'visible';
+    }
+  }
+  return () => saved.forEach(({ element, zIndex, overflow }) => {
+    element.style.zIndex = zIndex;
+    element.style.overflow = overflow;
+  });
+}
+
 export interface DeskDragConfig {
   /** The folders that can be dragged. */
   elements: HTMLElement[];
@@ -59,6 +85,7 @@ export function createDeskDrag(config: DeskDragConfig): () => void {
   let targets: Element[] = [];
   let hot: Element | null = null;
   let overNote = false;
+  let lowerAncestors: () => void = () => undefined;
   // Over anything that can be carried, the hand: grab, and grabbing while it is carried (the fix list).
   config.elements.forEach(element => (element.dataset.draggable = 'true'));
   const draggables = Draggable.create(config.elements, {
@@ -76,6 +103,8 @@ export function createDeskDrag(config: DeskDragConfig): () => void {
       config.onLift?.(this.target as HTMLElement);
       emitStoryEvent({ type: 'folder-lift' });
       gsap.set(this.target, { zIndex: HELD_Z });
+      lowerAncestors();
+      lowerAncestors = liftAncestors(this.target as Element);
       document.documentElement.dataset.dragging = 'true';
     },
     onDrag() {
@@ -97,6 +126,8 @@ export function createDeskDrag(config: DeskDragConfig): () => void {
       const element = this.target as HTMLElement;
       clearHotTargets(targets);
       delete document.documentElement.dataset.dragging;
+      lowerAncestors();
+      lowerAncestors = () => undefined;
       config.onLetGo?.(element);
       emitStoryEvent({ type: 'folder-land' });
       const place = { x: Number(gsap.getProperty(element, 'x')), y: Number(gsap.getProperty(element, 'y')) };
@@ -107,6 +138,7 @@ export function createDeskDrag(config: DeskDragConfig): () => void {
     },
   });
   return () => {
+    lowerAncestors();
     clearHotTargets(targets);
     delete document.documentElement.dataset.dragging;
     draggables.forEach(draggable => draggable.kill());

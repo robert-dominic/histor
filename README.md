@@ -1,48 +1,101 @@
-# Histor
+<p align="center">
+  <img src="docs/readme/landing.png" alt="Histor: the gallery of cases" width="100%">
+</p>
 
-**Legend or history? You decide.**
+<h1 align="center">Histor</h1>
 
-Histor turns history's great unsolved mysteries into investigations you can play. Hear the story told plainly, open the case files, weigh what people have claimed for a century and a half, and file your own verdict. Every claim is labelled: **Record**, **Disputed** or **Legend**. Trust a legend, and the case will tell you.
+<p align="center"><strong>Legend or history? You decide.</strong></p>
 
-**Play it:** [histor.space](https://histor.space)
-**Built for:** Kiroween 2026 (Costume Contest)
+<p align="center">
+  <a href="https://histor.space"><strong>Play it at histor.space</strong></a> ·
+  Built with Kiro for Kiroween 2026 ·
+  <a href="LICENSE">MIT</a>
+</p>
 
 ---
 
+Histor turns history's great unsolved mysteries into investigations you can play. Hear the story told plainly, open the case files, weigh what people have claimed for 150 years, and file your own verdict. Every claim is labelled **Record**, **Disputed** or **Legend**. Trust a legend, and the case will tell you.
+
 ## The problem
 
-Most people meet history through short videos and retellings. They're gripping, and they quietly mix sworn records with things someone made up decades later. The Mary Celeste is a perfect example: the "warm meal still on the table" never appears in the sworn testimony, and even the famous name "Marie Celeste" comes from a short story by Arthur Conan Doyle.
+Most people meet history through short videos and retellings. They're gripping, and they quietly mix sworn records with things someone made up decades later. The Mary Celeste is a perfect example: the "warm meal still on the table" never appears in the sworn testimony, and the famous name "Marie Celeste" comes from a short story by Arthur Conan Doyle.
 
-Histor keeps the thrill of the mystery and gives the reader one new skill: **telling the record from the legend.**
+Histor keeps the thrill of the mystery and teaches one skill: **telling the record from the legend.**
 
-## How it works
+---
 
-1. **The gallery.** Each case hangs on the wall as a piece of evidence. Scroll through them; open one.
-2. **The story.** A narrated telling, in plain language, from the hook to the open questions. Every case follows the same seven beats: the hook, the people, the journey, the discovery, what doesn't add up, how the legend grew, and the hand-off to you.
-3. **The desk.** Every claim ever made about the case, as a case file: what it is, who said it and when, how solid it is, and which theories it could support. Read them, then pin them to the theories you believe.
-4. **The verdict.** Choose what you think happened. See where historians stand, how many legends you trusted, and whether you sided against the record.
-5. **The certificate.** Sign it, download it, share it. A shared link opens your certificate for whoever you send it to.
+## The journey through a case
+
+### 1. The gallery
+Every case hangs on the wall as a piece of evidence. Scroll through them, one at a time, and open one.
+
+<img src="docs/readme/landing.png" alt="The gallery of cases" width="100%">
+
+### 2. The hook
+A dark screen, a few facts, and the question that started it all.
+
+<img src="docs/readme/hook.png" alt="The hook screen" width="100%">
+
+### 3. The story
+A narrated telling in plain language. The words light up as the narrator reads them. Every case follows the same seven beats: the hook, the people, the journey, the discovery, what doesn't add up, how the legend grew, and the hand-off to you.
+
+<img src="docs/readme/story.png" alt="A narrated chapter with the moving highlight" width="100%">
+
+### 4. The desk
+Every claim ever made about the case, as a case file on the floor. Open one to read what it is, who said it and when, how solid it is, and which theories it could support. Then pin it to the theory you believe.
+
+<p>
+  <img src="docs/readme/desk.png" alt="The desk: theories on the board, case files on the floor" width="49%">
+  <img src="docs/readme/file.png" alt="An open case file" width="49%">
+</p>
+
+### 5. The verdict
+Choose what you think happened. See where historians stand, how many legends you trusted, and whether you sided against the record. Trust a legend, and the faces come down on threads.
+
+<p>
+  <img src="docs/readme/legend.png" alt="You trusted a legend" width="49%">
+  <img src="docs/readme/certificate.png" alt="The signed certificate" width="49%">
+</p>
+
+### 6. Share it
+Sign your certificate and share the link. Whoever opens it sees your verdict, and a button to investigate the case themselves.
+
+<img src="docs/readme/shared.png" alt="A shared certificate" width="100%">
+
+### On a phone
+<p>
+  <img src="docs/readme/mobile-1.png" alt="Histor on a phone: the gallery" width="32%">
+  <img src="docs/readme/mobile-2.png" alt="Histor on a phone: the story" width="32%">
+  <img src="docs/readme/mobile-3.png" alt="Histor on a phone: a case file" width="32%">
+</p>
+
+---
 
 ## The costume
 
-Kiroween asked for a costume, so everything in Histor wears one. Case files are aged paper with tape and coffee rings; the board is old cork; the map is a hand-inked sea chart; modals are stamped case cards; and a carved face peeks in now and then. Trust a legend and the faces come down on threads.
+Kiroween asked for a costume, so every part of Histor wears one. The case files are aged paper with tape and coffee rings. The board is old cork. The map is a hand-inked sea chart. Every modal is a stamped case card, and every main button is a rubber stamp. A carved face peeks in from the edges now and then, with eyes that follow you.
+
+---
 
 ## Built with Kiro
 
-Histor was planned, specified and built with Kiro, in the IDE and then the Kiro CLI.
+Histor was planned, specified and built with Kiro, first in the IDE and then in the Kiro CLI. For a few days, while waiting for new Kiro credits, I continued with Claude Code, then moved back to Kiro as soon as they arrived. I directed the build as a product engineer: every feature went through a spec or a prompt, and every change through tests.
 
-- **Specs** (`.kiro/specs/`): requirements, design and task lists for each major piece of work.
-- **Steering** (`.kiro/steering/`): the standing rules every task follows: the product and its story pattern, design, motion, sound, structure, tech choices, and how to treat historical facts.
-- **Hooks** (`.kiro/hooks/`): saving case text in `docs/content/` runs a content check (the four sections, valid tags, known theories); changing case data runs the related tests.
-- **A custom agent** (`.kiro/agents/histor-content-reviewer`): a read-only reviewer that fact-checks case content against the web.
-- **Powers and MCP:** Context7 for library docs, Tavily for research.
-- **Property-based tests** with fast-check, among about 1,300 tests.
+| Kiro feature | How Histor uses it |
+| --- | --- |
+| **Specs** (`.kiro/specs/`) | Requirements, design and task lists for each major piece of work |
+| **Steering** (`.kiro/steering/`) | The standing rules for every task: the product and its story pattern, design, motion, sound, structure, tech, and how to treat historical facts |
+| **Hooks** (`.kiro/hooks/`) | Saving case text runs a content check (sections, tags, theories); changing case data runs the related tests |
+| **Custom agent** (`.kiro/agents/`) | A read-only reviewer that fact-checks case content against the web |
+| **Powers and MCP** | Context7 for library docs, Tavily for research |
+| **Kiro CLI** | Most of the final week's work, one fresh session per task |
+| **Property-based tests** | fast-check, among about 1,300 tests |
 
 The build is logged session by session in [`KIRO_LOG.md`](KIRO_LOG.md).
 
 ## Tech
 
-React 19, TypeScript and Vite · GSAP (ScrollTrigger, Flip, Observer) and Lenis for motion · Tailwind v4 · Vitest and fast-check · Vercel (with `@vercel/og` for share previews). Narration was generated with Gemini text-to-speech.
+React 19 · TypeScript · Vite · GSAP (ScrollTrigger, Flip, Observer) · Lenis · Tailwind v4 · Vitest and fast-check · Vercel, with `@vercel/og` for share previews · Narration by Gemini text-to-speech
 
 ## Project structure
 
@@ -59,7 +112,7 @@ A plain-language guide to every folder is in [`docs/PROJECT-MAP.md`](docs/PROJEC
 ## Adding a case
 
 1. Write the story and the case files in `docs/content/<case>-story.md` and `<case>-files.md`, following the seven-beat pattern and the file format in the steering docs.
-2. Create `src/cases/<case>/` with the case data and images, and register it in `src/cases/index.ts`.
+2. Create `src/cases/<case>/` with its data and images, and register it in `src/cases/index.ts`.
 3. Add its music to `histor-media/music/story/<case>/` and run `npm run music:import`.
 4. Record the narration and run `npm run voice:import`.
 
@@ -70,16 +123,16 @@ npm install
 npm run dev
 ```
 
-Other scripts: `npm test`, `npm run build`, `npm run content:check`. See the project map for the import scripts.
+Also: `npm test`, `npm run build`, `npm run content:check`. The import scripts are described in the project map.
 
 ## Credits
 
-Every image, texture, sound and music track is listed on the [credits page](https://histor.space/credits), with its creator and source. Sources for each case are on the [sources page](https://histor.space/sources).
+Every image, texture, sound and music track is listed on the [credits page](https://histor.space/credits) with its creator and source. The historical sources for each case are on the [sources page](https://histor.space/sources).
 
-## Team
+## Author
 
-Robert Dominic ([devzohar.vercel.app](https://devzohar.vercel.app)), with Eugene and Anthony.
+Made by **Robert Dominic** · [devzohar.vercel.app](https://devzohar.vercel.app)
 
 ## License
 
-See [LICENSE](LICENSE).
+[MIT](LICENSE) © 2026 Robert Dominic
