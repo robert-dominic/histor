@@ -139,15 +139,39 @@ export default function ScrollStory({
   }, [caseId, story]);
   const questionClip = VOICE_LIBRARY[caseId]?.question ?? null;
   const hasVoice = useMemo(() => voiceClips.some(chapter => chapter.title !== null || chapter.steps.some(Boolean)) || questionClip !== null, [voiceClips, questionClip]);
+  // "Play the story" with the voice: a chapter whose turn has not come keeps its title and text hidden (`held`).
+  const gateRef = useRef({ on: false, released: new Set<number>(), held: new Map<number, (() => void)[]>() });
   const voice = useMemo<VoiceLead | undefined>(
     () =>
       hasVoice
         ? {
             narrator,
+            gate: {
+              begin: chapter => {
+                const gate = gateRef.current;
+                gate.on = true;
+                gate.released = new Set(Array.from({ length: chapter + 1 }, (_, at) => at));
+              },
+              release: chapter => {
+                const gate = gateRef.current;
+                gate.released.add(chapter);
+                const held = gate.held.get(chapter) ?? [];
+                gate.held.delete(chapter);
+                held.forEach(reveal => reveal());
+              },
+              end: () => {
+                const gate = gateRef.current;
+                gate.on = false;
+                const held = [...gate.held.values()].flat();
+                gate.held.clear();
+                held.forEach(reveal => reveal());
+              },
+            },
             units: () =>
               [...(rootRef.current?.querySelectorAll<HTMLElement>('[data-voice-unit]') ?? [])].map<VoiceUnit>(element => ({
                 element,
                 src: element.dataset.voiceSrc ?? null,
+                chapter: Number(element.dataset.voiceChapter ?? 0),
               })),
           }
         : undefined,
@@ -302,6 +326,7 @@ export default function ScrollStory({
         const cleanups: (() => void)[] = [];
         const pictures = all('[data-story="picture"]');
         const articles = all('[data-story="chapter"]');
+        cleanups.push(() => gateRef.current.held.clear());
 
         // The picture: a slow crossfade to the chapter's own.
         let shown = -1;
@@ -400,14 +425,22 @@ export default function ScrollStory({
               start: 'top 88%',
               once: true,
               onEnter: () => {
-                gsap.to(group, { opacity: 1, y: 0, ...tween('scroll.group') });
-                if (letters.length > 0) {
-                  const writing = gsap.timeline({ delay: 0.25 });
-                  letters.forEach((letter, at) => {
-                    writing.set(letter, { opacity: 1 }, at * SCROLL_PACE.headingLetter);
-                    writing.call(emitStoryEvent, [{ type: 'pen' }], at * SCROLL_PACE.headingLetter);
-                  });
-                  cleanups.push(() => writing.kill());
+                const reveal = () => {
+                  gsap.to(group, { opacity: 1, y: 0, ...tween('scroll.group') });
+                  if (letters.length > 0) {
+                    const writing = gsap.timeline({ delay: 0.25 });
+                    letters.forEach((letter, at) => {
+                      writing.set(letter, { opacity: 1 }, at * SCROLL_PACE.headingLetter);
+                      writing.call(emitStoryEvent, [{ type: 'pen' }], at * SCROLL_PACE.headingLetter);
+                    });
+                    cleanups.push(() => writing.kill());
+                  }
+                };
+                const gate = gateRef.current;
+                if (gate.on && !gate.released.has(index)) {
+                  gate.held.set(index, [...(gate.held.get(index) ?? []), reveal]);
+                } else {
+                  reveal();
                 }
               },
             });
@@ -566,6 +599,7 @@ export default function ScrollStory({
                 <div
                   data-story="group"
                   data-voice-unit={hasVoice ? 'title' : undefined}
+                  data-voice-chapter={index}
                   data-voice-src={voiceClips[index].title ?? undefined}
                 >
                   {section.kicker !== undefined && (
@@ -582,6 +616,7 @@ export default function ScrollStory({
                     key={paragraphIndex}
                     data-story="group"
                     data-voice-unit={hasVoice ? 'step' : undefined}
+                    data-voice-chapter={index}
                     data-voice-src={voiceClips[index].steps[paragraphIndex] ?? undefined}
                     className="flex flex-col gap-[0.6em] font-record text-[1.125rem] leading-[1.7] text-pretty text-night-ink/90 lg:text-[clamp(1.375rem,1.1rem+0.5vw,1.5rem)] lg:leading-[1.75]"
                   >

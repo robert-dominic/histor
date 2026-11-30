@@ -17,12 +17,19 @@ const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home
 export interface VoiceUnit {
   element: HTMLElement;
   src: string | null;
+  /** The index of the chapter it belongs to. */
+  chapter: number;
 }
 
 /** The voice leading the story: units in reading order, and the narrator that speaks them. */
 export interface VoiceLead {
   units: () => VoiceUnit[];
   narrator: Narrator;
+  /**
+   * Keeps a chapter's title and text hidden while the voice has not reached it: `begin` starts the hold (the chapters up
+   * to `chapter` are open), `release` opens a chapter, `end` opens everything.
+   */
+  gate?: { begin: (chapter: number) => void; release: (chapter: number) => void; end: () => void };
 }
 
 /** Where a unit sits when it is read: its top this share of the screen from the top. */
@@ -72,6 +79,7 @@ export function useScrollPlayer(
       // The voice goes quiet with the page; playing again begins the step again.
       run.current = 0;
       voiceRef.current?.narrator.stop();
+      voiceRef.current?.gate?.end();
     }
     setPlaying(false);
   }, []);
@@ -104,12 +112,21 @@ export function useScrollPlayer(
             },
           });
         });
+      if (index < units.length) {
+        lead.gate?.begin(units[index].chapter);
+      }
+      let opened = index < units.length ? units[index].chapter : -1;
       for (; index < units.length && alive(); index += 1) {
         const unit = units[index];
         const y = unit.element.getBoundingClientRect().top + window.scrollY - window.innerHeight * READ_AT;
         await goTo(Math.max(0, Math.min(stopRef.current(), y)));
         if (!alive()) {
           return;
+        }
+        if (unit.chapter !== opened) {
+          // The last clip of the chapter before has finished: the next chapter's title and text appear now.
+          opened = unit.chapter;
+          lead.gate?.release(opened);
         }
         let spoken = false;
         if (unit.src !== null) {
@@ -217,6 +234,7 @@ export function useScrollPlayer(
       if (run.current !== 0) {
         run.current = 0;
         voiceRef.current?.narrator.stop();
+        voiceRef.current?.gate?.end();
       }
     },
     []

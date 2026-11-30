@@ -25,10 +25,10 @@ function fakeLead() {
     progress: () => null,
     stop: vi.fn(() => ends.forEach(end => end())),
   };
-  const unit = (src: string, top: number) => {
+  const unit = (src: string, top: number, chapter = 0) => {
     const element = document.createElement('div');
     element.getBoundingClientRect = () => ({ top }) as DOMRect;
-    return { element, src };
+    return { element, src, chapter };
   };
   const lead = { narrator, units: () => [unit('a', 500), unit('b', 900)] } as unknown as VoiceLead;
   return { lead, played, ends, narrator };
@@ -56,4 +56,23 @@ test('pausing stops the voice and ends the run', async () => {
   expect(narrator.stop).toHaveBeenCalled();
   await act(() => vi.advanceTimersByTimeAsync(5000));
   expect(played).toEqual(['a']);
+});
+
+test('the next chapter is released only after the last clip of the chapter before has ended', async () => {
+  const { lead, played, ends } = fakeLead();
+  const gate = { begin: vi.fn(), release: vi.fn(), end: vi.fn() };
+  const units = [lead.units()[0], lead.units()[1]];
+  Object.assign(units[1], { chapter: 1 });
+  const gated = { ...lead, gate, units: () => units } as unknown as VoiceLead;
+  const { result } = renderHook(() => useScrollPlayer(true, () => 5000, () => undefined, gated));
+  act(() => result.current.play());
+  await act(() => vi.advanceTimersByTimeAsync(10));
+  expect(gate.begin).toHaveBeenCalledWith(0);
+  expect(gate.release).not.toHaveBeenCalledWith(1);
+  ends.get('a')?.();
+  await act(() => vi.advanceTimersByTimeAsync(2000));
+  expect(gate.release).toHaveBeenCalledWith(1);
+  expect(played).toEqual(['a', 'b']);
+  act(() => result.current.pause());
+  expect(gate.end).toHaveBeenCalled();
 });
