@@ -114,7 +114,7 @@ A plain-language guide to every folder is in [`docs/PROJECT-MAP.md`](docs/PROJEC
 1. Write the story and the case files in `docs/content/<case>-story.md` and `<case>-files.md`, following the seven-beat pattern and the file format in the steering docs.
 2. Create `src/cases/<case>/` with its data and images, and register it in `src/cases/index.ts`.
 3. Add its music to `histor-media/music/story/<case>/` and run `npm run music:import`.
-4. Record the narration and run `npm run voice:import`.
+4. Generate the narration with `npm run voice:generate <case>` (Gemini TTS; key in `~/.config/histor/gemini-key`; `--force` redoes existing clips).
 
 ## Run it locally
 

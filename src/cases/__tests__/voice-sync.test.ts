@@ -1,4 +1,4 @@
-// The narration library (`npm run voice:import`) matches the story: a chapter's clips are one per step, or none; every clip exists.
+// The narration library (`npm run voice:generate`) matches the story: a chapter's clips are one per step, or none; every clip exists.
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';

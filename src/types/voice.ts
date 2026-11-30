@@ -1,5 +1,5 @@
 // src/types/voice.ts
-/** One case's narration clips (written by `npm run voice:import`). */
+/** One case's narration clips (written by `npm run voice:generate`). */
 export interface VoiceLibrary {
   /** Who it is credited to (credits.txt of the recordings; a default line otherwise). */
   credit: string;

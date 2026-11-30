@@ -128,7 +128,7 @@ export default function ScrollStory({
     const el = questionRef.current;
     return el === null ? Math.max(0, document.documentElement.scrollHeight - window.innerHeight) : el.getBoundingClientRect().top + window.scrollY;
   }, []);
-  // The narration (public/audio/voice, `npm run voice:import`): a clip per chapter title and per step, and the question's.
+  // The narration (public/audio/voice, `npm run voice:generate`): a clip per chapter title and per step, and the question's.
   // A chapter whose recording did not match its steps has none (the library holds [] for it).
   const voiceClips = useMemo(() => {
     const library = VOICE_LIBRARY[caseId];

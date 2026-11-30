@@ -15,7 +15,7 @@
     "sfx:import": "node scripts/sfx-import.mjs",
     "landing:images": "node scripts/landing-images.mjs",
     "landing:textures": "node scripts/landing-textures.mjs",
-    "voice:import": "node scripts/voice-import.mjs",
+    "voice:generate": "node scripts/voice-generate.mjs",
     "costume:import": "node scripts/costume-import.mjs"
   },
   "dependencies": {
