@@ -30,7 +30,7 @@ describe('glow layers', () => {
 
   test('the set-aside tray lights up the same way', () => {
     const layout = { folders: [], aside: [] } as unknown as DeskLayout;
-    const slips = { open: null, onToggle: vi.fn(), readings: new Map() } as never;
+    const slips = { open: null, onToggle: vi.fn() } as never;
     const { container } = render(<SetAsideTray layout={layout} filesHref="/case/x/files" slips={slips} />);
     const glow = container.querySelector('[data-board="glow"]') as HTMLElement;
     expect(glow.className).toContain('group-data-[drop-hot=true]/tray:opacity-100');

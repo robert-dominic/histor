@@ -5,7 +5,7 @@
 // Where every file hangs comes from deskLayout(); nothing here is stored.
 
 import { useId, useRef, useState } from 'react';
-import HangingTab, { type SlipReading } from '@/features/board/HangingTab';
+import HangingTab from '@/features/board/HangingTab';
 import TheoryCard from '@/features/board/TheoryCard';
 import TheoryNote from '@/features/board/TheoryNote';
 import TheoryCascade from '@/features/board/TheoryCascade';
@@ -17,7 +17,6 @@ import type { Case } from '@/types/case';
 
 /** The historians' slips on the desk's tabs: what each says, which one is open, and how to open another. */
 export interface DeskSlips {
-  readings: Map<string, SlipReading>;
   open: string | null;
   onToggle: (evidenceId: string) => void;
   /** The thread of the file just pinned draws in. `token` changes with every pin, so a re-pin draws again. */
@@ -74,7 +73,6 @@ export default function TheoryBoard({ caseData, layout, filesHref, slips, fitted
             evidence={evidence}
             number={numberOf.get(evidence.id) ?? ''}
             href={`${filesHref}/${evidence.id}`}
-            reading={slips.readings.get(evidence.id)}
             slipOpen={slips.open === evidence.id}
             onToggleSlip={slips.onToggle}
           />

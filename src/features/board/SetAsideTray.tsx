@@ -62,7 +62,6 @@ export default function SetAsideTray({ layout, filesHref, slips, fitted = false 
               evidence={evidence}
               number={numberOf.get(evidence.id) ?? ''}
               href={`${filesHref}/${evidence.id}`}
-              reading={slips.readings.get(evidence.id)}
               slipOpen={slips.open === evidence.id}
               onToggleSlip={slips.onToggle}
             />

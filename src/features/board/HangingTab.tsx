@@ -1,8 +1,8 @@
 // src/features/board/HangingTab.tsx
 // A pinned file, hanging beneath its theory note (or lying in the set-aside tray) as a small folder tab: its
 // number and title, and a strip of tape where its thread ends.
-// Tapping the tab shows the historians' slip clipped beneath it: how historians read this pin, and a link that
-// opens the file again (D2). The desk opens the slip of the file just pinned by itself, until the next action.
+// Tapping the tab shows a neutral slip clipped beneath it: the file's title, a one-line summary of what it is, and
+// a link that opens the file again. It never comments on the pin (the historians' view is only in the final report). The desk opens the slip of the file just pinned by itself, until the next action.
 
 import { useContext, useId, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
@@ -12,25 +12,22 @@ import { QUICK_OUT, MOTION_QUERIES, tween } from '@/lib/motion';
 import type { Evidence } from '@/types/case';
 import { InvestigationContext } from '@/app/InvestigationProvider';
 
-/** How historians read the user's pin of this file, in words ready to show. */
-export interface SlipReading {
-  /** e.g. "Historians agree". */
-  label: string;
-  /** e.g. "agree": for styling and tests. */
-  reading: string;
-  note: string;
+/** The first sentence of "What it is": the slip's one-line summary. */
+export function summaryOf(evidence: Evidence): string {
+  const text = (evidence.detail[0] ?? '').trim();
+  const end = text.search(/[.!?](\s|$)/);
+  return end === -1 ? text : text.slice(0, end + 1);
 }
 
 interface HangingTabProps {
   evidence: Evidence;
   number: string;
   href: string;
-  reading: SlipReading | undefined;
   slipOpen: boolean;
   onToggleSlip: (evidenceId: string) => void;
 }
 
-export default function HangingTab({ evidence, number, href, reading, slipOpen, onToggleSlip }: HangingTabProps) {
+export default function HangingTab({ evidence, number, href, slipOpen, onToggleSlip }: HangingTabProps) {
   const { rotate } = scatter(evidence.id, 3, 0);
   // Read without insisting on a provider: a tab drawn on its own (a test) simply knows nothing.
   const investigation = useContext(InvestigationContext);
@@ -99,14 +96,10 @@ export default function HangingTab({ evidence, number, href, reading, slipOpen, 
           >
             {/* A small brass clip holds the slip to the tab. */}
             <span aria-hidden="true" className="absolute -top-1 right-4 h-3 w-1.5 rounded-[1px] bg-brass/80" />
-            {reading !== undefined && (
-              <>
-                <p data-board="reading" data-reading={reading.reading} className="font-voice text-[0.8125rem] text-ink">
-                  {reading.label}
-                </p>
-                <p className="mt-1 font-record text-[0.875rem] leading-snug text-ink/90">{reading.note}</p>
-              </>
-            )}
+            <p className="font-voice text-[0.8125rem] text-ink">{evidence.title}</p>
+            <p data-board="summary" className="mt-1 font-record text-[0.875rem] leading-snug text-ink/90">
+              {summaryOf(evidence)}
+            </p>
             <Link
               to={href}
               className="mt-2 inline-flex min-h-11 items-center font-voice text-[0.75rem] tracking-[0.12em] text-record uppercase underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass sm:min-h-0 sm:py-1"

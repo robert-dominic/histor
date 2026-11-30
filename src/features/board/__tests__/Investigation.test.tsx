@@ -396,8 +396,9 @@ describe('An opened file', () => {
     expect(tab.dataset.evidenceId).toBe('e-lifeboat');
     expect(document.querySelector('[data-board="threads"] path[data-evidence-id="e-lifeboat"]')).not.toBeNull();
     const slip = tab.querySelector<HTMLElement>('[data-board="slip"]')!;
-    expect(slip.querySelector('[data-board="reading"]')?.textContent).toBe('Historians agree');
-    expect(slip.textContent).toContain(evidence('e-lifeboat').reading.note);
+    expect(slip.textContent).toContain(evidence('e-lifeboat').title);
+    expect(slip.querySelector('[data-board="summary"]')?.textContent).not.toBe('');
+    expect(slip.textContent).not.toMatch(/Historians|Could support/);
     await waitFor(() => expect(document.activeElement).toBe(tab.querySelector('button')));
   });
 
@@ -419,7 +420,7 @@ describe('An opened file', () => {
 
     // Tapping the tab shows it again; tapping it once more hides it.
     fireEvent.click(tab().querySelector('button')!);
-    expect(tab().querySelector('[data-board="reading"]')?.textContent).toBe('Historians agree');
+    expect(tab().querySelector('[data-board="slip"]')?.textContent).not.toMatch(/Historians|Could support/);
     expect(tab().querySelector('button')?.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(tab().querySelector('button')!);
     await waitFor(() => expect(tab().querySelector('[data-board="slip"]')).toBeNull());
@@ -500,7 +501,7 @@ describe('An opened file', () => {
     renderAt(`${BASE}/files/e-sword`);
 
     expect(document.querySelector('[data-file="pinned-to"]')?.textContent).toBe(`Pinned to ${theory('t-mutiny').title}`);
-    expect(document.querySelector('[data-file="reading"]')?.textContent).toBe('Historians agree');
+    expect(document.querySelector('[data-file="reveal"]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Pin to…' }));
     expect(screen.getByRole('menuitemradio', { name: theory('t-mutiny').title }).getAttribute('aria-checked')).toBe('true');
 
@@ -508,7 +509,7 @@ describe('An opened file', () => {
 
     expect(saved().pins).toStrictEqual({ 'e-sword': 'none' });
     const tab = document.querySelector<HTMLElement>('[data-board="aside"] [data-board="tab"][data-evidence-id="e-sword"]')!;
-    expect(tab.querySelector('[data-board="reading"]')?.textContent).toBe('Historians disagree');
+    expect(tab.textContent).not.toMatch(/Historians/);
     expect(document.querySelector('[data-board="tabs"][data-theory-id="t-mutiny"]')).toBeNull();
   });
 

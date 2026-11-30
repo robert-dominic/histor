@@ -49,13 +49,11 @@ import {
 } from "@/features/board/drag";
 import { recordFlight } from "@/features/board/flight";
 import {
-  READING_LABEL,
   fileNumber,
   nextUnopenedId,
   pinTargetTitle,
   relatedFiles,
 } from "@/lib/case-files";
-import { buildCaseReport } from "@/lib/case-report";
 import { MOTION, MOTION_QUERIES, STEP, stampHit, tween } from "@/lib/motion";
 import { useDeskOutlet } from "@/features/board/desk-outlet";
 import { emitStoryEvent } from "@/lib/story-events";
@@ -147,14 +145,6 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
   useEffect(() => {
     pinnedRef.current = target !== undefined;
   }, [target]);
-  // How historians read the pin comes from the case report, so the board and the report always agree.
-  const pinReading = useMemo(
-    () =>
-      buildCaseReport(caseData, state).pins.find(
-        (pin) => pin.evidenceId === evidence.id,
-      ),
-    [caseData, state, evidence.id],
-  );
   const sources = evidence.sources
     .map((id) => caseData.sources.find((source) => source.id === id))
     .filter((source): source is Source => source !== undefined);
@@ -766,27 +756,6 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
           </p>
         )}
       </div>
-
-      {/* A file pinned before: the historians' slip stays clipped to it. */}
-      {pinReading !== undefined && (
-        <div
-          data-file="reveal"
-          className="desk-slip evidence-aged relative mt-4 max-w-xl -rotate-[0.6deg] rounded-[2px] px-4 py-3 shadow-md shadow-black/30"
-        >
-          <p className="font-voice text-[0.9375rem] text-ink">
-            <span data-file="reading" data-reading={pinReading.reading}>
-              {READING_LABEL[pinReading.reading]}
-            </span>
-            <span className="text-ink/75">
-              {" "}
-              · you chose {pinTargetTitle(caseData, pinReading.target)}
-            </span>
-          </p>
-          <p className="mt-1.5 font-record text-[1.0625rem] leading-normal">
-            {pinReading.note}
-          </p>
-        </div>
-      )}
     </section>
   );
   const linksNav = (

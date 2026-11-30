@@ -20,7 +20,7 @@ function renderCascade(count: number) {
         files={maryCeleste.evidence.slice(0, count)}
         numberOf={numberOf}
         filesHref="/case/mary-celeste/files"
-        slips={{ readings: new Map(), open: null, onToggle: vi.fn(), fresh: null }}
+        slips={{ open: null, onToggle: vi.fn(), fresh: null }}
       />
     </MemoryRouter>
   );

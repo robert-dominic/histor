@@ -39,7 +39,6 @@ export default function TheoryCascade({ theoryId, theoryTitle, files, numberOf, 
               evidence={evidence}
               number={numberOf.get(evidence.id) ?? ''}
               href={`${filesHref}/${evidence.id}`}
-              reading={slips.readings.get(evidence.id)}
               slipOpen={slips.open === evidence.id}
               onToggleSlip={slips.onToggle}
             />

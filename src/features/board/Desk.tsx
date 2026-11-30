@@ -25,13 +25,10 @@ import Lamp from '@/features/board/Lamp';
 import TheoryBoard, { type DeskSlips } from '@/features/board/TheoryBoard';
 import type { DeskOutlet } from '@/features/board/desk-outlet';
 import { carryOut } from '@/features/board/pile';
-import type { SlipReading } from '@/features/board/HangingTab';
 import { Flip, clearFlight, deskLayoutSettled, flightFor, pendingFlight, recordFlight, recordTabs, takeTabs } from '@/features/board/flight';
 import { MOTION_QUERIES, tween } from '@/lib/motion';
 import { pauseSmoothScroll, resumeSmoothScroll } from '@/lib/smooth-scroll';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/use-media-query';
-import { READING_LABEL } from '@/lib/case-files';
-import { buildCaseReport } from '@/lib/case-report';
 import { deskLayout } from '@/lib/desk';
 import { deskSplit } from '@/lib/desk-split';
 import { droppedSpot, type DroppedSpot } from '@/lib/floor';
@@ -127,14 +124,6 @@ function DeskScreen() {
   const layout = useMemo(() => deskLayout(caseData, state), [caseData, state]);
   const canClose = layout.canClose;
 
-  // The historians' slips. Their words come from the case report, so the desk and the report always agree.
-  const readings = useMemo(() => {
-    const map = new Map<string, SlipReading>();
-    for (const pin of buildCaseReport(caseData, state).pins) {
-      map.set(pin.evidenceId, { label: READING_LABEL[pin.reading], reading: pin.reading, note: pin.note });
-    }
-    return map;
-  }, [caseData, state]);
   // Which slip is open: the one the user tapped on this visit to the desk, or else the file just pinned (D2).
   // Kept per visit (the location's key), so coming back from a pin opens that file's slip.
   const location = useLocation();
@@ -142,7 +131,6 @@ function DeskScreen() {
   const [tapped, setTapped] = useState<{ key: string; id: string | null } | null>(null);
   const openSlip = tapped?.key === location.key ? tapped.id : justPinned;
   const slips: DeskSlips = {
-    readings,
     open: openSlip,
     onToggle: id => {
       // The tabs below a slip move down or up smoothly (Flip), so record where they are before it opens or closes.
