@@ -469,19 +469,20 @@ export default function ScrollStory({
             // "Play the story": the question is read aloud, and the closing modal waits for the voice.
             const spoken = questionClip !== null && playingNow() ? narrator.play(questionClip) : null;
             holdTimer.current?.kill();
-            holdTimer.current = gsap.delayedCall(tween('scroll.question').duration + SCROLL_PACE.questionHold + phrases.length * STEP.base, () => {
-              const open = () => {
-                if (!dismissedRef.current && !forkOpenRef.current) {
-                  openFork();
-                }
-              };
-              const clip = questionClip === null ? null : narrator.current(questionClip);
-              if (spoken !== null && clip !== null) {
-                void clip.then(open);
-              } else {
-                open();
+            const open = () => {
+              if (!dismissedRef.current && !forkOpenRef.current) {
+                openFork();
               }
-            });
+            };
+            if (spoken !== null && narrator.current(questionClip as string) !== null) {
+              // The modal waits for the voice to finish, then a beat; never a fixed timer while the clip plays.
+              void spoken.then(() => {
+                holdTimer.current?.kill();
+                holdTimer.current = gsap.delayedCall(SCROLL_PACE.questionVoiceBeat, open);
+              });
+            } else {
+              holdTimer.current = gsap.delayedCall(tween('scroll.question').duration + SCROLL_PACE.questionHold + phrases.length * STEP.base, open);
+            }
           };
           const trigger = ScrollTrigger.create({
             trigger: question,

@@ -139,6 +139,8 @@ export const SCROLL_PACE = {
   autoplayPxPerSecond: 46,
   /** How long the question's line is held, after it has come in, before the closing modal opens (seconds). */
   questionHold: 2.6,
+  /** With the question read aloud: the closing modal opens this long after the clip has ended (seconds). */
+  questionVoiceBeat: 1.5,
   /** The reader's place is saved (sessionStorage) at most this often (ms) while they scroll. */
   positionEveryMs: 250,
 } as const;

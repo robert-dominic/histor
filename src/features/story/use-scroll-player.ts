@@ -72,13 +72,16 @@ export function useScrollPlayer(
     voiceRef.current = voice;
   });
 
-  const pause = useCallback(() => {
+  const pause = useCallback((keepVoice = false) => {
     playingRef.current = false;
     cancelAnimationFrame(frame.current);
     if (run.current !== 0) {
       // The voice goes quiet with the page; playing again begins the step again.
+      // At the end of the run it is left alone: the question's clip may already be speaking.
       run.current = 0;
-      voiceRef.current?.narrator.stop();
+      if (keepVoice !== true) {
+        voiceRef.current?.narrator.stop();
+      }
       voiceRef.current?.gate?.end();
     }
     setPlaying(false);
@@ -143,7 +146,7 @@ export function useScrollPlayer(
       if (alive()) {
         await goTo(stopRef.current());
         if (alive()) {
-          pause();
+          pause(true);
           endRef.current();
         }
       }
