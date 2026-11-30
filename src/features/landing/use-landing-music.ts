@@ -5,16 +5,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { RING } from '@/features/landing/music-ring';
 import { LANDING_PLAYLIST } from '@/landing/music';
-import { LandingMusic, musicTip } from '@/lib/landing-music';
+import { LANDING_MUSIC_VOLUME, LandingMusic, musicTip } from '@/lib/landing-music';
+import { sound } from '@/lib/sound';
 
 export function useLandingMusic(tracks = LANDING_PLAYLIST) {
   const player = useRef<LandingMusic | null>(null);
+  const unfollow = useRef<(() => void) | null>(null);
   /** The progress ring: written straight from the music's clock, never through state. */
   const ringRef = useRef<SVGCircleElement>(null);
   const [state, setState] = useState<{ playing: boolean; tip: string }>({ playing: false, tip: 'Play music' });
   const ensure = useCallback(() => {
     if (player.current === null) {
-      const created = new LandingMusic(tracks);
+      const created = new LandingMusic(tracks, undefined, Math.random, LANDING_MUSIC_VOLUME, () => sound.musicScale());
+      unfollow.current = sound.subscribe(() => created.refresh());
       created.onChange(() => setState({ playing: created.playing, tip: musicTip(created.track, created.playing) }));
       player.current = created;
     }
@@ -42,6 +45,7 @@ export function useLandingMusic(tracks = LANDING_PLAYLIST) {
   // Leaving the page: the music fades out and goes.
   useEffect(
     () => () => {
+      unfollow.current?.();
       player.current?.destroy();
       player.current = null;
     },

@@ -112,6 +112,10 @@ The case-music engine (`music.ts`, `MUSIC_ENABLED = false`) is kept and unused. 
 - **"Read at my pace":** a clip plays only when the reader presses the small **"Listen"** button, with the recording's credit beside it. Pressing it again stops it.
 - One clip at a time. The voice is first in the mix: every sound file dips while it speaks. With the sound off, there is no voice.
 
+## Master volume
+
+The header's slider (`histor:effects-volume`, remembered) is the master for everything: the effects (their gate), the narration (`NARRATION.volume` times it) and the streamed music, landing, story and results (`SoundEngine.musicScale()`: the slider relative to `SOUND.defaultVolume`, times the duck, so the music sits under the voice at about 12%). Each layer keeps its own balance; `LandingMusic.refresh()` follows slider and voice changes. The on/off toggle is unchanged. `master-volume.test.ts` holds it.
+
 ## The one listener
 
 `startSound` hears every click on a button, a link, a switch or a menu item and sends `ui-click` or `ui-toggle`: no component asks for it. An element marked `data-ui-sound="off"` (or inside one) has its own sound already and gets no click. Disabled controls are silent.

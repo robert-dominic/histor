@@ -319,6 +319,15 @@ export class SoundEngine {
     glide(this.graph.duck.gain, 1, SOUND.duckOut, ctx.currentTime);
   }
 
+  /**
+   * The master level as the streamed music (<audio> elements, outside the Web Audio graph) sees it: the header's slider
+   * relative to its default, and under the voice or a stamp the dip of the duck. Effects and narration scale with the
+   * slider already (their own gain and `Narrator`); this keeps music in step, with the balance between layers as set.
+   */
+  musicScale(): number {
+    return (this.channels.effects.volume / SOUND.defaultVolume) * this.ducked;
+  }
+
   /** How far the music side is ducked now (1 = not at all). */
   get ducked(): number {
     const ctx = this.ctx;

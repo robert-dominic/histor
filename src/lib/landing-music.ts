@@ -65,15 +65,38 @@ export class LandingMusic {
   };
 
   private readonly volume: number;
+  /** The master level over the track's own (the header's slider, the voice's duck): read each time a level is set. */
+  private readonly scale: () => number;
+
+  /** The level a playing track aims at: its own bed level times the master. */
+  private target(): number {
+    return Math.min(1, this.volume * this.scale());
+  }
+
+  /** The master or the duck changed: the track playing glides to its new level (at once with 0 seconds). */
+  refresh(seconds = 0.25): void {
+    const slot = this.current;
+    if (!this.on || slot === null || slot.leaving) {
+      return;
+    }
+    if (seconds <= 0) {
+      gsap.killTweensOf(slot.audio);
+      slot.audio.volume = this.target();
+    } else {
+      gsap.to(slot.audio, { volume: this.target(), duration: seconds, ease: tween('hover').ease, overwrite: true });
+    }
+  }
 
   constructor(
     tracks: readonly Track[],
     createAudio?: (src: string) => HTMLAudioElement | null,
     random: () => number = Math.random,
-    volume: number = LANDING_MUSIC_VOLUME
+    volume: number = LANDING_MUSIC_VOLUME,
+    scale: () => number = () => 1
   ) {
     this.tracks = tracks;
     this.volume = volume;
+    this.scale = scale;
     this.random = random;
     this.createAudio =
       createAudio ??
@@ -124,7 +147,7 @@ export class LandingMusic {
     document.addEventListener('visibilitychange', this.onVisibility);
     if (this.current !== null && !this.current.leaving) {
       const { audio } = this.current;
-      gsap.to(audio, { volume: this.volume, ...tween('landing.musicIn'), overwrite: true });
+      gsap.to(audio, { volume: this.target(), ...tween('landing.musicIn'), overwrite: true });
       void Promise.resolve(audio.play()).catch(() => undefined);
     } else {
       this.next();
@@ -214,7 +237,7 @@ export class LandingMusic {
     audio.addEventListener('timeupdate', slot.onTime);
     audio.addEventListener('ended', slot.onEnded);
     void Promise.resolve(audio.play()).catch(() => undefined);
-    gsap.to(audio, { volume: this.volume, ...fade, overwrite: true });
+    gsap.to(audio, { volume: this.target(), ...fade, overwrite: true });
     if (leaving !== null) {
       leaving.leaving = true;
       this.detach(leaving);

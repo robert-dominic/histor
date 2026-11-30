@@ -4,7 +4,8 @@
 // refuse the first play: the first click or key then lets it through. Nothing plays for an empty playlist.
 import { useEffect } from 'react';
 import { LandingMusic } from '@/lib/landing-music';
-import { sound } from '@/lib/sound';
+import { narrator, sound } from '@/lib/sound';
+import { SOUND } from '@/lib/sound/levels';
 import type { SoundEngine } from '@/lib/sound/engine';
 import { STORY_MUSIC_VOLUME } from '@/lib/story-music';
 import type { Track } from '@/types/case';
@@ -14,16 +15,22 @@ export function useStoryMusic(active: boolean, tracks: readonly Track[], engine:
     if (!active || tracks.length === 0) {
       return;
     }
-    const music = new LandingMusic(tracks, undefined, Math.random, volume);
+    const music = new LandingMusic(tracks, undefined, Math.random, volume, () => engine.musicScale());
     /** Plays while the sound is on, stops when it is turned off. */
     const follow = () => (engine.isOn('effects') ? music.start() : music.stop());
     follow();
-    const unsubscribe = engine.subscribe(follow);
+    // The header's slider scales the music with everything else; under the voice it dips (and comes back).
+    const unsubscribe = engine.subscribe(() => {
+      follow();
+      music.refresh();
+    });
+    const unvoice = narrator.subscribe(() => music.refresh(narrator.playing === null ? SOUND.duckOut : SOUND.duckIn));
     const retry = () => music.resume();
     window.addEventListener('pointerdown', retry, { once: true });
     window.addEventListener('keydown', retry, { once: true });
     return () => {
       unsubscribe();
+      unvoice();
       window.removeEventListener('pointerdown', retry);
       window.removeEventListener('keydown', retry);
       music.destroy();
