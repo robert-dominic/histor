@@ -55,7 +55,7 @@ export const maryCeleste: Case = {
       kicker: 'November 1872',
       heading: 'The ship and her people',
       body: [
-        'In November 1872, a small cargo ship called the {{ref:mary-celeste|Mary Celeste}} left New York.\nToday, the world remembers her as the ghost ship.\nShe was heading for {{ref:genoa|Genoa}}, in Italy, carrying 1,701 barrels of {{ref:alcohol|industrial alcohol}}.',
+        'In November 1872, a small cargo ship called the {{ref:mary-celeste|Mary Celeste}} left New York.\nToday, the world remembers her as "the ghost ship".\nShe was heading for {{ref:genoa|Genoa}}, in Italy, carrying 1,701 barrels of {{ref:alcohol|industrial alcohol}}.',
         'She was not a lucky ship.\nShe was built in Nova Scotia, Canada, eleven years earlier, under another name: the Amazon.\nHer first captain fell ill on her very first voyage, and died.\nYears later she was wrecked in a storm, rebuilt, and renamed, in the hope that her luck would change.',
         'Ten people sailed on her that November:\n**Benjamin Briggs**, the captain, 37.\n**Sarah Briggs**, his wife.\n**Sophia Briggs**, their daughter, two years old.\n**Albert Richardson**, first mate.\n**Andrew Gilling**, second mate.\n**Edward Head**, the steward and cook.\n**Volkert and Boz Lorenzen**, brothers, sailors.\n**Arian Martens** and **Gottlieb Goudschaal**, sailors.',
         "The Briggs had a son, too: Arthur, seven years old.\nHe stayed at home, so he wouldn't miss school.",
@@ -139,7 +139,7 @@ export const maryCeleste: Case = {
       heading: 'The legend grows',
       body: [
         'The court closed the case. The mystery stayed open.',
-        'Twelve years later, a young writer named Arthur Conan Doyle published a story about the ship, without signing his name.\nHe called her the *Marie* Celeste, and filled the tale with invented details.\nMany readers believed it was true.\nThe wrong name stuck. So did some of the details.',
+        'Twelve years later, a young writer named Arthur Conan Doyle published a story about the ship, without signing his name.\nHe called her the "Marie Celeste", and filled the tale with invented details.\nMany readers believed it was true.\nThe wrong name stuck. So did some of the details.',
         'Since then, people have blamed almost everything:\na mutiny, pirates, a sea monster, a waterspout,\na seaquake, poisoned food, fumes from the alcohol in the hold,\nand, of course, ghosts.',
         'Scientists have tested theories in laboratories.\nWriters have filled books, and filmmakers have made films.\nIn Britain, her name even became a word: an empty place, abandoned without explanation, is called "a Mary Celeste".',
         'For 150 years, people have argued.\nNo one has proved what happened.',

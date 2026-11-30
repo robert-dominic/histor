@@ -19,7 +19,7 @@ Everyone on board had vanished.
 ## Chapter 1: The ship and her people
 
 In November 1872, a small cargo ship called the Mary Celeste left New York.
-Today, the world remembers her as the ghost ship.
+Today, the world remembers her as "the ghost ship".
 She was heading for Genoa, in Italy, carrying 1,701 barrels of industrial alcohol.
 
 She was not a lucky ship.
@@ -122,7 +122,7 @@ No trace of it, or of the ten people in it, was ever found.
 The court closed the case. The mystery stayed open.
 
 Twelve years later, a young writer named Arthur Conan Doyle published a story about the ship, without signing his name.
-He called her the *Marie* Celeste, and filled the tale with invented details.
+He called her the "Marie Celeste", and filled the tale with invented details.
 Many readers believed it was true.
 The wrong name stuck. So did some of the details.
 
