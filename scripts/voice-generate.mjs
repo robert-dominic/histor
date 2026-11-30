@@ -1,10 +1,13 @@
-// scripts/voice-generate.mjs: `npm run voice:generate <case> [--force]`
-// Narrates every step of docs/content/<case>-story.md with Gemini TTS: one clip per hook line, per step of each chapter,
-// per chapter title, and the question. WAVs go to ~/histor-media/voice/<case>/steps/ (HISTOR_MEDIA overrides; never
-// committed), MP3s (mono 64 kbps, loudness matched) to public/audio/voice/<case>/. Existing clips are skipped unless
-// --force. On a rate-limit or billing error it stops and reports. The key is read from ~/.config/histor/gemini-key and never printed.
+// scripts/voice-generate.mjs: `npm run voice:generate <case> [--force] [--no-api]`
+// One clip per hook line, per step of each chapter, per chapter title, and the question of docs/content/<case>-story.md.
+// The WAVs live in ~/histor-media/voice/<case>/steps/ (HISTOR_MEDIA overrides; never committed), named hook-N, title-N,
+// chN-K (chapter N, step K) and question. A WAV already there (hand-recorded or generated before) is used as it is; only a
+// missing one is made with Gemini TTS (not with --no-api). Each is converted to MP3 (mono 64 kbps, loudness matched) in
+// public/audio/voice/<case>/; an existing MP3 is kept unless --force or its WAV is newer. On a rate-limit or billing
+// error it stops calling the API and reports. The key is read from ~/.config/histor/gemini-key, only when needed, never printed.
+// The credit is the first line of ~/histor-media/voice/<case>/credits.txt if there is one.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -12,9 +15,11 @@ const MODEL = 'gemini-3.8-flash-tts';
 const VOICE = 'Riko';
 const STYLE = 'Calm documentary narrator telling a true mystery at night. Low, warm, steady, unhurried, short pauses between sentences.';
 const DELAY_MS = 3000;
+const DEFAULT_CREDIT = `Narration generated with Gemini 3.8 Flash TTS in Google AI Studio (voice: ${VOICE}).`;
 
 const args = process.argv.slice(2);
 const force = args.includes('--force');
+const noApi = args.includes('--no-api');
 const caseId = args.find(arg => !arg.startsWith('--')) ?? 'mary-celeste';
 const root = resolve(import.meta.dirname, '..');
 const media = join(process.env.HISTOR_MEDIA ?? join(homedir(), 'histor-media'), 'voice', caseId, 'steps');
@@ -57,7 +62,8 @@ const jobs = [
   ...(question ? [{ name: 'question', text: question }] : []),
 ];
 
-const key = readFileSync(join(homedir(), '.config', 'histor', 'gemini-key'), 'utf8').replace(/\s+/g, '');
+let key = null;
+const apiKey = () => (key ??= readFileSync(join(homedir(), '.config', 'histor', 'gemini-key'), 'utf8').replace(/\s+/g, ''));
 mkdirSync(media, { recursive: true });
 mkdirSync(target, { recursive: true });
 
@@ -73,7 +79,7 @@ function wav(pcm) {
 async function speak(text) {
   const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
     method: 'POST',
-    headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
+    headers: { 'x-goog-api-key': apiKey(), 'Content-Type': 'application/json' },
     body: JSON.stringify({
       // The style goes in as director's notes: a plain prefix is read aloud by this model, and it takes no system instruction.
       contents: [{ parts: [{ text: `# DIRECTOR'S NOTES\nStyle: ${STYLE}\n\n# TRANSCRIPT\n${text}` }] }],
@@ -90,33 +96,45 @@ async function speak(text) {
   return part ? { pcm: Buffer.from(part.inlineData.data, 'base64') } : { error: 'no audio returned', limit: false };
 }
 
+const encode = (file, mp3) =>
+  execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', file, '-af', 'loudnorm=I=-18:TP=-2,afade=t=in:d=0.02', '-ac', '1', '-ar', '44100', '-b:a', '64k', mp3]);
+let converted = 0;
 let made = 0;
-let skipped = 0;
+let kept = 0;
 let failed = 0;
 let stopped = false;
+const missing = [];
 for (const job of jobs) {
+  const file = join(media, `${job.name}.wav`);
   const mp3 = join(target, `${job.name}.mp3`);
-  if (existsSync(mp3) && !force) {
-    skipped += 1;
+  if (existsSync(file)) {
+    if (existsSync(mp3) && !force && statSync(mp3).mtimeMs >= statSync(file).mtimeMs) {
+      kept += 1;
+    } else {
+      encode(file, mp3);
+      converted += 1;
+    }
+    continue;
+  }
+  if (noApi || stopped) {
+    missing.push(job.name);
     continue;
   }
   const result = await speak(job.text);
   if (result.error) {
     console.error(`${job.name}: ${result.error}`);
-    if (result.limit) {
-      stopped = true;
-      break;
-    }
-    failed += 1;
+    missing.push(job.name);
+    if (result.limit) stopped = true;
+    else failed += 1;
   } else {
-    const file = join(media, `${job.name}.wav`);
     writeFileSync(file, wav(result.pcm));
-    execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', file, '-af', 'loudnorm=I=-18:TP=-2,afade=t=in:d=0.02', '-ac', '1', '-ar', '44100', '-b:a', '64k', mp3]);
+    encode(file, mp3);
     made += 1;
-    console.log(`${job.name}  ${(statSync(mp3).size / 1024).toFixed(0)} KB`);
   }
   await new Promise(done => setTimeout(done, DELAY_MS));
 }
+const expected = new Set(jobs.map(job => `${job.name}.wav`));
+const extra = existsSync(media) ? readdirSync(media).filter(name => !expected.has(name)) : [];
 
 // The library the app reads: only chapters whose clips are all there.
 const web = name => `/audio/voice/${caseId}/${name}.mp3`;
@@ -124,7 +142,13 @@ const has = name => existsSync(join(target, `${name}.mp3`));
 const all = names => names.every(has);
 const stepNames = chapters.map((chapter, c) => chapter.steps.map((_, k) => `ch${c + 1}-${k + 1}`));
 const library = {
-  credit: `Narration generated with Gemini 3.8 Flash TTS in Google AI Studio (voice: ${VOICE}).`,
+  credit: (() => {
+    try {
+      return readFileSync(join(media, '..', 'credits.txt'), 'utf8').split('\n')[0].trim() || DEFAULT_CREDIT;
+    } catch {
+      return DEFAULT_CREDIT;
+    }
+  })(),
   title: chapters.map((_, c) => (has(`title-${c + 1}`) ? web(`title-${c + 1}`) : '')),
   steps: stepNames.map(names => (all(names) ? names.map(web) : [])),
   hook: hook.length > 0 && all(hook.map((_, i) => `hook-${i + 1}`)) ? hook.map((_, i) => web(`hook-${i + 1}`)) : [],
@@ -148,7 +172,9 @@ for (const job of jobs) {
   counts[group] = (counts[group] ?? 0) + 1;
   seconds += Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', join(target, `${job.name}.mp3`)], { encoding: 'utf8' }));
 }
-console.log(`\nmade ${made}, skipped ${skipped}, failed ${failed} of ${jobs.length}${stopped ? ' (STOPPED: limit or billing error)' : ''}`);
-console.log(Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(', '));
+console.log(`\nconverted ${converted}, generated ${made}, kept ${kept}, failed ${failed} of ${jobs.length}${stopped ? ' (API stopped: limit or billing error)' : ''}`);
+console.log(Object.entries(counts).map(([k, v]) => `${k}: ${v}`).join(', ') || 'no clips');
 console.log(`total audio: ${Math.floor(seconds / 60)}m ${Math.round(seconds % 60)}s`);
-if (stopped || failed > 0) process.exitCode = 1;
+if (missing.length > 0) console.log(`missing (${missing.length}): ${missing.join(' ')}`);
+if (extra.length > 0) console.log(`extra in steps/ (not used): ${extra.join(' ')}`);
+if (stopped || failed > 0 || missing.length > 0) process.exitCode = 1;
