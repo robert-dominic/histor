@@ -32,7 +32,7 @@ const EMPTY_CLASSES = 'font-voice text-[0.9375rem] text-ink/75';
 const ITEM_TITLE_CLASSES = 'font-record text-[1.0625rem] leading-snug text-ink';
 const ITEM_META_CLASSES = 'font-voice text-[0.75rem] tracking-[0.06em] text-ink/75 tabular-nums';
 const ACTION_CLASSES =
-  'inline-flex min-h-11 items-center rounded-sm px-4 font-voice text-sm tracking-[0.12em] uppercase transition-[scale,background-color,color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass active:scale-[0.97]';
+  'inline-flex min-h-12 w-full items-center justify-center rounded-sm px-4 md:min-h-11 md:w-auto md:justify-start font-voice text-sm tracking-[0.12em] uppercase transition-[scale,background-color,color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass active:scale-[0.97]';
 
 export default function Report() {
   const { state, dispatch, caseData } = useInvestigation();
@@ -104,7 +104,7 @@ export default function Report() {
       ref={rootRef}
       data-page="case"
       aria-labelledby="report-title"
-      className="relative isolate min-h-svh bg-night px-3 pt-[calc(var(--case-header)+5.25rem)] pb-16 sm:px-6 lg:pt-[calc(var(--case-header)+2.5rem)]"
+      className="relative isolate min-h-svh bg-night px-3 pt-[calc(var(--case-header)+5.25rem)] pb-16 md:px-6 lg:pt-[calc(var(--case-header)+2.5rem)]"
     >
       <DeskSurface />
       {/* The reveal, the rank and the shareable card; the full report follows below, as before. */}
@@ -139,7 +139,7 @@ export default function Report() {
             Your verdict
           </h3>
           <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
-            <div className="max-w-[28rem]">
+            <div className="w-full max-w-[28rem]">
               <p className="font-legend text-[clamp(1.75rem,1.4rem+1.4vw,2.5rem)] leading-[1.02]">{verdict.title}</p>
               <p className="mt-2 font-record text-[1.0625rem] leading-normal text-ink/85">{verdict.claim}</p>
             </div>

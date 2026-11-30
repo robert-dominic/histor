@@ -4,7 +4,7 @@
 // The theories lie as notes on the desk, under a still lamp. When the hold completes, the chosen note is
 // stamped "Chosen" (a rubber ink stamp, `stamp.hit`), and then the case closes.
 // Reduced motion: a plain confirm button instead of the hold, and the stamp simply appears.
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useInvestigation } from '@/app/InvestigationProvider';
 import DeskSurface from '@/features/board/DeskSurface';
@@ -63,16 +63,16 @@ export default function Verdict() {
       ref={rootRef}
       data-page="case"
       aria-labelledby="verdict-question"
-      className="relative isolate min-h-svh bg-night px-4 pt-[calc(var(--case-header)+2rem)] pb-16 text-night-ink lg:px-10 lg:pt-[calc(var(--case-header)+4rem)]"
+      className="relative isolate min-h-svh bg-night px-4 pt-[calc(var(--case-header)+2rem)] pb-20 text-night-ink lg:px-10 lg:pt-[calc(var(--case-header)+4rem)]"
     >
       <DeskSurface />
       {/* Above the lamp's shadow: the notes and the question stay fully readable. */}
       <div className="relative z-[21] mx-auto max-w-6xl">
-        <h2 id="verdict-question" className="font-voice text-[clamp(1.25rem,1rem+1vw,1.75rem)] text-night-ink">
+        <h2 id="verdict-question" className="font-voice text-[1.375rem] leading-snug md:text-[clamp(1.25rem,1rem+1vw,1.75rem)] text-night-ink">
           Which theory do you believe?
         </h2>
 
-        <div role="group" aria-labelledby="verdict-question" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
+        <div role="group" aria-labelledby="verdict-question" className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-3 lg:grid-cols-5 lg:gap-5">
           {caseData.theories.map(theory => {
             const chosen = choice === theory.id;
             const { rotate } = scatter(theory.id, 2.5, 0);
@@ -87,8 +87,8 @@ export default function Verdict() {
                 // A final choice hovered: a slow heartbeat, quickening the longer it lasts (dread pass, 7).
                 onPointerEnter={event => event.pointerType === 'mouse' && emitStoryEvent({ type: 'heartbeat', on: true })}
                 onPointerLeave={event => event.pointerType === 'mouse' && emitStoryEvent({ type: 'heartbeat', on: false })}
-                style={{ rotate: `${rotate}deg` }}
-                className={`desk-note relative flex flex-col gap-2 rounded-[2px] px-4 pt-6 pb-4 text-left text-ink shadow-lg shadow-black/60 outline-offset-4 transition-[scale,opacity] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brass active:scale-[0.97] ${
+                style={{ '--note-rotate': `${rotate}deg` } as CSSProperties}
+                className={`desk-note relative flex w-full min-h-16 flex-col gap-2 rounded-[2px] px-5 pt-7 pb-5 text-left md:[rotate:var(--note-rotate)] md:px-4 md:pt-6 md:pb-4 text-ink shadow-lg shadow-black/60 outline-offset-4 transition-[scale,opacity] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brass active:scale-[0.97] ${
                   chosen || choice === null ? '' : 'opacity-70 hover:opacity-100'
                 }`}
               >
@@ -100,14 +100,14 @@ export default function Verdict() {
                   className="pointer-events-none absolute inset-0 rounded-[2px] ring-4 ring-brass opacity-0 transition-opacity duration-(--motion-hover-duration) ease-(--motion-hover-ease) data-[on=true]:opacity-100"
                 />
                 <span aria-hidden="true" className="desk-pin absolute top-2 left-1/2 size-3 -translate-x-1/2 rounded-full" />
-                <span className="font-legend text-[1.375rem] leading-[1.05]">{theory.title}</span>
-                <span className="font-record text-[0.9375rem] leading-snug text-ink/85">{theory.claim}</span>
+                <span className="font-legend text-[1.625rem] leading-[1.05] md:text-[1.375rem]">{theory.title}</span>
+                <span className="font-record text-[1.0625rem] leading-snug text-ink/85 md:text-[0.9375rem]">{theory.claim}</span>
                 {/* The rubber stamp, pressed on when the case is closed. Hidden until then. */}
                 {chosen && (
                   <span
                     aria-hidden="true"
                     data-verdict="chosen"
-                    className="rubber-stamp pointer-events-none absolute -right-2 -bottom-3 bg-paper/70 text-[1.125rem]"
+                    className="rubber-stamp pointer-events-none absolute right-2 -bottom-3 bg-paper/70 md:-right-2 text-[1.125rem]"
                     style={{ opacity: 0 }}
                   >
                     Chosen

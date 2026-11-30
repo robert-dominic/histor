@@ -298,7 +298,7 @@ export default function VerdictReveal({ report, caseId, title, years, closedOn, 
           <label htmlFor="player-name" className="font-voice text-[1rem] tracking-[0.14em] text-night-ink uppercase">
             Sign your name
           </label>
-          <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+          <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:gap-x-5">
             <input
               id="player-name"
               type="text"
@@ -313,7 +313,7 @@ export default function VerdictReveal({ report, caseId, title, years, closedOn, 
               maxLength={PLAYER_NAME_MAX}
               autoComplete="name"
               spellCheck={false}
-              className="min-h-12 min-w-[12rem] flex-1 border-0 border-b-2 border-night-ink/70 bg-night/40 px-2 font-legend text-[1.75rem] text-night-ink placeholder:font-voice placeholder:text-[1.0625rem] placeholder:text-night-ink/55 focus-visible:border-brass focus-visible:outline-none"
+              className="min-h-12 w-full min-w-[12rem] flex-1 border-0 border-b-2 border-night-ink/70 bg-night/40 px-2 font-legend text-[1.75rem] text-night-ink placeholder:font-voice placeholder:text-[1.0625rem] placeholder:text-night-ink/55 focus-visible:border-brass focus-visible:outline-none"
             />
           </div>
         </div>
