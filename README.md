@@ -39,7 +39,7 @@ A dark screen, a few facts, and the question that started it all.
 ### 3. The story
 A narrated telling in plain language. The words light up as the narrator reads them. Every case follows the same seven beats: the hook, the people, the journey, the discovery, what doesn't add up, how the legend grew, and the hand-off to you.
 
-<img src="docs/readme/story.png" alt="A narrated chapter with the moving highlight" width="100%">
+<img src="docs/readme/story.png" alt="A narrated chapter" width="100%">
 
 ### 4. The desk
 Every claim ever made about the case, as a case file on the floor. Open one to read what it is, who said it and when, how solid it is, and which theories it could support. Then pin it to the theory you believe.

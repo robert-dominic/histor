@@ -187,10 +187,6 @@ Each case sets its own accent, texture, video and sounds in its folder (`theme.c
 - The legend intro's video keeps its visible "Illustration" label and credit line.
 - Never AI-generate real people. Real people appear only in real photos or period portraits.
 
-## The moving highlight (narration)
-
-While a step's clip plays in "Play the story", the words of that step light up one after another in time with the voice (`voice-highlight.ts`, `src/lib/voice-timing.ts`). Each word's start is estimated from the clip's length, weighted by word length, with a small extra gap at commas and a larger one at full stops. The word being spoken is lit warm (`brass` on a soft brass wash); the words before it are a little dimmed (`night-ink` mixed toward `night`); both stay above 4.5:1. It uses the CSS Custom Highlight API (`::highlight(voice-now)`, `::highlight(voice-read)` in `effects.css`), so the text and its portal triggers are untouched; a browser without it has no highlight. Off under reduced motion (nothing plays itself there). A chapter's title is written by the pen, not highlighted.
-
 ## Dread (dread pass)
 
 **Facts are solid, legends are ghosts, and the past is watching you judge it.** Every scare has a purpose tied to that. Quiet beats loud, rare beats constant, no gore. There is exactly **one** jump scare in the whole app. Every piece has a reduced-motion version (static or off), and all of it is cheap: transforms, opacity, SVG and small textures, with no loop running when nothing is happening (timers only).

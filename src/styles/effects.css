@@ -1144,13 +1144,3 @@ html[data-landing-stage='held'] {
   mix-blend-mode: multiply;
   opacity: 0.4;
 }
-
-/* The moving highlight (narration): the word being spoken is lit warm, the words before it a little dimmed. Off under
-   reduced motion (the highlight is never started there). Both stay above 4.5:1 on the night. */
-::highlight(voice-now) {
-  color: var(--color-brass);
-  background-color: color-mix(in srgb, var(--color-brass) 16%, transparent);
-}
-::highlight(voice-read) {
-  color: color-mix(in srgb, var(--color-night-ink) 68%, var(--color-night));
-}

@@ -4,14 +4,12 @@
 // that scrolls, or a grab of the scrollbar pauses it. Space plays and pauses. One animation frame loop runs only while
 // it plays; nothing runs when it is paused. Position is written with `jumpToY`, so the smooth scroller follows.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { startVoiceHighlight } from '@/features/story/voice-highlight';
 import { tween } from '@/lib/motion';
 import { jumpToY, scrollToY } from '@/lib/smooth-scroll';
 import type { Narrator } from '@/lib/sound/narration';
 import { NARRATION } from '@/lib/sound/levels';
-import { readingSeconds } from '@/lib/voice-timing';
 import { setStoryReading } from '@/lib/story-reading';
-import { SCROLL_PACE } from '@/lib/story-pages';
+import { SCROLL_PACE, readingSeconds } from '@/lib/story-pages';
 
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']);
 
@@ -19,8 +17,6 @@ const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home
 export interface VoiceUnit {
   element: HTMLElement;
   src: string | null;
-  /** Its words light up in time with the voice (a step; not a title). */
-  highlight: boolean;
 }
 
 /** The voice leading the story: units in reading order, and the narrator that speaks them. */
@@ -63,7 +59,6 @@ export function useScrollPlayer(
   const voiceRef = useRef(voice);
   /** The voiced run now going (a new number for each; 0 when none). */
   const run = useRef(0);
-  const stopHighlight = useRef<() => void>(() => undefined);
   useEffect(() => {
     stopRef.current = stopAt;
     endRef.current = onEnd;
@@ -76,7 +71,6 @@ export function useScrollPlayer(
     if (run.current !== 0) {
       // The voice goes quiet with the page; playing again begins the step again.
       run.current = 0;
-      stopHighlight.current();
       voiceRef.current?.narrator.stop();
     }
     setPlaying(false);
@@ -121,11 +115,7 @@ export function useScrollPlayer(
         if (unit.src !== null) {
           const done = lead.narrator.play(unit.src);
           spoken = lead.narrator.current(unit.src) !== null;
-          if (spoken && unit.highlight) {
-            stopHighlight.current = startVoiceHighlight(unit.element, lead.narrator);
-          }
           await done;
-          stopHighlight.current();
         }
         if (!alive()) {
           return;
@@ -226,7 +216,6 @@ export function useScrollPlayer(
       cancelAnimationFrame(frame.current);
       if (run.current !== 0) {
         run.current = 0;
-        stopHighlight.current();
         voiceRef.current?.narrator.stop();
       }
     },

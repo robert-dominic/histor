@@ -28,7 +28,7 @@ function fakeLead() {
   const unit = (src: string, top: number) => {
     const element = document.createElement('div');
     element.getBoundingClientRect = () => ({ top }) as DOMRect;
-    return { element, src, highlight: false };
+    return { element, src };
   };
   const lead = { narrator, units: () => [unit('a', 500), unit('b', 900)] } as unknown as VoiceLead;
   return { lead, played, ends, narrator };

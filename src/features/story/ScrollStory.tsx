@@ -148,7 +148,6 @@ export default function ScrollStory({
               [...(rootRef.current?.querySelectorAll<HTMLElement>('[data-voice-unit]') ?? [])].map<VoiceUnit>(element => ({
                 element,
                 src: element.dataset.voiceSrc ?? null,
-                highlight: element.dataset.voiceUnit === 'step',
               })),
           }
         : undefined,
