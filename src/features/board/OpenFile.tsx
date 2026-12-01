@@ -459,8 +459,14 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
           timeline.to(shift, { x: 0, ...tween("paper.move") }, travel);
           lead = travel + swing;
         } else {
+          // The page's counter-turn (rotateY 180) exists only on a laptop, so only a laptop's cover may stay turned.
+          // On a phone the cover never turns: the page stays on its front face, reading normally.
           if (cover !== null) {
-            gsap.set(cover, { rotateY: COVER_OPEN });
+            if (window.matchMedia(DESKTOP_QUERY).matches) {
+              gsap.set(cover, { rotateY: COVER_OPEN });
+            } else {
+              gsap.set(cover, { clearProps: "transform" });
+            }
           }
           timeline.fromTo(
             folder,
@@ -890,7 +896,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
               <div
                 data-page-side="left"
                 data-lenis-prevent
-                className="reader-folder relative flex flex-col rounded-[3px] p-3 shadow-[0_8px_30px] shadow-black/60 sm:p-5 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:p-6 lg:[backface-visibility:hidden] lg:[transform:rotateY(180deg)]"
+                className="reader-folder relative flex flex-col rounded-[3px] p-3 shadow-[0_8px_30px] shadow-black/60 sm:p-5 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:p-6 [backface-visibility:hidden] lg:[transform:rotateY(180deg)]"
               >
                 <FileDocument
                   evidence={evidence}

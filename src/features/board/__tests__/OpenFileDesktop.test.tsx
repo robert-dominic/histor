@@ -163,3 +163,31 @@ describe('closing a file', () => {
   });
 
 });
+
+describe('the open file on a phone', () => {
+  test('the page is never mirrored: no rotation or negative scale on the cover or the page', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: query.includes('prefers-reduced-motion: no-preference'),
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(() => false),
+      }))
+    );
+    renderAt(`${BASE}/files/e-lifeboat`);
+    gsap.globalTimeline.progress(1);
+    const cover = document.querySelector('[data-file="cover"]') as HTMLElement;
+    const page = document.querySelector('[data-page-side="left"]') as HTMLElement;
+    for (const el of [cover, page]) {
+      expect(Number(gsap.getProperty(el, 'rotationY')) || 0).toBe(0);
+      expect(Number(gsap.getProperty(el, 'rotation')) || 0).toBe(0);
+      expect(Number(gsap.getProperty(el, 'scaleX'))).toBeGreaterThan(0);
+      expect(el.style.transform).not.toMatch(/rotateY\(-?180|scaleX\(-/);
+    }
+  });
+});
