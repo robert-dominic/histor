@@ -22,7 +22,6 @@ import { caseRank } from '@/lib/case-rank';
 import { useStoryMusic } from '@/features/story/use-story-music';
 import { RESULT_MUSIC_VOLUME, storyPlaylist } from '@/lib/story-music';
 import { loadPlayerName } from '@/lib/player-name';
-import { downloadReportPdf } from '@/lib/report-pdf';
 import { MOTION, MOTION_QUERIES, STEP, stampHit, tween } from '@/lib/motion';
 import { dayAsDate, loadClosedOn } from '@/lib/closed-on';
 
@@ -119,13 +118,16 @@ export default function Report() {
         fresh={fresh}
         onNarrow={setNarrow}
         onDone={revealDone}
-        onDownloadPdf={() =>
-          setPdfNote(
-            downloadReportPdf({ caseData, report, rank: caseRank(report), name: loadPlayerName(), date: dayAsDate(closedOn) })
-              ? ''
-              : 'This browser cannot save the PDF.'
-          )
-        }
+        onDownloadPdf={() => {
+          // The PDF writer loads only when the reader asks for the PDF.
+          void import('@/lib/report-pdf').then(({ downloadReportPdf }) =>
+            setPdfNote(
+              downloadReportPdf({ caseData, report, rank: caseRank(report), name: loadPlayerName(), date: dayAsDate(closedOn) })
+                ? ''
+                : 'This browser cannot save the PDF.'
+            )
+          );
+        }}
       />
       )}
       <article ref={reportRef} hidden={!revealed} data-report="article" className="desk-typed-paper relative z-[21] mx-auto flex max-w-3xl flex-col lg:max-w-6xl gap-8 rounded-[2px] px-5 pt-8 pb-8 text-ink sm:px-10 sm:pt-10">

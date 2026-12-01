@@ -25,10 +25,19 @@
     <meta name="twitter:image" content="https://histor.space/og-default.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- The fonts load without blocking the first paint (display=swap); the plain link is the no-script fallback. -->
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@400;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Caveat:wght@500&display=swap"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@400;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Caveat:wght@500&display=swap"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

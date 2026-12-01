@@ -1,23 +1,31 @@
 // src/App.tsx
 // The router: the home page, one page per case and its investigation, and a fallback for any other address.
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import CaseInvestigation from '@/app/CaseInvestigation';
 import SmoothScroll from '@/app/SmoothScroll';
-import CaseFile from '@/features/board/CaseFile';
-import Desk from '@/features/board/Desk';
-import Report from '@/features/verdict/Report';
-import Verdict from '@/features/verdict/Verdict';
-import Case from '@/pages/Case';
 import Home from '@/pages/Home';
 import ScrollToTop from '@/app/ScrollToTop';
-import Credits from '@/pages/Credits';
-import Sources from '@/pages/Sources';
+import { lazyRoute, preloadRoutes } from '@/app/lazy-route';
 import DevSound from '@/pages/DevSound';
 import NotFound from '@/pages/NotFound';
-import SharedResult from '@/pages/SharedResult';
 import { startSound } from '@/lib/sound';
 import EyeWatcher from '@/features/dread/EyeWatcher';
+
+// Everything but the landing page loads when its route is first visited.
+const CaseInvestigation = lazyRoute(() => import('@/app/CaseInvestigation'));
+const CaseFile = lazyRoute(() => import('@/features/board/CaseFile'));
+const Desk = lazyRoute(() => import('@/features/board/Desk'));
+const Report = lazyRoute(() => import('@/features/verdict/Report'));
+const Verdict = lazyRoute(() => import('@/features/verdict/Verdict'));
+const Case = lazyRoute(() => import('@/pages/Case'));
+const Credits = lazyRoute(() => import('@/pages/Credits'));
+const Sources = lazyRoute(() => import('@/pages/Sources'));
+const SharedResult = lazyRoute(() => import('@/pages/SharedResult'));
+
+// Under test every page is loaded up front, so the router renders synchronously as it always has.
+if (import.meta.env.MODE === 'test') {
+  await preloadRoutes();
+}
 
 export default function App() {
   // The sound listens from the start, and sounds only after the first gesture (src/lib/sound).
@@ -29,6 +37,7 @@ export default function App() {
       <BrowserRouter>
         {/* Every page starts at its top (quick fixes, 2). */}
         <ScrollToTop />
+        <Suspense fallback={null}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/case/:id" element={<Case />} />
@@ -51,6 +60,7 @@ export default function App() {
           {import.meta.env.DEV && <Route path="/dev/sound" element={<DevSound />} />}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
       </BrowserRouter>
     </SmoothScroll>
   );

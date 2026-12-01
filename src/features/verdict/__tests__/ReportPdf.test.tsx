@@ -2,7 +2,7 @@
 // src/features/verdict/__tests__/ReportPdf.test.tsx
 // The report's PDF button (review-fixes brief, 12): under the report, it saves histor-{caseId}-report.pdf, made in
 // the browser (src/lib/report-pdf.ts). Nothing is sent anywhere.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import { describe, expect, test } from 'vitest';
 import App from '@/App';
@@ -32,7 +32,8 @@ describe('the report PDF (review-fixes 12)', () => {
     window.history.pushState({}, '', `/case/${maryCeleste.id}/report`);
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Download your case report (PDF)' }));
-    expect(names).toEqual([`histor-${maryCeleste.id}-report.pdf`]);
+    // The PDF writer loads on the click (a dynamic import), so the file comes a moment later.
+    await waitFor(() => expect(names).toEqual([`histor-${maryCeleste.id}-report.pdf`]));
     const blob = (create.mock.calls[0] as unknown as [Blob])[0];
     expect(blob.type).toBe('application/pdf');
     click.mockRestore();
