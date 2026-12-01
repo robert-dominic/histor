@@ -9,14 +9,13 @@ import gsap from 'gsap';
 import { Link } from 'react-router-dom';
 import { scatter } from '@/lib/desk';
 import { QUICK_OUT, MOTION_QUERIES, tween } from '@/lib/motion';
+import { firstSentence } from '@/lib/parse-refs';
 import type { Evidence } from '@/types/case';
 import { InvestigationContext } from '@/app/InvestigationProvider';
 
-/** The first sentence of "What it is": the slip's one-line summary. */
+/** The first sentence of "What it is", as plain words: the slip's one-line summary. */
 export function summaryOf(evidence: Evidence): string {
-  const text = (evidence.detail[0] ?? '').trim();
-  const end = text.search(/[.!?](\s|$)/);
-  return end === -1 ? text : text.slice(0, end + 1);
+  return firstSentence(evidence.detail[0] ?? '');
 }
 
 interface HangingTabProps {

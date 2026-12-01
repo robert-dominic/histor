@@ -95,3 +95,27 @@ export function serializeSegments(segments: readonly Segment[]): string {
   for (const seg of segments) s += seg.kind === 'text' ? seg.text : seg.raw;
   return s;
 }
+
+/** The text as plain words: every {{ref:id|label}} read as its label, and inline asterisks dropped. */
+export function plainText(input: string): string {
+  return parseRefs(input)
+    .map(segment => (segment.kind === 'text' ? segment.text : segment.label))
+    .join('')
+    .replace(/\*\*([^*]+)\*\*|\*([^*]+)\*/g, (_all, bold: string | undefined, italic: string | undefined) => bold ?? italic ?? '');
+}
+
+/** Words that end in a full stop without ending a sentence. */
+const ABBREVIATION = /(?:\b(?:Capt|Cap|Col|Dr|Mr|Mrs|Ms|St|Mt|Jr|Sr|No|Lt|Gen|Gov|vs|approx|c|etc)|\b[A-Z])\.$/;
+
+/** The first sentence of a text, as plain words (refs read as their labels): never a cut-off fragment. */
+export function firstSentence(input: string): string {
+  const text = plainText(input).replace(/\s+/g, ' ').trim();
+  const stop = /[.!?]+(?=\s|$)/g;
+  for (let match = stop.exec(text); match !== null; match = stop.exec(text)) {
+    const end = match.index + match[0].length;
+    if (!ABBREVIATION.test(text.slice(0, end))) {
+      return text.slice(0, end);
+    }
+  }
+  return text;
+}
