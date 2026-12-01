@@ -18,7 +18,7 @@ const SWIPE_MIN = 40;
 
 export default function FadeBook({ items, start, landscape, pageWidth, pageHeight, renderItem, onShow, driver }: BookProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const spreads = useMemo(() => volumeSpreads(items.length, { covers: false, landscape }), [items.length, landscape]);
+  const spreads = useMemo(() => volumeSpreads(items.length, { cover: false, landscape }), [items.length, landscape]);
   const [place, setPlace] = useState({ items, spread: spreadOf(spreads, start) });
   // Cut again (a resize): open where the reader was, as the parent says.
   const spread = place.items === items ? place.spread : spreadOf(spreads, start);

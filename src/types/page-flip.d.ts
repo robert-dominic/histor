@@ -41,6 +41,18 @@ declare module 'page-flip' {
     finishAnimation(): void;
   }
 
+  /** The book's turning logic. Its two methods are what every turn in code, and a swipe, goes through. */
+  export interface PageFlipController {
+    flipNext(corner: FlipCorner): void;
+    flipPrev(corner: FlipCorner): void;
+  }
+
+  export interface PageFlipPage {
+    /** 'hard' turns like a board, 'soft' curls like paper. */
+    setDensity(density: 'soft' | 'hard'): void;
+    getDensity(): 'soft' | 'hard';
+  }
+
   export class PageFlip {
     constructor(block: HTMLElement, setting: Partial<FlipSetting>);
     loadFromHTML(items: HTMLElement[]): void;
@@ -64,5 +76,7 @@ declare module 'page-flip' {
     getOrientation(): Orientation;
     getSettings(): FlipSetting;
     getRender(): PageFlipRender;
+    getFlipController(): PageFlipController;
+    getPage(index: number): PageFlipPage;
   }
 }

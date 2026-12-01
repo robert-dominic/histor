@@ -2,13 +2,14 @@
 // The legends' bound volume, as data. Pure: no DOM, so the cutting rules can be tested on their own.
 //
 // The paper pages are cut by what really fits (`fits`, measured at the page's real size by volume-measure.ts): the title
-// page, the contents (on as many pages as it needs), then each legend from a new page. A legend's text breaks at
+// page, the contents (on as many pages as it needs), each legend from a new page, and the end page. A legend's text breaks at
 // paragraph ends, then sentence ends, then between words, never inside a word. Its record follows its last paragraph,
 // on the same page or, if there is no room, the next one.
 //
-// The book's items are what the page-turner holds: the leather cover, the paper pages, a blank endpaper where the count
-// would leave the back board facing a page, and the back cover. Its spreads follow StPageFlip's own rule with a cover:
-// the cover alone, then pairs, then the back cover alone (landscape), or one item at a time (portrait).
+// The book's items are what the page-turner holds: the leather cover (a phone's closed book only), then the paper
+// pages. The end page is the last item: there is no blank endpaper and no back cover to turn into. Its spreads follow
+// StPageFlip's own rule: with a cover, the cover alone, then pairs; without, pairs from the title page (landscape); or
+// one item at a time (portrait). An odd page count leaves the end page alone on the left.
 
 import type { CaseLegend } from '@/types/case';
 
@@ -30,7 +31,9 @@ export type VolumePage =
       fragments: LegendFragment[];
       /** The record's stamp and slip close this page. */
       record: boolean;
-    };
+    }
+  /** The last page: the legends end here, and the record is in the case files. */
+  | { kind: 'end' };
 
 /** Does this page's content fit one page? */
 export type PageFits = (page: VolumePage) => boolean;
@@ -75,7 +78,7 @@ function firstWord(text: string): { head: string; restAt: number } {
   return match === null ? { head: text, restAt: text.length } : { head: text.slice(0, match.index), restAt: match.index + match[0].length };
 }
 
-/** Cuts the volume's paper pages. At least the title page and one contents page; every legend from a new page. */
+/** Cuts the volume's paper pages: the title page, the contents, every legend from a new page, and the end page. */
 export function paginateVolume(legends: readonly CaseLegend[], fits: PageFits): VolumePage[] {
   const pages: VolumePage[] = [{ kind: 'title' }];
 
@@ -137,32 +140,22 @@ export function paginateVolume(legends: readonly CaseLegend[], fits: PageFits): 
     pages.push(page);
   });
 
+  pages.push({ kind: 'end' });
   return pages;
 }
 
 // ---- The book: items and spreads
 
-export type VolumeItem =
-  | { kind: 'cover' }
-  | { kind: 'back' }
-  | { kind: 'blank' }
-  | { kind: 'paper'; page: VolumePage; /** The printed page number, from 1. */ number: number };
+export type VolumeItem = { kind: 'cover' } | { kind: 'paper'; page: VolumePage; /** The printed page number, from 1. */ number: number };
 
-/**
- * The items the book holds. With `covers`, the leather cover comes first and the back cover last. In a two-page
- * spread (`landscape`) the paper count is made even with a blank endpaper, so the back cover lies alone and the title
- * page faces the contents.
- */
-export function volumeItems(pages: readonly VolumePage[], { covers, landscape }: { covers: boolean; landscape: boolean }): VolumeItem[] {
+/** The items the book holds: the paper pages, after the leather cover when the book starts closed (`cover`). */
+export function volumeItems(pages: readonly VolumePage[], { cover }: { cover: boolean }): VolumeItem[] {
   const paper: VolumeItem[] = pages.map((page, index) => ({ kind: 'paper', page, number: index + 1 }));
-  if (landscape && paper.length % 2 === 1) {
-    paper.push({ kind: 'blank' });
-  }
-  return covers ? [{ kind: 'cover' }, ...paper, { kind: 'back' }] : paper;
+  return cover ? [{ kind: 'cover' }, ...paper] : paper;
 }
 
 /** The spreads, as item indices: StPageFlip's rule with a cover, or plain pairs without one. */
-export function volumeSpreads(count: number, { covers, landscape }: { covers: boolean; landscape: boolean }): number[][] {
+export function volumeSpreads(count: number, { cover: covers, landscape }: { cover: boolean; landscape: boolean }): number[][] {
   if (!landscape) {
     return Array.from({ length: count }, (_, index) => [index]);
   }
@@ -200,6 +193,15 @@ export function contentsPage(pages: readonly VolumePage[]): number {
   return found === -1 ? 0 : found;
 }
 
+/** How many quick turns a jump of `spreads` spreads takes: one for a short jump, three or four for a long one. */
+export function riffleTurns(spreads: number): number {
+  const distance = Math.abs(spreads);
+  if (distance === 0) {
+    return 0;
+  }
+  return distance <= 2 ? 1 : Math.min(4, distance);
+}
+
 /** "Page 5 of 24", "Pages 4–5 of 24", or "The cover" where no paper page shows. */
 export function pageLabel(items: readonly VolumeItem[], spread: readonly number[], total: number): string {
   const numbers = spread.flatMap(index => {
@@ -207,22 +209,25 @@ export function pageLabel(items: readonly VolumeItem[], spread: readonly number[
     return item?.kind === 'paper' ? [item.number] : [];
   });
   if (numbers.length === 0) {
-    return items[spread[0]]?.kind === 'back' ? 'The back cover' : 'The cover';
+    return 'The cover';
   }
   return numbers.length === 1 ? `Page ${numbers[0]} of ${total}` : `Pages ${numbers[0]}–${numbers[numbers.length - 1]} of ${total}`;
 }
 
 // ---- Keeping the reader's place when the pages are cut again (a resize, the fonts arriving)
 
-export type VolumeAnchor = { kind: 'cover' } | { kind: 'back' } | { kind: 'page'; page: number } | { kind: 'legend'; legend: number; paragraph: number; offset: number };
+export type VolumeAnchor = { kind: 'cover' } | { kind: 'end' } | { kind: 'page'; page: number } | { kind: 'legend'; legend: number; paragraph: number; offset: number };
 
 /** What the reader is looking at: the first paper page of the spread, as a place in the text. */
 export function anchorOf(items: readonly VolumeItem[], spread: readonly number[]): VolumeAnchor {
   const paper = spread.map(index => items[index]).find(item => item?.kind === 'paper');
   if (paper === undefined || paper.kind !== 'paper') {
-    return items[spread[0]]?.kind === 'back' ? { kind: 'back' } : { kind: 'cover' };
+    return { kind: 'cover' };
   }
   const page = paper.page;
+  if (page.kind === 'end') {
+    return { kind: 'end' };
+  }
   if (page.kind !== 'legend') {
     return { kind: 'page', page: paper.number - 1 };
   }
@@ -232,14 +237,17 @@ export function anchorOf(items: readonly VolumeItem[], spread: readonly number[]
     : { kind: 'legend', legend: page.legend, paragraph: page.head ? 0 : first.paragraph, offset: page.head ? 0 : first.start };
 }
 
-/** The paper page index that holds `anchor` in a new cut of the pages; -1 for the covers. */
+/** The paper page index that holds `anchor` in a new cut of the pages; -1 for the cover. */
 export function pageOfAnchor(pages: readonly VolumePage[], anchor: VolumeAnchor): number {
-  if (anchor.kind === 'cover' || anchor.kind === 'back') {
+  if (anchor.kind === 'cover') {
     return -1;
+  }
+  if (anchor.kind === 'end') {
+    return pages.length - 1;
   }
   if (anchor.kind === 'page') {
     const old = pages[anchor.page];
-    return old !== undefined && old.kind !== 'legend' ? anchor.page : contentsPage(pages);
+    return old !== undefined && (old.kind === 'title' || old.kind === 'contents') ? anchor.page : contentsPage(pages);
   }
   let found = legendStartPage(pages, anchor.legend);
   pages.forEach((page, index) => {
@@ -266,12 +274,16 @@ export const VOLUME_FRAME = {
   pageRatio: 0.7,
   /** The leather board showing around the pages, in px. */
   edge: { desktop: 9, phone: 5 },
-  /** The control bar under the book and the gap above it, in px. */
+  /** The control bar under the book and the gap above it, in px. A phone's bar takes two rows: the buttons, then the
+   * page count. */
   controls: 52,
+  phoneControls: 72,
   /** The case header: 2.75rem from 1024px, 2rem below (index.css `--case-header`). */
   header: { wide: 44, narrow: 32 },
-  /** The margin around the book on a phone, in px. */
-  phoneMargin: 10,
+  /** The clear margin around the book on a phone, in px: at each side, under the header and above the control bar. */
+  phoneMargin: 16,
+  /** A phone's row under the book for "Tap the cover to open.", and the gap above it, in px. */
+  phoneHint: 32,
   /** Below this width the book shows one page at a time. */
   phoneBelow: 768,
 } as const;
@@ -290,7 +302,7 @@ export function volumeSize(width: number, height: number): VolumeSize {
   if (phone) {
     const edge = VOLUME_FRAME.edge.phone;
     const pageWidth = Math.max(160, Math.floor(width - 2 * (VOLUME_FRAME.phoneMargin + edge)));
-    const pageHeight = Math.max(240, Math.floor(height - header - VOLUME_FRAME.controls - 2 * (VOLUME_FRAME.phoneMargin + edge)));
+    const pageHeight = Math.max(240, Math.floor(height - header - VOLUME_FRAME.phoneHint - VOLUME_FRAME.phoneControls - 2 * (VOLUME_FRAME.phoneMargin + edge)));
     return { phone, pageWidth, pageHeight, edge };
   }
   const edge = VOLUME_FRAME.edge.desktop;

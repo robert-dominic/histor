@@ -20,7 +20,14 @@
   --color-rust-night: #d0574a; /* stamps and warnings on dark backgrounds: 4.58:1 on night */
   --color-record: #2b4767; /* record status: official ink */
   --color-brass: #c49a5a; /* the one warm accent: highlights, focus, small fittings */
-  --color-oxblood: #4a1714; /* the legends volume's leather binding; brass on it reads at 6:1 */
+  /* The legends volume (features/legends): dark, worn leather with faded brass, and lamp-lit paper with softer ink.
+     The paper is measured as the page draws it (80% paper over the newsprint texture, then the lamp's falloff). */
+  --color-leather: #2b1f19; /* the binding, near black-brown; its edges a little darker */
+  --color-leather-brass: #8a7448; /* the cover's title, rules and corners: 3.56:1 on the leather, 3.18:1 on its lightest scuff (large display text) */
+  --color-volume-paper: #c9ba98; /* the pages under the desk lamp: warmer and dimmer than paper */
+  --color-volume-ink: #2e261d; /* titles, page numbers, running head and the record's slip: softer than ink; 6.56:1 or more, 4.92:1 at 85% */
+  --color-volume-ghost: #313a3e; /* the legends' text on the volume's paper (ghost-ink reads 3.43:1 there): 5.12:1 at the darkest pixel, 5.94:1 typically */
+  --color-volume-rust: #6e2116; /* the stamps on the volume's paper: 4.89:1 at the darkest pixel */
   /* The theories on the desk: slate cards, like the ship's log slate, written in chalk. 9.4:1. */
   --color-slate: #2f3a3f; /* a theory card on the desktop desk */
   --color-chalk: #ece6d6; /* writing on slate */

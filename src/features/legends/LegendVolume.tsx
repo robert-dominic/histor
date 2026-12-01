@@ -1,14 +1,17 @@
 // src/features/legends/LegendVolume.tsx
-// The legends of a case, bound as one volume of old newspapers lying open on the desk: an oxblood leather binding
-// with brass corners, two pages side by side (one on a phone), and nothing on the page tilted or scrolling. A case
+// The legends of a case, bound as one volume of old newspapers lying on the desk: a dark, worn leather binding with
+// faded brass corners, two pages side by side (one on a phone), and nothing on the page tilted or scrolling. A case
 // with no legends sends the reader back to its story.
 //
 // The pages are cut by measuring (volume-measure.ts) at the page's real size, again on a resize and when the fonts
-// arrive, and the reader keeps their place. The cover turns open once on arrival; `?legend=<id>` opens straight at a
-// legend. Turning is StPageFlip's curl (FlipBook), or a short fade under reduced motion (FadeBook).
+// arrive, and the reader keeps their place. On a laptop the book is already open at the title page and the contents;
+// on a phone it starts closed on its cover ("Tap the cover to open."). `?legend=<id>` turns to that legend once the
+// book is there. The last page is the end page, and nothing turns past it. Turning is StPageFlip's curl (FlipBook),
+// or a short fade under reduced motion (FadeBook).
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Navigate, useParams, useSearchParams } from 'react-router-dom';
+import gsap from 'gsap';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getCaseById } from '@/cases';
 import CaseHeader from '@/components/CaseHeader';
 import DeskSurface from '@/features/board/DeskSurface';
@@ -37,15 +40,16 @@ import {
   type VolumeItem,
   type VolumePage,
 } from '@/lib/legend-volume';
-import { MOTION } from '@/lib/motion';
+import { STEP } from '@/lib/motion';
 import { emitStoryEvent } from '@/lib/story-events';
 import { storyPlaylist } from '@/lib/story-music';
+import { VOLUME_COPY } from '@/lib/ui-copy';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
 import type { Case, CaseLegend } from '@/types/case';
 
 /** How long a resize must settle before the pages are cut again, in ms. */
 const RESIZE_SETTLE = 150;
-/** The longest the closed book waits for the fonts before opening anyway, in ms. */
+/** The longest the book waits for the fonts before it is drawn anyway, in ms. */
 const FONTS_WAIT = 1500;
 
 function useViewport(): { width: number; height: number } {
@@ -94,7 +98,7 @@ interface Book {
   pages: readonly VolumePage[];
   spreads: readonly number[][];
   legends: readonly CaseLegend[];
-  covers: boolean;
+  cover: boolean;
 }
 
 /** Where the reader is, as an item, a place in the text, and how far each legend's record has got. */
@@ -106,12 +110,9 @@ interface Place {
 }
 
 /** The item that holds `anchor` in this cut of the book. */
-function itemOfAnchor(anchor: VolumeAnchor, { items, pages, covers }: Book): number {
+function itemOfAnchor(anchor: VolumeAnchor, { items, pages, cover }: Book): number {
   if (anchor.kind === 'cover') {
-    return covers ? 0 : itemOfPage(items, 0);
-  }
-  if (anchor.kind === 'back') {
-    return covers ? items.length - 1 : itemOfPage(items, pages.length - 1);
+    return cover ? 0 : itemOfPage(items, 0);
   }
   return itemOfPage(items, pageOfAnchor(pages, anchor));
 }
@@ -172,9 +173,12 @@ function Volume({ caseData, legends }: { caseData: Case; legends: readonly CaseL
   const size = volumeSize(viewport.width, viewport.height);
   const landscape = !size.phone;
   const reduced = useReducedMotion();
-  const covers = !reduced;
+  // Only a phone's book starts closed, and only with full motion (reduced motion has no cover to turn).
+  const cover = !reduced && size.phone;
   const fonts = useFonts();
   const title = volumeTitle(caseData.title);
+  const navigate = useNavigate();
+  const onBackToFiles = useCallback(() => navigate(`/case/${caseData.id}/files`), [navigate, caseData.id]);
 
   // ---- Cutting the pages: the room a page's text has, read from an invisible page at the real size.
   const probeRef = useRef<HTMLDivElement>(null);
@@ -197,17 +201,16 @@ function Volume({ caseData, legends }: { caseData: Case; legends: readonly CaseL
     [legends, measured, room, size.phone, size.pageWidth, fonts.tick]
   );
   const pages = useMemo(() => JSON.parse(cutKey) as VolumePage[], [cutKey]);
-  const items = useMemo(() => volumeItems(pages, { covers, landscape }), [pages, covers, landscape]);
-  const spreads = useMemo(() => volumeSpreads(items.length, { covers, landscape }), [items.length, covers, landscape]);
+  const items = useMemo(() => volumeItems(pages, { cover }), [pages, cover]);
+  const spreads = useMemo(() => volumeSpreads(items.length, { cover, landscape }), [items.length, cover, landscape]);
   const legendNumbers = useMemo(() => legends.map((_, index) => legendStartPage(pages, index) + 1), [legends, pages]);
 
-  // ---- The reader's place, kept as a place in the text so a new cut opens at the same words. A deep link opens at its
-  // legend; a first arrival opens at the closed cover. Each arrival also starts the records it brings into view.
+  // ---- The reader's place, kept as a place in the text so a new cut opens at the same words. A first arrival opens at
+  // the title page (a phone: at the closed cover); a deep link opens at the title page and then turns to its legend.
+  // Each arrival also starts the records it brings into view.
   const deepLegend = legends.findIndex(legend => legend.id === params.get('legend'));
-  const book = { items, pages, spreads, legends, covers };
-  const [place, setPlace] = useState<Place>(() =>
-    arrive(null, book, itemOfAnchor(deepLegend >= 0 ? { kind: 'legend', legend: deepLegend, paragraph: 0, offset: 0 } : covers ? { kind: 'cover' } : { kind: 'page', page: 0 }, book))
-  );
+  const book = { items, pages, spreads, legends, cover };
+  const [place, setPlace] = useState<Place>(() => arrive(null, book, itemOfAnchor(cover && deepLegend < 0 ? { kind: 'cover' } : { kind: 'page', page: 0 }, book)));
   let current = place;
   if (place.items !== items) {
     // Cut again: the same words, in the new pages.
@@ -218,14 +221,11 @@ function Volume({ caseData, legends }: { caseData: Case; legends: readonly CaseL
   const spreadIndex = spreadOf(spreads, current.index);
   const shown = spreads[spreadIndex] ?? [];
   const onShow = useCallback(
-    (index: number) => setPlace(before => (before.items === items && before.index === index ? before : arrive(before, { items, pages, spreads, legends, covers }, index))),
-    [items, pages, spreads, legends, covers]
+    (index: number) => setPlace(before => (before.items === items && before.index === index ? before : arrive(before, { items, pages, spreads, legends, cover }, index))),
+    [items, pages, spreads, legends, cover]
   );
 
   const [turning, setTurning] = useState(false);
-  const [introDone, setIntroDone] = useState(false);
-  const intro = covers && deepLegend < 0 && !introDone;
-  const onIntroDone = useCallback(() => setIntroDone(true), []);
 
   const records = current.records;
   const recordState = useCallback((legendId: string): RecordState => records[legendId] ?? 'waiting', [records]);
@@ -238,6 +238,24 @@ function Volume({ caseData, legends }: { caseData: Case; legends: readonly CaseL
   const driver = useRef<BookDriver | null>(null);
   const openLegend = useCallback((legend: number) => driver.current?.go(itemOfPage(items, legendStartPage(pages, legend))), [items, pages]);
   const openContents = () => driver.current?.go(itemOfPage(items, contentsPage(pages)));
+
+  // A deep link: a breath on the open book, then the turn (or the riffle) to its legend. Read when it fires, so a new
+  // cut in the meantime (the fonts arriving) still lands on the right page.
+  const openLegendRef = useRef(openLegend);
+  useEffect(() => {
+    openLegendRef.current = openLegend;
+  });
+  const deepDone = useRef(false);
+  useEffect(() => {
+    if (!fonts.ready || deepLegend < 0 || deepDone.current) {
+      return;
+    }
+    deepDone.current = true;
+    const call = gsap.delayedCall(STEP.base, () => openLegendRef.current(deepLegend));
+    return () => {
+      call.kill();
+    };
+  }, [fonts.ready, deepLegend]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -258,7 +276,7 @@ function Volume({ caseData, legends }: { caseData: Case; legends: readonly CaseL
     return () => document.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const sideOf = (index: number): PageSide => (!landscape ? 'single' : (covers ? index % 2 === 1 : index % 2 === 0) ? 'left' : 'right');
+  const sideOf = (index: number): PageSide => (!landscape ? 'single' : (cover ? index % 2 === 1 : index % 2 === 0) ? 'left' : 'right');
   const renderItem = (item: VolumeItem, index: number) => (
     <VolumePageView
       item={item}
@@ -271,16 +289,15 @@ function Volume({ caseData, legends }: { caseData: Case; legends: readonly CaseL
       recordState={recordState}
       onRecordPlayed={onRecordPlayed}
       onOpenLegend={openLegend}
+      onBackToFiles={onBackToFiles}
     />
   );
 
-  const first = items[shown[0] ?? 0];
-  const closed = first?.kind === 'cover' ? 'front' : first?.kind === 'back' ? 'back' : 'open';
+  const closed = items[shown[0] ?? 0]?.kind === 'cover';
   const bookWidth = landscape ? size.pageWidth * 2 : size.pageWidth;
   const frameStyle = {
     '--page-w': `${size.pageWidth}px`,
     '--volume-edge': `${size.edge}px`,
-    '--volume-cover-time': `${MOTION['book.cover'].duration}s`,
     width: bookWidth + 2 * size.edge,
     height: size.pageHeight + 2 * size.edge,
   } as CSSProperties;
@@ -308,9 +325,9 @@ function Volume({ caseData, legends }: { caseData: Case; legends: readonly CaseL
       <section
         aria-roledescription="bound volume"
         aria-label={title}
-        className="absolute inset-x-0 top-[var(--case-header)] bottom-0 z-[23] flex flex-col items-center justify-center gap-2 px-[10px]"
+        className="absolute inset-x-0 top-[var(--case-header)] bottom-0 z-[23] flex flex-col items-center justify-center gap-2 px-4"
       >
-        <div data-volume="frame" data-closed={closed} data-turning={turning ? 'true' : 'false'} data-landscape={landscape ? 'true' : 'false'} style={frameStyle} className="volume-frame relative shrink-0">
+        <div data-volume="frame" data-closed={closed ? 'front' : 'open'} data-turning={turning ? 'true' : 'false'} data-landscape={landscape ? 'true' : 'false'} style={frameStyle} className="volume-frame relative shrink-0">
           <span aria-hidden="true" className="volume-board volume-board-left absolute inset-y-0 left-0">
             <span className="volume-corner volume-corner-tl" />
             <span className="volume-corner volume-corner-bl" />
@@ -319,11 +336,20 @@ function Volume({ caseData, legends }: { caseData: Case; legends: readonly CaseL
             <span className="volume-corner volume-corner-tr" />
             <span className="volume-corner volume-corner-br" />
           </span>
+          {/* The back board's paper lining: it shows only beside an end page left alone in the last spread, and turns
+              nowhere. */}
+          {landscape && <span aria-hidden="true" data-volume="pastedown" className="volume-pastedown absolute" style={{ top: size.edge, bottom: size.edge, right: size.edge, width: size.pageWidth }} />}
           <div className="absolute" style={{ left: size.edge, top: size.edge }}>
-            {fonts.ready && (covers ? <FlipBook {...bookProps} intro={intro} onIntroDone={onIntroDone} /> : <FadeBook {...bookProps} />)}
+            {fonts.ready && (!reduced ? <FlipBook {...bookProps} /> : <FadeBook {...bookProps} />)}
           </div>
-          {landscape && closed === 'open' && <span aria-hidden="true" className="volume-gutter pointer-events-none absolute inset-y-[var(--volume-edge)] left-1/2" />}
+          {landscape && <span aria-hidden="true" className="volume-gutter pointer-events-none absolute inset-y-[var(--volume-edge)] left-1/2" />}
         </div>
+        {/* A phone's quiet line under the closed book; its row stays, so the book never moves when it goes. */}
+        {size.phone && (
+          <p data-volume-hint="true" className="h-6 shrink-0 font-voice text-[0.8125rem] leading-6 text-night-ink/80">
+            {closed ? VOLUME_COPY.tapCover : ''}
+          </p>
+        )}
         <VolumeControls
           label={pageLabel(items, shown, pages.length)}
           canPrev={spreadIndex > 0}

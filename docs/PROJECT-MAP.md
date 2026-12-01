@@ -31,7 +31,7 @@ npm run build    # the finished site, in dist/
 | --- | --- |
 | The landing page (the gallery of cases) | `src/features/landing/`, opened by `src/pages/Home.tsx` |
 | The hook and the story | `src/pages/Case.tsx`, `src/features/hook/`, `src/features/story/` |
-| The legends volume | `src/features/legends/`, at `/case/<case>/legends` when the case has legends (`?legend=<id>` opens at one). `LegendVolume` is the page; `FlipBook` turns the pages with StPageFlip (`page-flip`), `FadeBook` fades them under reduced motion; `volume-measure.ts` and `src/lib/legend-volume.ts` cut the pages to fit |
+| The legends volume | `src/features/legends/`, at `/case/<case>/legends` when the case has legends. A dark leather volume with faded brass: on a laptop it opens at the title page and contents, on a phone it starts closed on its cover ("Tap the cover to open."). `?legend=<id>` turns to that legend, riffling when it is more than two spreads away. The last page is the end page, with a stamp back to the case files; nothing turns past it. `LegendVolume` is the page; `FlipBook` turns the pages with StPageFlip (`page-flip`), and `flip-frame-loop.ts` stops the library's frame loop when a book goes away; `FadeBook` fades them under reduced motion; `volume-measure.ts` and `src/lib/legend-volume.ts` cut the pages to fit |
 | The desk (files, theories, the reader) | `src/features/board/`, at `/case/<case>/files` |
 | The verdict, certificate and report | `src/features/verdict/`, at `/case/<case>/verdict` and `/report` |
 | A shared result | `src/pages/SharedResult.tsx` |

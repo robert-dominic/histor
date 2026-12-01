@@ -22,10 +22,9 @@ beforeEach(() => {
   localStorage.setItem(`histor:desk-guide-off:${CASE.id}`, '1');
   forgetShownThisLoad();
   stubMatchMedia({ desktop: true });
-  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-    callback(0);
-    return 0;
-  });
+  // No synchronous requestAnimationFrame stub here. GSAP's ticker sleeps after 120 idle frames and, when it wakes,
+  // takes whatever requestAnimationFrame is installed then: a synchronous one makes it recurse until the stack
+  // overflows. That only happened when a slow full run let the ticker fall asleep, so the test failed now and then.
 });
 afterEach(() => {
   resetPhoneGate();

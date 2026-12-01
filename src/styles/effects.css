@@ -942,10 +942,11 @@ html[data-landing-stage='held'] {
 }
 
 /* ---- The legends' bound volume (features/legends) ----
-   Old newspapers bound into one leather volume, lying open on the desk. Nothing here is tilted: the book, its pages
-   and every line sit straight. The boards are oxblood leather with brass corners and show a few pixels around the
-   pages; the paper is the aged newsprint texture, a little darker toward the gutter. Sizes follow the page's width
-   (`--page-w`, set by LegendVolume and by the measured copy), so the measured copy and the page break alike. */
+   Old newspapers bound into one leather volume, lying on the desk. Nothing here is tilted: the book, its pages and
+   every line sit straight. The boards are dark, worn leather (near black-brown, darker at the edges) with faded brass
+   corners and show a few pixels around the pages; the paper is the aged newsprint texture under the desk lamp, warm
+   and dim, a little darker toward the gutter and the outer edges. Sizes follow the page's width (`--page-w`, set by
+   LegendVolume and by the measured copy), so the measured copy and the page break alike. */
 .volume-lamp {
   background: radial-gradient(
     ellipse 58% 62% at 50% 52%,
@@ -954,24 +955,28 @@ html[data-landing-stage='held'] {
     transparent 78%
   );
 }
+/* Worn leather: a faint lighter scuff or two over the near-black brown (at most 4% lighter, so the faded brass keeps
+   3:1), and edges a little darker. */
+.volume-board,
+.volume-cover {
+  background:
+    radial-gradient(ellipse 60% 45% at 30% 25%, color-mix(in srgb, var(--color-leather), white 4%), transparent 70%),
+    radial-gradient(ellipse 45% 35% at 72% 78%, color-mix(in srgb, var(--color-leather), white 3%), transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--color-leather), white 2%), var(--color-leather) 55%, color-mix(in srgb, var(--color-leather), black 25%));
+}
 .volume-board {
   width: 50%;
-  background:
-    radial-gradient(ellipse 70% 60% at 35% 30%, color-mix(in srgb, var(--color-rust) 22%, transparent), transparent 70%),
-    linear-gradient(160deg, color-mix(in srgb, var(--color-oxblood), white 6%), var(--color-oxblood) 55%, color-mix(in srgb, var(--color-oxblood), black 35%));
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--color-brass) 14%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--color-leather-brass) 16%, transparent),
+    inset 0 0 0.9rem rgb(0 0 0 / 0.45),
     0 2.25rem 3rem -1.5rem rgb(0 0 0 / 0.85),
     0 0.6rem 1.2rem rgb(0 0 0 / 0.5);
-  transition: scale var(--volume-cover-time, 1s) var(--ease-in-out);
 }
 .volume-board-left {
   border-radius: 4px 0 0 4px;
-  transform-origin: right center;
 }
 .volume-board-right {
   border-radius: 0 4px 4px 0;
-  transform-origin: left center;
 }
 .volume-frame[data-landscape="false"] .volume-board-left {
   display: none;
@@ -980,22 +985,28 @@ html[data-landing-stage='held'] {
   width: 100%;
   border-radius: 4px;
 }
-/* Closed, only the board under the cover shows; it is joined by the other as the cover turns. */
-.volume-frame[data-landscape="true"][data-closed="front"]:not([data-turning="true"]) .volume-board-left,
-.volume-frame[data-landscape="true"][data-closed="back"]:not([data-turning="true"]) .volume-board-right {
-  scale: 0 1;
-}
-/* Brass corners on the boards' outer corners; the pages lie over them, so a small L shows. */
+/* Faded brass corners on the boards' outer corners; the pages lie over them, so a small L shows. */
 .volume-corner {
   position: absolute;
   width: calc(var(--volume-edge, 9px) * 2.6);
   height: calc(var(--volume-edge, 9px) * 2.6);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-brass), white 22%), var(--color-brass) 45%, color-mix(in srgb, var(--color-brass), black 38%));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-leather-brass), white 12%), var(--color-leather-brass) 45%, color-mix(in srgb, var(--color-leather-brass), black 40%));
 }
 .volume-corner-tl { top: 0; left: 0; clip-path: polygon(0 0, 100% 0, 0 100%); border-top-left-radius: 4px; }
 .volume-corner-bl { bottom: 0; left: 0; clip-path: polygon(0 0, 100% 100%, 0 100%); border-bottom-left-radius: 4px; }
 .volume-corner-tr { top: 0; right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%); border-top-right-radius: 4px; }
 .volume-corner-br { bottom: 0; right: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); border-bottom-right-radius: 4px; }
+/* The back board's paper lining, beside an end page left alone in the last spread. Plain dim paper glued to the
+   board: no running head, no number, and nothing turns into it. The pages cover it everywhere else. */
+.volume-pastedown {
+  border-radius: 0 2px 2px 0;
+  background:
+    linear-gradient(to right, rgb(40 26 12 / 0.28), transparent 10%),
+    linear-gradient(color-mix(in srgb, var(--color-volume-paper) 84%, transparent), color-mix(in srgb, var(--color-volume-paper) 84%, transparent)),
+    url('../landing/textures/paper-old.webp') center / cover no-repeat,
+    var(--color-volume-paper);
+  filter: brightness(0.9);
+}
 /* The soft shadow in the gutter of the open spread. It steps aside while a page turns over it. */
 .volume-gutter {
   z-index: 30;
@@ -1015,43 +1026,42 @@ html[data-landing-stage='held'] {
   opacity: 0;
 }
 
-/* The cover and the back board: oxblood leather, the title stamped in brass. */
+/* The cover (a phone's closed book): the leather, with the title stamped in faded brass. */
 .volume-cover {
   border-radius: 0 3px 3px 0;
-  background:
-    radial-gradient(ellipse 80% 60% at 40% 30%, color-mix(in srgb, var(--color-rust) 26%, transparent), transparent 65%),
-    linear-gradient(160deg, color-mix(in srgb, var(--color-oxblood), white 8%), var(--color-oxblood) 55%, color-mix(in srgb, var(--color-oxblood), black 40%));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-brass) 16%, transparent), inset 0 0 2.5rem rgb(0 0 0 / 0.45);
-}
-.volume-leaf-back .volume-cover {
-  border-radius: 3px 0 0 3px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-leather-brass) 18%, transparent), inset 0 0 2.5rem rgb(0 0 0 / 0.5);
 }
 .volume-cover-panel {
   width: 100%;
 }
 .volume-cover-title {
-  color: var(--color-brass);
+  color: var(--color-leather-brass);
   font-size: clamp(2rem, calc(var(--page-w) * 0.1), 3.6rem);
-  text-shadow: 0 1px 0 rgb(0 0 0 / 0.6), 0 -1px 0 color-mix(in srgb, var(--color-brass), white 30%);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.6);
 }
 .volume-cover-rule {
   display: block;
   width: 42%;
   height: 4px;
-  border-block: 1px solid color-mix(in srgb, var(--color-brass) 80%, transparent);
+  border-block: 1px solid color-mix(in srgb, var(--color-leather-brass) 80%, transparent);
 }
 
-/* A paper page. The running head and the page number take their room above and below the text's body. The paper
-   wash is 80% so ghost ink reads at 4.5:1 or more over every pixel of the texture inside the text area (4.78:1 at the
-   darkest, 5.3:1 typically); the newsprint still shows through. */
+/* A paper page, lamp-lit. The running head and the page number take their room above and below the text's body.
+   The paper wash is 80% of the volume's paper over the newsprint, and the lamp's falloff darkens the edges (at most
+   6% inside the text area). Measured over every pixel of the text area as drawn (the texture, the wash and the
+   falloff), at a laptop's and a phone's page size, the legends' text (volume-ghost) reads at 5.12:1 or more, the
+   softer ink at 6.56:1 (4.92:1 at 85%, the running head and page numbers included), and the stamps' darker rust at
+   4.89:1; index.css lists them. */
 .volume-paper {
+  --color-rust: var(--color-volume-rust);
   padding: calc(var(--page-w) * 0.055) calc(var(--page-w) * 0.085) calc(var(--page-w) * 0.045);
-  color: var(--color-ink);
+  color: var(--color-volume-ink);
   background:
-    linear-gradient(color-mix(in srgb, var(--color-paper) 80%, transparent), color-mix(in srgb, var(--color-paper) 80%, transparent)),
+    radial-gradient(ellipse 75% 70% at 50% 48%, transparent 60%, rgb(60 40 20 / 0.12) 100%),
+    linear-gradient(color-mix(in srgb, var(--color-volume-paper) 80%, transparent), color-mix(in srgb, var(--color-volume-paper) 80%, transparent)),
     url('../landing/textures/paper-old.webp') center / cover no-repeat,
-    var(--color-paper);
-  box-shadow: inset 0 0 0 1px rgb(35 33 29 / 0.12);
+    var(--color-volume-paper);
+  box-shadow: inset 0 0 0 1px rgb(35 26 18 / 0.16);
 }
 /* The faint darkening toward the gutter, kept inside the margin. */
 .volume-paper::after {
@@ -1070,7 +1080,7 @@ html[data-landing-stage='held'] {
 .volume-running-head {
   padding-bottom: 0.7em;
   margin-bottom: 1.1em;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-volume-ink) 22%, transparent);
 }
 .volume-folio {
   margin-top: 0.9em;
@@ -1084,7 +1094,16 @@ html[data-landing-stage='held'] {
   display: block;
   width: 32%;
   height: 1px;
-  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  background: color-mix(in srgb, var(--color-volume-ink) 45%, transparent);
+}
+
+/* The end page: the stamp sits straight, and fits the page's width. */
+.volume-end .stamp-button {
+  rotate: 0deg;
+  font-size: clamp(0.9rem, calc(var(--page-w) * 0.034), 1.15rem);
+}
+.volume-end .stamp-button:focus-visible {
+  outline-color: var(--color-volume-ink);
 }
 
 /* The contents: a title, a dotted leader to its page number, and the source line under it. */
@@ -1103,23 +1122,23 @@ html[data-landing-stage='held'] {
 }
 @media (hover: hover) and (pointer: fine) {
   .volume-entry:hover {
-    background-color: rgb(35 33 29 / 0.06);
+    background-color: rgb(46 38 29 / 0.07);
   }
 }
 .volume-entry:focus-visible {
-  outline: 2px solid var(--color-brass);
+  outline: 2px solid var(--color-volume-ink);
   outline-offset: 2px;
 }
 .volume-leader {
   align-self: flex-end;
   margin-bottom: 0.35em;
-  border-bottom: 2px dotted color-mix(in srgb, var(--color-ink) 45%, transparent);
+  border-bottom: 2px dotted color-mix(in srgb, var(--color-volume-ink) 45%, transparent);
 }
 
 /* A legend: the masthead between two thin rules, the source line, the headline, and its text with a drop cap. */
 .volume-masthead {
   padding-block: 0.14em 0.06em;
-  border-block: 1px solid color-mix(in srgb, var(--color-ink) 55%, transparent);
+  border-block: 1px solid color-mix(in srgb, var(--color-volume-ink) 55%, transparent);
   font-size: clamp(1.9rem, calc(var(--page-w) * 0.105), 3.4rem);
   letter-spacing: 0.02em;
 }
@@ -1136,7 +1155,7 @@ html[data-landing-stage='held'] {
 .volume-text p[data-drop]::first-letter {
   float: left;
   margin: 0.06em 0.1em 0 0;
-  color: var(--color-ghost-ink);
+  color: var(--color-volume-ghost);
   font-family: var(--font-legend);
   font-size: 3.55em;
   line-height: 0.8;
@@ -1151,21 +1170,20 @@ html[data-landing-stage='held'] {
   opacity: 0;
 }
 .volume-slip {
-  border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-volume-ink) 22%, transparent);
   background:
-    linear-gradient(180deg, color-mix(in srgb, white 24%, transparent), transparent 45%),
-    color-mix(in srgb, var(--color-paper), white 32%);
+    linear-gradient(180deg, color-mix(in srgb, white 16%, transparent), transparent 45%),
+    color-mix(in srgb, var(--color-volume-paper), white 32%);
   box-shadow: 0 0.55rem 0.9rem -0.65rem rgb(0 0 0 / 0.5);
 }
 .volume-slip-clip {
   width: 2.5rem;
   height: 0.65rem;
-  border: 2px solid color-mix(in srgb, var(--color-ink) 48%, var(--color-muted));
+  border: 2px solid color-mix(in srgb, var(--color-volume-ink) 48%, var(--color-muted));
   border-bottom: 0;
   border-radius: 0.25rem 0.25rem 0 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .volume-board,
   .volume-gutter {
     transition: none;
   }

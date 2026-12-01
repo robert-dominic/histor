@@ -5,6 +5,7 @@
 // a test holds the two to the same structure.
 
 import { paginateVolume, type PageFits, type VolumePage } from '@/lib/legend-volume';
+import { VOLUME_COPY } from '@/lib/ui-copy';
 import type { CaseLegend } from '@/types/case';
 
 /** What a page's text has to lay out in: the content box of a page, in pixels. 0 where nothing has a layout. */
@@ -18,22 +19,23 @@ export function volumeClasses(phone: boolean) {
   return {
     content: 'volume-content flex flex-col',
     head: 'volume-head mb-[0.9em] text-center',
-    masthead: 'volume-masthead font-legend leading-none text-ink',
-    told: 'mt-2 font-record text-[15px] leading-snug text-ink/80 italic',
-    headline: 'volume-headline mt-3 font-record leading-[1.05] text-balance text-ink',
-    text: phone ? 'volume-text font-record text-left text-[17px] leading-[1.6] text-ghost-ink' : 'volume-text font-record text-justify text-[18px] leading-[1.6] text-ghost-ink',
+    masthead: 'volume-masthead font-legend leading-none text-volume-ink',
+    told: 'mt-2 font-record text-[15px] leading-snug text-volume-ink/85 italic',
+    headline: 'volume-headline mt-3 font-record leading-[1.05] text-balance text-volume-ink',
+    text: phone ? 'volume-text font-record text-left text-[17px] leading-[1.6] text-volume-ghost' : 'volume-text font-record text-justify text-[18px] leading-[1.6] text-volume-ghost',
     record: 'volume-record mt-[1.1em] flex flex-col items-start gap-3',
     stamp: 'rubber-stamp volume-stamp text-[15px]',
     slip: 'volume-slip relative w-full px-4 pt-5 pb-4',
-    slipText: phone ? 'font-voice text-[15px] leading-[1.55] text-ink' : 'font-voice text-[16px] leading-[1.55] text-ink',
-    contentsHeading: 'volume-contents-heading mb-[0.6em] text-center font-legend leading-none text-ink',
+    slipText: phone ? 'font-voice text-[15px] leading-[1.55] text-volume-ink' : 'font-voice text-[16px] leading-[1.55] text-volume-ink',
+    contentsHeading: 'volume-contents-heading mb-[0.6em] text-center font-legend leading-none text-volume-ink',
+    contentsContinued: 'mb-[1em] text-center font-record text-[15px] leading-none text-volume-ink/85 italic',
     entries: 'flex flex-col gap-[0.6em]',
     entry: 'volume-entry block w-full rounded-[2px] text-left',
     entryRow: 'flex items-baseline gap-2',
-    entryTitle: phone ? 'font-record text-[16px] leading-snug text-ink' : 'font-record text-[17px] leading-snug text-ink',
+    entryTitle: phone ? 'font-record text-[16px] leading-snug text-volume-ink' : 'font-record text-[17px] leading-snug text-volume-ink',
     leader: 'volume-leader min-w-6 flex-1',
-    entryNumber: 'font-record text-[16px] text-ink tabular-nums',
-    entryTold: 'mt-0.5 block font-record text-[14px] leading-snug text-ink/80 italic',
+    entryNumber: 'font-record text-[16px] text-volume-ink tabular-nums',
+    entryTold: 'mt-0.5 block font-record text-[14px] leading-snug text-volume-ink/85 italic',
   } as const;
 }
 
@@ -55,9 +57,7 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: strin
 export function buildPageContent(page: VolumePage, legends: readonly CaseLegend[], classes: Classes): HTMLElement {
   const content = element('div', classes.content);
   if (page.kind === 'contents') {
-    if (page.first) {
-      content.append(element('h2', classes.contentsHeading, 'Contents'));
-    }
+    content.append(page.first ? element('h2', classes.contentsHeading, VOLUME_COPY.contents) : element('h2', classes.contentsContinued, VOLUME_COPY.contentsContinued));
     const list = element('ol', classes.entries);
     for (const index of page.entries) {
       const legend = legends[index];
@@ -112,16 +112,16 @@ export function buildPageContent(page: VolumePage, legends: readonly CaseLegend[
 }
 
 /** Roughly what a page holds where nothing has a layout (a test): characters, a head and a record costing more. */
-export const VOLUME_BUDGET = { desktop: 1500, phone: 900, head: 320, record: 180, entry: 170, heading: 80 } as const;
+export const VOLUME_BUDGET = { desktop: 1500, phone: 900, head: 320, record: 180, entry: 170, heading: 80, continued: 40 } as const;
 
 export function estimateFits(legends: readonly CaseLegend[], phone: boolean): PageFits {
   const budget = phone ? VOLUME_BUDGET.phone : VOLUME_BUDGET.desktop;
   return page => {
-    if (page.kind === 'title') {
+    if (page.kind === 'title' || page.kind === 'end') {
       return true;
     }
     if (page.kind === 'contents') {
-      return (page.first ? VOLUME_BUDGET.heading : 0) + page.entries.length * VOLUME_BUDGET.entry <= budget;
+      return (page.first ? VOLUME_BUDGET.heading : VOLUME_BUDGET.continued) + page.entries.length * VOLUME_BUDGET.entry <= budget;
     }
     const record = legends[page.legend]?.record ?? '';
     const cost =

@@ -18,6 +18,7 @@ const NAMES: TokenName[] = [
   'page.fade',
   'book.cover',
   'book.turn',
+  'book.riffle',
   'stamp.hit',
   'stamp.press',
   'stamp.release',

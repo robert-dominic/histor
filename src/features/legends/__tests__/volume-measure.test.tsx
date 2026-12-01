@@ -68,6 +68,7 @@ describe('measuring the volume', () => {
             recordState={() => 'shown'}
             onRecordPlayed={() => undefined}
             onOpenLegend={() => undefined}
+            onBackToFiles={() => undefined}
           />
         );
         expect(shape(container.firstElementChild!)).toBe(shape(buildPageContent(page, legends, volumeClasses(phone))));

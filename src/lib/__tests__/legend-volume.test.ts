@@ -10,6 +10,7 @@ import {
   pageLabel,
   pageOfAnchor,
   paginateVolume,
+  riffleTurns,
   spreadOf,
   volumeItems,
   volumeSize,
@@ -26,7 +27,7 @@ const legends = maryCeleste.legends ?? [];
 /** A page of `budget` characters: a head costs `head`, a record its text and `record` more. */
 function budgetFits(all: readonly CaseLegend[], budget: number, head = 200, record = 120): PageFits {
   return page => {
-    if (page.kind === 'title') {
+    if (page.kind === 'title' || page.kind === 'end') {
       return true;
     }
     if (page.kind === 'contents') {
@@ -47,6 +48,9 @@ function legendPages(pages: VolumePage[], legend: number) {
 function expectWellCut(all: readonly CaseLegend[], pages: VolumePage[], fits: PageFits, { strict = true } = {}) {
   expect(pages[0]).toEqual({ kind: 'title' });
   expect(pages[1]?.kind).toBe('contents');
+  // The end page closes the volume, once.
+  expect(pages[pages.length - 1]).toEqual({ kind: 'end' });
+  expect(pages.filter(page => page.kind === 'end')).toHaveLength(1);
   // Every contents entry once, in order.
   expect(pages.flatMap(page => (page.kind === 'contents' ? page.entries : []))).toEqual(all.map((_, index) => index));
   // A page too small for one word or one entry takes it anyway (`strict: false`): there, only the order is checked.
@@ -146,30 +150,47 @@ describe('cutting the volume into pages', () => {
 describe('the book: items, spreads and the reader\'s place', () => {
   const pages = paginateVolume(legends, budgetFits(legends, 900));
 
-  test('in a spread, the title page faces the contents and the back cover lies alone', () => {
-    const items = volumeItems(pages, { covers: true, landscape: true });
-    const spreads = volumeSpreads(items.length, { covers: true, landscape: true });
-    expect(items[0].kind).toBe('cover');
-    expect(spreads[0]).toEqual([0]);
-    expect(spreads[1].map(index => items[index])).toMatchObject([{ kind: 'paper', number: 1, page: { kind: 'title' } }, { kind: 'paper', number: 2, page: { kind: 'contents' } }]);
-    expect(spreads[spreads.length - 1]).toEqual([items.length - 1]);
-    expect(items[items.length - 1].kind).toBe('back');
-    expect(pageLabel(items, spreads[0], pages.length)).toBe('The cover');
-    expect(pageLabel(items, spreads[1], pages.length)).toBe(`Pages 1–2 of ${pages.length}`);
+  test('on a laptop, open: the title page faces the contents, and the end page is the last page', () => {
+    for (const cut of [pages, [...pages.slice(0, -1), pages[pages.length - 2], pages[pages.length - 1]]]) {
+      const items = volumeItems(cut, { cover: false });
+      const spreads = volumeSpreads(items.length, { cover: false, landscape: true });
+      expect(items.every(item => item.kind === 'paper')).toBe(true);
+      expect(spreads[0].map(index => items[index])).toMatchObject([{ kind: 'paper', number: 1, page: { kind: 'title' } }, { kind: 'paper', number: 2, page: { kind: 'contents' } }]);
+      expect(pageLabel(items, spreads[0], cut.length)).toBe(`Pages 1–2 of ${cut.length}`);
+      // Odd or even, the last spread ends on the end page: nothing after it, no blank page and no back cover.
+      const last = spreads[spreads.length - 1];
+      expect(last[last.length - 1]).toBe(items.length - 1);
+      expect(items[items.length - 1]).toMatchObject({ kind: 'paper', page: { kind: 'end' } });
+    }
   });
 
-  test('on a phone, one page at a time, title then contents', () => {
-    const items = volumeItems(pages, { covers: true, landscape: false });
-    const spreads = volumeSpreads(items.length, { covers: true, landscape: false });
+  test('on a phone, the closed cover, then one page at a time, title then contents, ending on the end page', () => {
+    const items = volumeItems(pages, { cover: true });
+    const spreads = volumeSpreads(items.length, { cover: true, landscape: false });
     expect(spreads.every(spread => spread.length === 1)).toBe(true);
+    expect(items[0].kind).toBe('cover');
+    expect(pageLabel(items, spreads[0], pages.length)).toBe('The cover');
     expect(items.slice(1, 3)).toMatchObject([{ page: { kind: 'title' } }, { page: { kind: 'contents' } }]);
     expect(pageLabel(items, spreads[1], pages.length)).toBe(`Page 1 of ${pages.length}`);
-    expect(items.some(item => item.kind === 'blank')).toBe(false);
+    expect(items[items.length - 1]).toMatchObject({ kind: 'paper', page: { kind: 'end' }, number: pages.length });
+  });
+
+  test('a jump of one or two spreads is one turn; a longer one riffles in three or four', () => {
+    expect([0, 1, -1, 2, -2, 3, -3, 4, 9, -12].map(riffleTurns)).toEqual([0, 1, 1, 1, 1, 3, 3, 4, 4, 4]);
+  });
+
+  test('the end page keeps its place through a new cut', () => {
+    const items = volumeItems(pages, { cover: false });
+    const spreads = volumeSpreads(items.length, { cover: false, landscape: true });
+    const anchor = anchorOf(items, spreads[spreads.length - 1].slice(-1));
+    expect(anchor).toEqual({ kind: 'end' });
+    const recut = paginateVolume(legends, budgetFits(legends, 520));
+    expect(recut[pageOfAnchor(recut, anchor)]).toEqual({ kind: 'end' });
   });
 
   test('a legend\'s first page is found from its index, and the place survives a new cut', () => {
-    const items = volumeItems(pages, { covers: true, landscape: true });
-    const spreads = volumeSpreads(items.length, { covers: true, landscape: true });
+    const items = volumeItems(pages, { cover: true });
+    const spreads = volumeSpreads(items.length, { cover: true, landscape: true });
     const start = legendStartPage(pages, 3);
     const item = itemOfPage(items, start);
     expect(items[item]).toMatchObject({ kind: 'paper', page: { kind: 'legend', legend: 3, head: true } });
@@ -205,10 +226,15 @@ describe('the volume on screen', () => {
     expect(volumeSize(1440, 900)).toMatchObject({ phone: false, pageHeight: 738, pageWidth: 516 });
   });
 
-  test('a phone gets one page, as wide as the screen less small margins', () => {
-    const size = volumeSize(375, 667);
-    expect(size.phone).toBe(true);
-    expect(size.pageWidth + 2 * (size.edge + VOLUME_FRAME.phoneMargin)).toBe(375);
-    expect(size.pageHeight + 2 * (size.edge + VOLUME_FRAME.phoneMargin) + VOLUME_FRAME.controls + VOLUME_FRAME.header.narrow).toBeLessThanOrEqual(667);
+  test('a phone gets one page, with a clear 16px margin at each side, under the header and above the controls', () => {
+    expect(VOLUME_FRAME.phoneMargin).toBeGreaterThanOrEqual(16);
+    for (const [width, height] of [[375, 667], [320, 568], [414, 896], [767, 1024]]) {
+      const size = volumeSize(width, height);
+      expect(size.phone).toBe(true);
+      expect(size.pageWidth + 2 * (size.edge + VOLUME_FRAME.phoneMargin)).toBe(width);
+      // The header, a margin, the book, the hint's row, the two-row control bar, a margin.
+      const header = width >= 1024 ? VOLUME_FRAME.header.wide : VOLUME_FRAME.header.narrow;
+      expect(header + 2 * VOLUME_FRAME.phoneMargin + size.pageHeight + 2 * size.edge + VOLUME_FRAME.phoneHint + VOLUME_FRAME.phoneControls).toBeLessThanOrEqual(height);
+    }
   });
 });

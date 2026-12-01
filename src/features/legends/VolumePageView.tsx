@@ -1,9 +1,11 @@
 // src/features/legends/VolumePageView.tsx
-// One leaf of the legends volume: the oxblood cover with its brass title, a paper page, a blank endpaper, or the back
-// board. A paper page has its running head (the case title) at the top and its number at the foot; everything on it
-// sits straight. Its content follows volume-measure.ts's structure exactly, so the measured copy breaks where it does.
+// One leaf of the legends volume: the dark leather cover with its faded brass title (a phone's closed book), or a
+// paper page. A paper page has its running head (the case title) at the top and its number at the foot; everything on
+// it sits straight. Its content follows volume-measure.ts's structure exactly, so the measured copy breaks where it
+// does. The last page is the end page, in the app's voice, with the way back to the case files.
 
 import type { CSSProperties, ReactNode, Ref } from 'react';
+import StampButton from '@/components/StampButton';
 import VolumeRecord, { type RecordState } from '@/features/legends/VolumeRecord';
 import { volumeClasses } from '@/features/legends/volume-measure';
 import type { VolumeItem, VolumePage } from '@/lib/legend-volume';
@@ -24,29 +26,24 @@ interface VolumePageViewProps {
   recordState: (legendId: string) => RecordState;
   onRecordPlayed: (legendId: string) => void;
   onOpenLegend: (legend: number) => void;
+  /** The end page's stamp: back to the case files. */
+  onBackToFiles: () => void;
 }
 
-export default function VolumePageView({ item, side, title, caseTitle, legends, phone, legendNumbers, recordState, onRecordPlayed, onOpenLegend }: VolumePageViewProps) {
-  if (item.kind === 'cover' || item.kind === 'back') {
+export default function VolumePageView({ item, side, title, caseTitle, legends, phone, legendNumbers, recordState, onRecordPlayed, onOpenLegend, onBackToFiles }: VolumePageViewProps) {
+  if (item.kind === 'cover') {
     return (
-      <div data-volume-leaf={item.kind} className="volume-cover absolute inset-0 grid place-items-center">
-        {item.kind === 'cover' ? (
-          <div className="volume-cover-panel flex flex-col items-center gap-[0.6em] px-[10%] text-center">
-            <span aria-hidden="true" className="volume-cover-rule" />
-            <p className="volume-cover-title font-legend leading-[1.05]">{title}</p>
-            <span aria-hidden="true" className="volume-cover-rule" />
-          </div>
-        ) : (
+      <div data-volume-leaf="cover" className="volume-cover absolute inset-0 grid place-items-center">
+        <div className="volume-cover-panel flex flex-col items-center gap-[0.6em] px-[10%] text-center">
           <span aria-hidden="true" className="volume-cover-rule" />
-        )}
+          <p className="volume-cover-title font-legend leading-[1.05]">{title}</p>
+          <span aria-hidden="true" className="volume-cover-rule" />
+        </div>
       </div>
     );
   }
-  if (item.kind === 'blank') {
-    return <div data-volume-leaf="blank" data-side={side} className="volume-paper absolute inset-0" />;
-  }
   return (
-    <PaperShell number={item.number} side={side} caseTitle={caseTitle} centred={item.page.kind === 'title'}>
+    <PaperShell number={item.number} side={side} caseTitle={caseTitle} centred={item.page.kind === 'title' || item.page.kind === 'end'}>
       <PageContent
         page={item.page}
         title={title}
@@ -56,6 +53,7 @@ export default function VolumePageView({ item, side, title, caseTitle, legends, 
         recordState={recordState}
         onRecordPlayed={onRecordPlayed}
         onOpenLegend={onOpenLegend}
+        onBackToFiles={onBackToFiles}
       />
     </PaperShell>
   );
@@ -75,11 +73,11 @@ interface PaperShellProps {
 export function PaperShell({ number, side, caseTitle, centred = false, children, bodyRef, style }: PaperShellProps) {
   return (
     <article data-volume-leaf="paper" data-volume-page={number ?? undefined} data-side={side} style={style} className="volume-paper absolute inset-0 flex flex-col">
-      <p className="volume-running-head shrink-0 text-center font-record text-[13px] leading-none text-ink/75 italic">{caseTitle}</p>
+      <p className="volume-running-head shrink-0 text-center font-record text-[13px] leading-none text-volume-ink/85 italic">{caseTitle}</p>
       <div ref={bodyRef} data-volume-body="true" className={`relative min-h-0 flex-1 overflow-hidden ${centred ? 'flex flex-col justify-center' : ''}`}>
         {children}
       </div>
-      <p className="volume-folio shrink-0 text-center font-record text-[13px] leading-none text-ink/75 tabular-nums">{number}</p>
+      <p className="volume-folio shrink-0 text-center font-record text-[13px] leading-none text-volume-ink/85 tabular-nums">{number}</p>
     </article>
   );
 }
@@ -93,18 +91,32 @@ interface PageContentProps {
   recordState: (legendId: string) => RecordState;
   onRecordPlayed: (legendId: string) => void;
   onOpenLegend: (legend: number) => void;
+  onBackToFiles: () => void;
 }
 
-export function PageContent({ page, title, legends, phone, legendNumbers, recordState, onRecordPlayed, onOpenLegend }: PageContentProps) {
+export function PageContent({ page, title, legends, phone, legendNumbers, recordState, onRecordPlayed, onOpenLegend, onBackToFiles }: PageContentProps) {
   const classes = volumeClasses(phone);
 
   if (page.kind === 'title') {
     return (
       <div data-volume-title-page="true" className="flex flex-col items-center px-[4%] text-center">
-        <p className="volume-title font-legend leading-[1.02] text-balance text-ink">{title}</p>
-        <p className="mt-4 font-record text-[17px] leading-snug text-ink/85 italic">{VOLUME_COPY.bound}</p>
+        <p className="volume-title font-legend leading-[1.02] text-balance text-volume-ink">{title}</p>
+        <p className="mt-4 font-record text-[17px] leading-snug text-volume-ink/85 italic">{VOLUME_COPY.bound}</p>
         <span aria-hidden="true" className="volume-title-rule my-7" />
-        <p className="max-w-[26em] font-voice text-[15px] leading-[1.6] text-ink">{VOLUME_COPY.note}</p>
+        <p className="max-w-[26em] font-voice text-[15px] leading-[1.6] text-volume-ink">{VOLUME_COPY.note}</p>
+      </div>
+    );
+  }
+
+  if (page.kind === 'end') {
+    return (
+      <div data-volume-end-page="true" className="volume-end flex flex-col items-center px-[4%] text-center">
+        <p className="font-voice text-[19px] leading-snug text-volume-ink">{VOLUME_COPY.end}</p>
+        <p className="mt-3 font-voice text-[15px] leading-[1.6] text-volume-ink">{VOLUME_COPY.endRecord}</p>
+        <span aria-hidden="true" className="volume-title-rule my-7" />
+        <StampButton data-volume-end-action="true" onPress={onBackToFiles}>
+          {VOLUME_COPY.endAction}
+        </StampButton>
       </div>
     );
   }
@@ -112,7 +124,7 @@ export function PageContent({ page, title, legends, phone, legendNumbers, record
   if (page.kind === 'contents') {
     return (
       <div className={classes.content}>
-        {page.first && <h2 className={classes.contentsHeading}>Contents</h2>}
+        {page.first ? <h2 className={classes.contentsHeading}>{VOLUME_COPY.contents}</h2> : <h2 className={classes.contentsContinued}>{VOLUME_COPY.contentsContinued}</h2>}
         <ol className={classes.entries}>
           {page.entries.map(index => {
             const legend = legends[index];

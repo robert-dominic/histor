@@ -23,6 +23,7 @@ export type TokenName =
   | 'page.fade'
   | 'book.cover'
   | 'book.turn'
+  | 'book.riffle'
   | 'stamp.hit'
   | 'stamp.press'
   | 'stamp.release'
@@ -96,10 +97,12 @@ export const MOTION: Record<TokenName, MotionToken> = {
   'page.unfold': { ease: 'power2.out', duration: 0.22 },
   /** Reduced motion: the reader's pages crossfade instead. */
   'page.fade': { ease: 'power1.out', duration: 0.25 },
-  /** The legends volume: its leather cover turning open once (about 1s), and one page turning with its curl. The
-   * page-flip library animates the curl itself; it takes only the time, and draws its own ease. */
+  /** The legends volume: its leather cover turning open on a phone (about 1s), one page turning with its curl, and
+   * one of the quick turns of a riffle (a jump of more than two spreads). The page-flip library animates the curl
+   * itself; it takes only the time, and draws its own ease. */
   'book.cover': { ease: 'power2.inOut', duration: 1 },
   'book.turn': { ease: 'power2.inOut', duration: 0.8 },
+  'book.riffle': { ease: 'power1.inOut', duration: 0.12 },
   /** A folder's cover swinging open onto its pages, or shut. */
   'folder.swing': { ease: 'power2.inOut', duration: 0.5 },
   /** A closed folder rising (or lowering) before its cover opens (or after it shuts). */

@@ -38,4 +38,13 @@ export const RANK_COPY = {
 export const VOLUME_COPY = {
   bound: 'Bound for the Histor archive',
   note: 'Everything in this volume was told, printed and believed. None of it is the record. The record answers at the end of each legend.',
+  /** Under a phone's closed book, until it is opened. */
+  tapCover: 'Tap the cover to open.',
+  contents: 'Contents',
+  /** The contents' heading where it runs on to another page. */
+  contentsContinued: 'Contents, continued',
+  /** The end page, after the last legend. */
+  end: 'Here the legends end.',
+  endRecord: 'The record is in the case files.',
+  endAction: 'Back to the case files',
 } as const;
