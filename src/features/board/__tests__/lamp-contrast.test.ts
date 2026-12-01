@@ -52,8 +52,11 @@ describe('the lamp never hides a file', () => {
   const label = mix(manila, paper, 0.8);
   const dim = (rgb: Rgb) => mix(rgb, night, shadowShare());
 
-  test('the ambient shadow is light: far from the lamp the desk is only dimmed', () => {
-    expect(shadowShare()).toBeLessThanOrEqual(0.4);
+  test('the ambient shadow is only a tint: far from the lamp a file keeps at least 60% of its light', () => {
+    expect(shadowShare()).toBeLessThanOrEqual(0.12);
+    for (const colour of [manila, label, paper]) {
+      expect(luminance(dim(colour)) / luminance(colour)).toBeGreaterThanOrEqual(0.6);
+    }
   });
 
   test("a folder's typed label reads at 4.5:1 anywhere on the floor", () => {

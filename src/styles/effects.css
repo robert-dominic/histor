@@ -184,8 +184,8 @@
 }
 
 .desk-lamp-shadow {
-  /* The ambient shadow: how far the desk outside the pool is dimmed. */
-  background-color: color-mix(in srgb, var(--color-night) 35%, transparent);
+  /* The ambient shade: only a faint tint outside the pool, never enough to hide a file (lamp-contrast.test.ts). */
+  background-color: color-mix(in srgb, var(--color-night) 10%, transparent);
   -webkit-mask-image: radial-gradient(
     circle var(--lamp-r) at var(--lamp-x) var(--lamp-y),
     transparent 0,
@@ -198,7 +198,7 @@
 /* Over the board (dread pass, 2): the same pool, a gentler shade, so the board is lit by the cursor too and its chalk
    and labels still read at 4.5:1 or more (lamp-contrast.test.ts). */
 .desk-lamp-shadow-over {
-  background-color: color-mix(in srgb, var(--color-night) 16%, transparent);
+  background-color: color-mix(in srgb, var(--color-night) 5%, transparent);
   -webkit-mask-image: radial-gradient(circle var(--lamp-r) at var(--lamp-x) var(--lamp-y), transparent 0, transparent 32%, black 100%);
   mask-image: radial-gradient(circle var(--lamp-r) at var(--lamp-x) var(--lamp-y), transparent 0, transparent 32%, black 100%);
 }
@@ -207,7 +207,7 @@
 .desk-lamp-warmth {
   background: radial-gradient(
     circle var(--lamp-r) at var(--lamp-x) var(--lamp-y),
-    color-mix(in srgb, var(--color-brass) 16%, transparent) 0,
+    color-mix(in srgb, var(--color-brass) 26%, transparent) 0,
     transparent 70%
   );
   mix-blend-mode: soft-light;
