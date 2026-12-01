@@ -227,40 +227,7 @@ export default function ScrollStory({
     };
   }, [tick, count]);
 
-  // On the question screen, as soon as "Continue" shows, scrolling or swiping down opens the closing modal.
-  useEffect(() => {
-    if (!questionPlayed || forkOpen || !hasFork) {
-      return;
-    }
-    let startY = 0;
-    const go = () => {
-      dismissedRef.current = false;
-      openFork();
-    };
-    const onWheel = (event: WheelEvent) => {
-      if (event.deltaY > 0) go();
-    };
-    const onStart = (event: TouchEvent) => {
-      startY = event.touches[0]?.clientY ?? 0;
-    };
-    const onMove = (event: TouchEvent) => {
-      if (startY - (event.touches[0]?.clientY ?? startY) > 30) go();
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (['ArrowDown', 'PageDown'].includes(event.key)) go();
-    };
-    window.addEventListener('wheel', onWheel, { passive: true });
-    window.addEventListener('touchstart', onStart, { passive: true });
-    window.addEventListener('touchmove', onMove, { passive: true });
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('touchstart', onStart);
-      window.removeEventListener('touchmove', onMove);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [questionPlayed, forkOpen, hasFork, openFork]);
-
+  // Nothing on the question screen opens the closing modal by itself: no scroll, swipe or key. Only "Continue" does.
   // While the closing modal is open the page does not scroll; the page's own play stops.
   useEffect(() => {
     if (!forkOpen) {

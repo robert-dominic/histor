@@ -161,6 +161,25 @@ describe('Case page: open case', () => {
     expect(story.querySelector('[data-story="question-screen"]')?.textContent).toContain(openEntry.data.centralQuestion);
   });
 
+  test('scrolling, swiping and keys on the question screen never open the closing modal; only Continue does', () => {
+    renderCasePage(`/case/${openEntry.id}`);
+    enterCase();
+    const question = screen.getByRole('region', { name: 'The story' }).querySelector('[data-story="question-screen"]') as HTMLElement;
+    const modal = () => document.querySelector('[role="dialog"][aria-modal="true"]');
+    act(() => {
+      fireEvent.wheel(window, { deltaY: 400 });
+      fireEvent.touchStart(window, { touches: [{ clientY: 400 }] });
+      fireEvent.touchMove(window, { touches: [{ clientY: 100 }] });
+      fireEvent.keyDown(window, { key: 'PageDown' });
+      fireEvent.keyDown(window, { key: 'ArrowDown' });
+      fireEvent.keyDown(window, { key: ' ' });
+      fireEvent.scroll(window);
+    });
+    expect(modal()).toBeNull();
+    fireEvent.click(question.querySelector('[data-story="question-continue"]')!);
+    expect(modal()).not.toBeNull();
+  });
+
   test('the case title is the page heading in a header that stays, with the years', () => {
     renderCasePage(`/case/${openEntry.id}`);
 
