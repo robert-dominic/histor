@@ -6,12 +6,12 @@ A plain-language guide to Histor for Robert. If a word is technical, it is expla
 
 - **`src/`** is the app itself: every page, every piece of the screen, every rule of the game. Almost all the work happened here.
 - **`public/`** holds files the browser fetches as they are: the logo, the website icons, the certificate's paper picture, and all the sound and music files.
-- **`docs/`** holds writing about the project. `docs/content/` is the case text (see below). `docs/archive/briefs/` keeps the old instruction notes from earlier build rounds. `docs/notes.md` is loose working notes.
+- **`docs/`** holds writing about the project. `docs/content/` is the case text (see below). `docs/notes.md` is loose working notes.
 - **`scripts/`** holds small helper programs you run by hand (see "The npm scripts").
 - **`api/`** holds one small server-side piece that draws the preview picture shown when a result link is shared (the "og" image).
 - **`.kiro/`** is the record of how Kiro was used (see its own part below).
 - **`dist/`** is the finished website that the build produces. It is rebuilt every time and is not saved in git.
-- Loose files: `README.md` and `CLAUDE.md` (an introduction and a pointer to the rules), `KIRO_LOG.md` (a diary of the build), `package.json` (the list of tools and commands), `vercel.json` (hosting settings) and `LICENSE`.
+- Loose files: `README.md` (an introduction and a pointer to the rules), `KIRO_LOG.md` (a diary of the build), `package.json` (the list of tools and commands), `vercel.json` (hosting settings) and `LICENSE`.
 
 ## Where the pages live
 
