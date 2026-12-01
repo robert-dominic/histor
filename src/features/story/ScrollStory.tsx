@@ -500,6 +500,14 @@ export default function ScrollStory({
           }
         }
 
+        // The page's height changes after the triggers are measured (the fonts arriving, headings re-wrapping). Without
+        // a new measure the question's start can lie past the end of the page and never be reached.
+        if (typeof ResizeObserver === 'function') {
+          const resized = new ResizeObserver(() => ScrollTrigger.refresh());
+          resized.observe(root);
+          cleanups.push(() => resized.disconnect());
+        }
+
         return () => {
           holdTimer.current?.kill();
           cleanups.forEach(cleanup => cleanup());
