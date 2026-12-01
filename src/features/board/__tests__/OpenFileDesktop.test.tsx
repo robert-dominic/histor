@@ -73,19 +73,18 @@ describe('opening a file by clicking its folder', () => {
     expect(flights[0][0]).toBe('e-lifeboat');
   });
 
-  test('the closed folder rises to 1.04 in 0.2s, then the cover swings open to -180 in 0.5s; no flight', () => {
+  test('the closed folder (one page wide) travels from its spot, then the cover turns to -180 in 0.6s while the folder shifts right', () => {
     const from = vi.spyOn(Flip, 'from');
     renderAt(`${BASE}/files`);
     fireEvent.click(folderLink('e-lifeboat'));
-    expect(from).not.toHaveBeenCalled();
+    expect(from).toHaveBeenCalledTimes(1);
     const folder = document.querySelector('[data-file="folder"]') as HTMLElement;
     const cover = document.querySelector('[data-file="cover"]') as HTMLElement;
-    const rise = gsap.getTweensOf(folder).find(tween => tween.vars.scale === 1.04)!;
-    expect(rise.duration()).toBeCloseTo(0.2);
     const swing = gsap.getTweensOf(cover).find(tween => tween.vars.rotateY === -180)!;
-    expect(swing.duration()).toBeCloseTo(0.5);
-    expect(swing.vars.ease).toBe('power2.inOut');
-    expect(swing.startTime() - rise.startTime()).toBeCloseTo(0.2);
+    expect(swing.duration()).toBeCloseTo(0.6);
+    const shift = gsap.getTweensOf(folder.parentElement).find(tween => tween.vars.x === 0)!;
+    expect(shift.startTime()).toBeCloseTo(swing.startTime());
+    expect(gsap.getTweensOf(cover).some(tween => tween.vars.scaleX !== undefined)).toBe(false);
   });
 
   test('a file read before opens the same way, and its stamp is still to land (review-fixes 3)', () => {
@@ -120,9 +119,11 @@ describe('the open file fits the screen', () => {
 describe('the open file is big and straight', () => {
   test('both pages are 80% of the screen wide (at most 75rem), the folder at most 86% of the screen high', () => {
     renderAt(`${BASE}/files/e-lifeboat`);
+    const frame = document.querySelector('[data-file="frame"]') as HTMLElement;
     const folder = document.querySelector('[data-file="folder"]') as HTMLElement;
-    expect(folder.className).toContain('lg:w-[min(80vw,75rem)]');
-    expect(folder.className).toContain('lg:grid-cols-2');
+    expect(frame.className).toContain('lg:w-[min(80vw,75rem)]');
+    expect(frame.className).toContain('lg:grid-cols-2');
+    expect(frame.className).toContain('perspective(1600px)');
     expect(folder.className).toContain('lg:max-h-[min(86svh,56rem)]');
   });
 

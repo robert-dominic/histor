@@ -47,7 +47,7 @@ import {
   dropTargets,
   markHotTarget,
 } from "@/features/board/drag";
-import { recordFlight } from "@/features/board/flight";
+import { Flip, flightFor, recordFlight } from "@/features/board/flight";
 import {
   fileNumber,
   nextUnopenedId,
@@ -70,9 +70,6 @@ const TIMING = {
   seal: MOTION["paper.lift"].duration,
 } as const;
 
-/** The closed folder rises to this scale before its cover opens. */
-const LIFTED = 1.04;
-
 /** The sheet on top lifts this far (px) up and to the right as it fades out, and comes back from there. */
 const LIFT = { x: 16, y: -24 } as const;
 
@@ -92,8 +89,9 @@ const CLOSED = { width: 124, height: 96 } as const;
 /** The cover, swung fully open (degrees); past 90 it is edge-on and gone. */
 const COVER_OPEN = -180;
 
-/** A cover's perspective, in px. */
-const COVER_PERSPECTIVE = 1600;
+/** The slight resting tilt of the open folder on the desk: a few degrees, in perspective. */
+const RESTING_TILT =
+  "lg:[transform:perspective(1600px)_rotateX(3deg)_rotateY(-2deg)]";
 
 /** Where a press never starts a drag: the paper, its links and buttons, and the menu. */
 const NOT_A_HANDLE =
@@ -119,7 +117,8 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
   const folderRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const coverRef = useRef<HTMLDivElement>(null);
-  const shadowRef = useRef<HTMLDivElement>(null);
+  /** The folder's column: while it is closed it sits half a page to the left, so the closed folder is centred. */
+  const shiftRef = useRef<HTMLDivElement>(null);
   /** True while the folder is closing and flying home, so nothing else is taken. */
   const closingRef = useRef(false);
   /** Set once the file has been marked opened, so a re-run of the animation never says so twice. */
@@ -306,36 +305,48 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
     return () => emitStoryEvent({ type: "reader", open: false });
   }, []);
 
-  /** Closing, the opening in reverse: the cover swings shut over the pages, then the folder lowers and goes. */
+  /** Closing, the opening in reverse: the cover turns shut while the folder shifts back, then it travels home. */
   const close = useCallback(() => {
     if (closingRef.current) {
       return;
     }
     const folder = folderRef.current;
     const cover = coverRef.current;
-    const shadow = shadowRef.current;
-    if (folder === null || cover === null || typeof window.matchMedia !== "function" || folder.getBoundingClientRect().width === 0) {
+    const shift = shiftRef.current;
+    const flies =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia(DESKTOP_QUERY).matches &&
+      !window.matchMedia(MOTION_QUERIES.reduced).matches;
+    if (
+      folder === null ||
+      cover === null ||
+      shift === null ||
+      !flies ||
+      folder.getBoundingClientRect().width === 0
+    ) {
       recordFlight(evidence.id, "out", null);
       navigate(board);
       return;
     }
     closingRef.current = true;
-    const reduced = window.matchMedia(MOTION_QUERIES.reduced).matches;
-    const timeline = gsap.timeline({ onComplete: () => {
-        recordFlight(evidence.id, "out", null);
+    const timeline = gsap.timeline({
+      onComplete: () => {
+        // The desk flies the closed folder from here to its place on the floor.
+        recordFlight(evidence.id, "out", folder);
         navigate(board);
       },
     });
-    if (reduced) {
-      timeline.to(folder, { opacity: 0, ...tween("page.fade") });
-      return;
-    }
-    timeline.set(cover, { autoAlpha: 1, rotateY: COVER_OPEN, transformPerspective: COVER_PERSPECTIVE });
-    timeline.to(cover, { rotateY: 0, ...tween("folder.swing") }, 0);
-    timeline.to(folder, { scale: LIFTED, ...tween("folder.swing") }, 0);
-    timeline.to(folder, { scale: 1, ...tween("folder.rise") });
-    timeline.to(shadow, { opacity: 0, ...tween("folder.rise") }, "<");
-    timeline.to(folder, { opacity: 0, ...tween("folder.rise") }, "<");
+    timeline.to(cover, { rotateY: 0, ...tween("paper.move") }, 0);
+    timeline.to(
+      shift,
+      { x: -folder.offsetWidth / 2, ...tween("paper.move") },
+      0,
+    );
+    timeline.to(
+      '[data-file="backdrop"]',
+      { opacity: 0.35, ...tween("paper.move") },
+      0,
+    );
   }, [board, evidence.id, navigate]);
 
   // Escape closes the file. A portal open inside it takes Escape first (it stops the key at the document).
@@ -399,25 +410,64 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
           { opacity: 1, duration: TIMING.backdrop },
           0,
         );
-        // The closed folder rises (scale to 1.04, a growing shadow), then its cover swings open around the spine,
-        // revealing the pages already laid out beneath. Reduced motion: a crossfade.
+        // The closed folder (one page wide) rises from its spot on the floor and travels to the centre, growing to
+        // full size; then its cover turns open on its left edge, in real 3D, while the folder shifts right by half
+        // a page so the open spread ends centred. Reduced motion (or a phone): a crossfade.
         const cover = coverRef.current;
-        const shadow = shadowRef.current;
+        const shift = shiftRef.current;
         let lead = 0;
-        if (!reduced && cover !== null && folder !== null) {
-          const rise = tween("folder.rise").duration;
-          const swing = tween("folder.swing").duration;
-          gsap.set(folder, { opacity: 1, scale: 1 });
-          gsap.set(cover, { autoAlpha: 1, rotateY: 0, transformPerspective: COVER_PERSPECTIVE });
-          timeline.to(folder, { scale: LIFTED, ...tween("folder.rise") }, 0);
-          timeline.to(shadow, { opacity: 1, ...tween("folder.rise") }, 0);
-          timeline.to(cover, { rotateY: COVER_OPEN, ...tween("folder.swing") }, rise);
-          timeline.to(folder, { scale: 1, ...tween("folder.swing") }, rise);
-          timeline.to(shadow, { opacity: 0, ...tween("folder.swing") }, rise);
-          timeline.set(cover, { autoAlpha: 0 }, rise + swing);
-          lead = rise + swing;
+        if (
+          !reduced &&
+          cover !== null &&
+          folder !== null &&
+          shift !== null &&
+          window.matchMedia(DESKTOP_QUERY).matches
+        ) {
+          const half = folder.offsetWidth / 2;
+          const swing = tween("paper.move").duration;
+          const flight = flightFor(evidence.id, "in");
+          gsap.set(cover, { rotateY: 0 });
+          gsap.set(shift, { x: -half });
+          let travel = 0;
+          if (flight?.state != null) {
+            gsap.set(folder, { clearProps: "transform" });
+            timeline.add(
+              Flip.from(flight.state, {
+                targets: folder,
+                scale: true,
+                ...tween("paper.move"),
+                onComplete: () =>
+                  void gsap.set(folder, { clearProps: "transform" }),
+              }),
+              0,
+            );
+            travel = tween("paper.move").duration;
+          } else {
+            timeline.fromTo(
+              folder,
+              { opacity: 0, scale: 0.95 },
+              { opacity: 1, scale: 1, ...tween("paper.lift") },
+              0,
+            );
+            travel = tween("paper.lift").duration;
+          }
+          timeline.to(
+            cover,
+            { rotateY: COVER_OPEN, ...tween("paper.move") },
+            travel,
+          );
+          timeline.to(shift, { x: 0, ...tween("paper.move") }, travel);
+          lead = travel + swing;
         } else {
-          timeline.fromTo(folder, { opacity: 0 }, { opacity: 1, ...tween("page.fade") }, 0);
+          if (cover !== null) {
+            gsap.set(cover, { rotateY: COVER_OPEN });
+          }
+          timeline.fromTo(
+            folder,
+            { opacity: 0 },
+            { opacity: 1, ...tween("page.fade") },
+            0,
+          );
         }
 
         // Plain paper first; after a beat the stamp presses in (motion.md).
@@ -631,11 +681,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
           if (cover !== null) {
             gsap.fromTo(
               cover,
-              {
-                autoAlpha: 1,
-                rotateY: COVER_OPEN,
-                transformPerspective: COVER_PERSPECTIVE,
-              },
+              { rotateY: COVER_OPEN },
               { rotateY: 0, ...tween("folder.swing"), overwrite: true },
             );
           }
@@ -699,7 +745,6 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
               rotateY: COVER_OPEN,
               ...tween("folder.swing"),
               overwrite: true,
-              onComplete: () => void gsap.set(cover, { autoAlpha: 0 }),
             });
           }
           gsap.to(folder, {
@@ -807,113 +852,126 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
         className="fixed inset-0 bg-night/90"
       />
 
-      {/* The open folder (old folder paper) with two pages of old paper: the left page never changes; the right page is
-          a pile of sheets. Both pages together are 80% of the screen wide on a laptop (at most 75rem). */}
+      {/* The open folder: a closed folder is one page wide; its front cover turns open on its left edge (real 3D) onto
+          the left half, and the left page is the cover's inside. Both pages together are 80% of the screen wide on a
+          laptop (at most 75rem). The frame keeps a slight resting tilt. */}
       <div
-        ref={folderRef}
-        data-file="folder"
-        data-flip-id={`file-${evidence.id}`}
-        className="reader-folder relative mx-auto flex max-w-3xl flex-col gap-4 rounded-[3px] p-3 shadow-[0_8px_30px] shadow-black/60 sm:p-5 lg:grid lg:max-h-[min(86svh,56rem)] lg:grid-rows-[minmax(0,1fr)] lg:w-[min(80vw,75rem)] lg:max-w-none lg:grid-cols-2 lg:gap-5 lg:p-6"
+        data-file="frame"
+        className={`mx-auto max-w-3xl lg:grid lg:w-[min(80vw,75rem)] lg:max-w-none lg:grid-cols-2 ${RESTING_TILT}`}
       >
-        {/* The cover: swings open onto the pages, and shuts again. Hidden unless the folder is flying. */}
         <div
-          ref={coverRef}
-          data-file="cover"
-          aria-hidden="true"
-          className="reader-cover"
-        >
-          <div className="reader-cover-front">
-            <span className="rubber-stamp">UNEXAMINED</span>
-            <p className="font-voice text-sm tracking-[0.18em] text-ink/80">FILE {number}</p>
-            <p className="font-legend text-4xl leading-tight text-ink">{evidence.title}</p>
-          </div>
-          <div className="reader-cover-back" />
-        </div>
-        <div ref={shadowRef} data-file="lift-shadow" aria-hidden="true" className="reader-lift-shadow" />
-
-        {/* The left page: always the same, never paginated. */}
-        <div
-          data-page-side="left"
-          data-lenis-prevent
-          className="relative min-h-0 lg:overflow-y-auto lg:overscroll-contain"
-        >
-          <FileDocument
-            evidence={evidence}
-            number={number}
-            headingRef={headingRef}
-            revealed={shownStamped || landed}
-            sources={sources}
-            footer={linksNav}
-          >
-            {pinSection}
-          </FileDocument>
-        </div>
-
-        {/* The right page: the content, a pile of sheets. Only the top sheet moves (Next, Back). */}
-        <div
-          data-page-side="right"
-          className="flex min-h-0 flex-col justify-start gap-3"
+          ref={shiftRef}
+          className="lg:col-start-2 lg:grid lg:max-h-[min(86svh,56rem)] lg:grid-rows-[minmax(0,1fr)]"
         >
           <div
-            data-reader="pile"
-            className="relative grid h-[min(30rem,62svh)] min-h-0 lg:h-auto lg:flex-1"
+            ref={folderRef}
+            data-file="folder"
+            data-flip-id={`file-${evidence.id}`}
+            className="relative flex flex-col gap-4 lg:grid lg:max-h-[min(86svh,56rem)] lg:min-h-0 lg:grid-rows-[minmax(0,1fr)] lg:gap-0 lg:[perspective-origin:0%_50%] lg:[perspective:1800px]"
           >
-            {sheets.map((content, at) => (
-              <ReaderPage
-                key={at}
-                id={evidence.id}
-                status={evidence.status}
-                page={content}
-                index={at}
-                count={sheets.length}
-                depth={at - page}
-                revealed={shownStamped || landed}
-                footer={
-                  <RelatedFiles
-                    related={related}
-                    caseData={caseData}
-                    board={board}
-                  />
-                }
-              />
-            ))}
-            {/* An invisible copy of a sheet's size, to measure the room a sheet has. */}
+            {/* The front cover: its outside shows only while the folder is closed; its inside is the left page. */}
             <div
-              ref={probeRef}
-              aria-hidden="true"
-              className="pointer-events-none invisible absolute inset-0"
-            />
-          </div>
-          {sheets.length > 1 && (
-            <div
-              data-reader="controls"
-              className="flex items-center justify-between gap-4 font-voice text-sm tracking-[0.1em] text-night-ink"
+              ref={coverRef}
+              data-file="cover"
+              className="relative z-10 lg:min-h-0 lg:origin-left lg:[grid-area:1/1] lg:[transform-style:preserve-3d]"
             >
-              <button
-                type="button"
-                data-reader="back"
-                data-ui-sound="off"
-                disabled={page === 0}
-                onClick={() => turn("back")}
-                className={buttonClasses}
+              <div
+                aria-hidden="true"
+                className="reader-cover-front max-lg:!hidden"
               >
-                ← Back
-              </button>
-              <p data-reader="where" aria-live="polite">
-                Page {page + 1} of {sheets.length}
-              </p>
-              <button
-                type="button"
-                data-reader="next"
-                data-ui-sound="off"
-                disabled={page >= sheets.length - 1}
-                onClick={() => turn("next")}
-                className={buttonClasses}
+                <span className="rubber-stamp">UNEXAMINED</span>
+                <p className="font-voice text-sm tracking-[0.18em] text-ink/80">
+                  FILE {number}
+                </p>
+                <p className="font-legend text-4xl leading-tight text-ink">
+                  {evidence.title}
+                </p>
+              </div>
+              <div
+                data-page-side="left"
+                data-lenis-prevent
+                className="reader-folder relative flex flex-col rounded-[3px] p-3 shadow-[0_8px_30px] shadow-black/60 sm:p-5 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:p-6 lg:[backface-visibility:hidden] lg:[transform:rotateY(180deg)]"
               >
-                Next →
-              </button>
+                <FileDocument
+                  evidence={evidence}
+                  number={number}
+                  headingRef={headingRef}
+                  revealed={shownStamped || landed}
+                  sources={sources}
+                  footer={linksNav}
+                >
+                  {pinSection}
+                </FileDocument>
+              </div>
             </div>
-          )}
+
+            {/* The right page: the content, a pile of sheets. Only the top sheet moves (Next, Back). */}
+            <div
+              data-page-side="right"
+              className="reader-folder relative flex min-h-0 flex-col justify-start gap-3 rounded-[3px] p-3 shadow-[0_8px_30px] shadow-black/60 sm:p-5 lg:[grid-area:1/1] lg:p-6"
+            >
+              <div
+                data-reader="pile"
+                className="relative grid h-[min(30rem,62svh)] min-h-0 lg:h-auto lg:flex-1"
+              >
+                {sheets.map((content, at) => (
+                  <ReaderPage
+                    key={at}
+                    id={evidence.id}
+                    status={evidence.status}
+                    page={content}
+                    index={at}
+                    count={sheets.length}
+                    depth={at - page}
+                    revealed={shownStamped || landed}
+                    footer={
+                      <RelatedFiles
+                        related={related}
+                        caseData={caseData}
+                        board={board}
+                      />
+                    }
+                  />
+                ))}
+                {/* An invisible copy of a sheet's size, to measure the room a sheet has. */}
+                <div
+                  ref={probeRef}
+                  aria-hidden="true"
+                  className="pointer-events-none invisible absolute inset-0"
+                />
+              </div>
+              {sheets.length > 1 && (
+                <div
+                  data-reader="controls"
+                  className="flex items-center justify-between gap-4 font-voice text-sm tracking-[0.1em] text-night-ink"
+                >
+                  <button
+                    type="button"
+                    data-reader="back"
+                    data-ui-sound="off"
+                    disabled={page === 0}
+                    onClick={() => turn("back")}
+                    className={buttonClasses}
+                  >
+                    ← Back
+                  </button>
+                  <p data-reader="where" aria-live="polite">
+                    Page {page + 1} of {sheets.length}
+                  </p>
+                  <button
+                    type="button"
+                    data-reader="next"
+                    data-ui-sound="off"
+                    disabled={page >= sheets.length - 1}
+                    onClick={() => turn("next")}
+                    className={buttonClasses}
+                  >
+                    Next →
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>

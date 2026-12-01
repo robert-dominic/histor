@@ -988,17 +988,7 @@ html[data-landing-stage='held'] {
 }
 /* The reader's book: the cover and the body are the old folder (dark brown), solid from the first frame. The pages on it
    are whole sheets of old paper. */
-.reader-cover {
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  visibility: hidden;
-  pointer-events: none;
-  transform-origin: 0 50%;
-  transform-style: preserve-3d;
-}
-.reader-cover-front,
-.reader-cover-back {
+.reader-cover-front {
   position: absolute;
   inset: 0;
   border-radius: 3px;
@@ -1016,19 +1006,6 @@ html[data-landing-stage='held'] {
   justify-content: center;
   gap: 1rem;
   padding: 2.5rem;
-}
-.reader-cover-back {
-  transform: rotateY(180deg);
-}
-/* The soft shadow of the folder as it rises: a layer whose opacity changes. */
-.reader-lift-shadow {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0;
-  pointer-events: none;
-  border-radius: 3px;
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.6);
 }
 .reader-folder {
   background:

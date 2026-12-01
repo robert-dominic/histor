@@ -91,11 +91,11 @@ describe('the reader: a folder with two pages', () => {
   test('opening: the folder rises, then its cover swings open; only transforms and opacity', () => {
     stubScreen(true);
     renderAt(`${BASE}/files/${long.id}`);
-    const tweens = gsap.getTweensOf(document.querySelector('[data-file="folder"]'));
-    expect(tweens.some(tween => tween.vars.scale === 1.04)).toBe(true);
-    for (const tween of tweens) {
-      expect(tween.vars.x).toBeUndefined();
-      expect(tween.vars.rotationX).toBeUndefined();
+    const cover = gsap.getTweensOf(document.querySelector('[data-file="cover"]'));
+    expect(cover.some(tween => tween.vars.rotateY === -180)).toBe(true);
+    for (const tween of cover) {
+      expect(tween.vars.scaleX).toBeUndefined();
+      expect(tween.vars.width).toBeUndefined();
     }
   });
 
