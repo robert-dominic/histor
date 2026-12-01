@@ -95,7 +95,7 @@ export function musicModule(caseId: string, playlists: Record<MusicPlace, Import
       : `[\n${tracks
           .map(
             track =>
-              `${track.todo ? "    // TODO: the artist's name, e.g. 'Artist Name (Pixabay)'.\n" : ''}    { src: ${quote(track.src)}, title: ${quote(track.title)}, credit: ${quote(track.credit)}, artist: ${quote(track.artist ?? artistFromCredit(track.credit))} },`
+              `${track.todo ? "    // TODO: the artist's name, e.g. 'Artist Name (Pixabay)'.\n" : ''}    { src: ${quote(track.src)}, title: ${quote(track.title)}, credit: ${quote(track.credit)} },`
           )
           .join('\n')}\n  ]`;
   return `// src/cases/${caseId}/music.ts

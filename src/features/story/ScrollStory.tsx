@@ -35,6 +35,7 @@ import { weightedPieces } from '@/lib/story-emphasis';
 import { savePosition, type StoryPosition } from '@/lib/story-position';
 import { buildRoute } from '@/lib/voyage-chart';
 import { questionLines } from '@/lib/phrases';
+import QuestionContinue, { CONTINUE_RING_SECONDS } from '@/features/story/QuestionContinue';
 import { narrator } from '@/lib/sound';
 import { VOICE_LIBRARY } from '@/lib/voice-library';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
@@ -226,9 +227,9 @@ export default function ScrollStory({
     };
   }, [tick, count]);
 
-  // On the question screen, once "Continue" shows, scrolling or swiping down opens the closing modal.
+  // On the question screen, as soon as "Continue" shows, scrolling or swiping down opens the closing modal.
   useEffect(() => {
-    if (!questionReady || forkOpen || !hasFork) {
+    if (!questionPlayed || forkOpen || !hasFork) {
       return;
     }
     let startY = 0;
@@ -258,7 +259,7 @@ export default function ScrollStory({
       window.removeEventListener('touchmove', onMove);
       window.removeEventListener('keydown', onKey);
     };
-  }, [questionReady, forkOpen, hasFork, openFork]);
+  }, [questionPlayed, forkOpen, hasFork, openFork]);
 
   // While the closing modal is open the page does not scroll; the page's own play stops.
   useEffect(() => {
@@ -509,7 +510,7 @@ export default function ScrollStory({
             if (spoken !== null && narrator.current(questionClip as string) !== null) {
               void spoken.then(() => setQuestionReady(true));
             } else {
-              holdTimer.current = gsap.delayedCall(tween('scroll.question').duration + phrases.length * STEP.base, () => setQuestionReady(true));
+              holdTimer.current = gsap.delayedCall(Math.max(CONTINUE_RING_SECONDS, tween('scroll.question').duration + phrases.length * STEP.base), () => setQuestionReady(true));
             }
           };
           const trigger = ScrollTrigger.create({
@@ -671,20 +672,16 @@ export default function ScrollStory({
           <div ref={questionRef} data-story="question-screen" className="relative z-20">
             <CentralQuestion question={centralQuestion} emphasis={centralQuestionEmphasis} lines={centralQuestionLines} narration={centralQuestionNarration} />
             {hasFork && (
-              <button
-                type="button"
-                data-story="question-continue"
-                onClick={() => {
+              <QuestionContinue
+                active={questionPlayed}
+                ready={questionReady}
+                clip={questionClip}
+                reducedMotion={reducedMotion || !canAnimate}
+                onContinue={() => {
                   dismissedRef.current = false;
                   openFork();
                 }}
-                className={`absolute inset-x-0 bottom-[10svh] mx-auto min-h-11 w-fit px-5 font-voice text-sm tracking-[0.14em] text-night-ink/80 uppercase transition-opacity duration-500 hover:text-night-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass ${
-                  questionReady ? 'animate-pulse opacity-100 motion-reduce:animate-none' : 'pointer-events-none opacity-0'
-                }`}
-                tabIndex={questionReady ? 0 : -1}
-              >
-                Continue ↓
-              </button>
+              />
             )}
           </div>
         )}

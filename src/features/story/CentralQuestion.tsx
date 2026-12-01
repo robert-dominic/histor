@@ -48,7 +48,7 @@ export default function CentralQuestion({ question, emphasis = [], lines, narrat
           ))}
         </span>
       </h2>
-      {narration !== undefined && <ListenButton narration={narration} className="absolute inset-x-0 bottom-[8svh] justify-center" />}
+      {narration !== undefined && <ListenButton narration={narration} className="absolute inset-x-0 bottom-[15svh] justify-center" />}
     </div>
   );
 }
