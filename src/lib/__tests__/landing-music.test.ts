@@ -126,10 +126,10 @@ describe('the landing music', () => {
   });
 
   test('the tooltip: "Play music", then the track playing with its artist', () => {
-    expect(artistOf('Universfield (Pixabay)')).toBe('Universfield');
-    expect(artistOf('Leberch (Nikita Kondrashev) (Pixabay)')).toBe('Leberch (Nikita Kondrashev)');
+    expect(artistOf({ src: '', title: '', credit: 'Universfield (Pixabay)' })).toBe('Universfield');
+    expect(artistOf({ src: '', title: '', credit: 'Music by Alana Jordan from Pixabay (https://pixabay.com/users/x/, track 1)' })).toBe('Alana Jordan');
     const deepSea = { src: '/x.mp3', title: 'Deep Sea', credit: 'Universfield (Pixabay)' };
-    expect(musicTip(deepSea, true)).toBe('Deep Sea · Universfield');
+    expect(musicTip(deepSea, true)).toBe('Now playing · Universfield');
     expect(musicTip(deepSea, false)).toBe('Play music');
     expect(musicTip(null, true)).toBe('Play music');
   });

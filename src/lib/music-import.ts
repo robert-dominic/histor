@@ -95,7 +95,7 @@ export function musicModule(caseId: string, playlists: Record<MusicPlace, Import
       : `[\n${tracks
           .map(
             track =>
-              `${track.todo ? "    // TODO: the artist's name, e.g. 'Artist Name (Pixabay)'.\n" : ''}    { src: ${quote(track.src)}, title: ${quote(track.title)}, credit: ${quote(track.credit)} },`
+              `${track.todo ? "    // TODO: the artist's name, e.g. 'Artist Name (Pixabay)'.\n" : ''}    { src: ${quote(track.src)}, title: ${quote(track.title)}, credit: ${quote(track.credit)}, artist: ${quote(track.artist ?? artistFromCredit(track.credit))} },`
           )
           .join('\n')}\n  ]`;
   return `// src/cases/${caseId}/music.ts
@@ -126,6 +126,17 @@ export interface LibraryTrack {
   src: string;
   title: string;
   credit: string;
+  artist?: string;
+}
+
+/** The artist in a credit line: "Music by X from Pixabay (url, track n)" and "X (Pixabay)" both give "X". */
+export function artistFromCredit(credit: string): string {
+  const name = credit
+    .replace(/^\s*music by\s+/i, '')
+    .replace(/\s+from\s+pixabay\b.*$/i, '')
+    .replace(/\s*\(pixabay\)\s*$/i, '')
+    .trim();
+  return name === '' ? credit.trim() : name;
 }
 
 /** Where a converted track of a playlist is served from. A story track lives in its case's own folder. */
@@ -164,7 +175,7 @@ export function libraryModule(library: { landing: LibraryTrack[]; story: Record<
   const list = (tracks: LibraryTrack[]) =>
     tracks.length === 0
       ? '[]'
-      : `[\n${tracks.map(track => `    { src: ${quote(track.src)}, title: ${quote(track.title)}, credit: ${quote(track.credit)} },`).join('\n')}\n  ]`;
+      : `[\n${tracks.map(track => `    { src: ${quote(track.src)}, title: ${quote(track.title)}, credit: ${quote(track.credit)}, artist: ${quote(track.artist ?? artistFromCredit(track.credit))} },`).join('\n')}\n  ]`;
   return `// src/lib/music-library.ts
 // Written by \`npm run music:import\` (scripts/music-import.mjs) from the tracks in histor-media/music/landing and
 // histor-media/music/story/<case-id>, with the credits from the credits.txt in each. Do not edit by hand: run it again.

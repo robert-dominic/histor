@@ -7,19 +7,20 @@
 // sound bus, and nothing here ever starts by itself.
 import gsap from 'gsap';
 import { tween } from '@/lib/motion';
+import { artistFromCredit } from '@/lib/music-import';
 import type { Track } from '@/types/case';
 
 /** How loud the landing music is: a quiet bed, never loud or distracting. */
 export const LANDING_MUSIC_VOLUME = 0.15;
 
-/** The artist in a credit such as "Universfield (Pixabay)": the credit without its source. */
-export function artistOf(credit: string): string {
-  return credit.replace(/\s*\(Pixabay\)\s*$/, '').trim();
+/** The artist of a track: its stored name, or parsed from its credit. */
+export function artistOf(track: Track): string {
+  return track.artist ?? artistFromCredit(track.credit);
 }
 
-/** What the music button's tooltip says: "Play music", or the track playing, e.g. "Deep Sea · Universfield". */
+/** What the music button's tooltip says: "Play music", or "Now playing · Alana Jordan" (the artist only). */
 export function musicTip(track: Track | null, playing: boolean): string {
-  return playing && track !== null ? `${track.title} · ${artistOf(track.credit)}` : 'Play music';
+  return playing && track !== null ? `Now playing · ${artistOf(track)}` : 'Play music';
 }
 
 interface Slot {

@@ -246,11 +246,11 @@ describe('the header (landing v3 brief)', () => {
     expect(button.getAttribute('aria-pressed')).toBe('true');
     expect(button.querySelector('[data-music="muted"]')).toBeNull();
     expect(button.querySelectorAll('[data-music="bars"] .eq-bar')).toHaveLength(4);
-    // The tooltip: the track's title and its artist, e.g. "Deep Sea · Universfield".
+    // The tooltip: "Now playing" and the artist only.
     const text = tooltip().textContent!;
-    const track = LANDING_PLAYLIST.find(each => text.startsWith(`${each.title} · `))!;
-    expect(track).toBeDefined();
-    expect(text).toBe(`${track.title} · ${track.credit.replace(/\s*\(Pixabay\)$/, '')}`);
+    expect(text).toMatch(/^Now playing · [^·]+$/);
+    expect(LANDING_PLAYLIST.some(each => text === `Now playing · ${each.artist}`)).toBe(true);
+    expect(text).not.toMatch(/pixabay|track \d|https?:/i);
     // The ring fills with the track and starts again on the next one.
     act(() => {
       gsap.ticker.tick();

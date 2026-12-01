@@ -305,7 +305,10 @@ export interface CaseMaterials {
 export interface Track {
   src: string;
   title: string;
+  /** The full credit, as /credits lists it. */
   credit: string;
+  /** Just the artist's name, for the music button's tooltip (parsed from the credit by `music:import`). */
+  artist?: string;
 }
 
 /** One layer of generated ambience. More can be added for later cases (rain, fog, distant carriages). */

@@ -60,6 +60,15 @@ describe('music:import', () => {
   });
 });
 
+describe('the artist, stored apart from the full credit', () => {
+  test('"Music by X from Pixabay (url, track n)" and "X (Pixabay)" both give X, and the library stores it', async () => {
+    const { artistFromCredit, libraryModule } = await import('@/lib/music-import');
+    expect(artistFromCredit('Music by Alana Jordan from Pixabay (https://pixabay.com/users/alanajordan-25247407/, track 378783)')).toBe('Alana Jordan');
+    expect(artistFromCredit('Universfield (Pixabay)')).toBe('Universfield');
+    expect(libraryModule({ landing: [{ src: '/a.mp3', title: 'A', credit: 'Music by Y from Pixabay (u, track 1)' }], story: {} })).toContain("artist: 'Y'");
+  });
+});
+
 describe('the two playlists', () => {
   test('credits.txt: file | credit, or file | title | credit; comments and blanks ignored; found with or without the extension', async () => {
     const { parseCreditsFile, creditFor, libraryModule } = await import('@/lib/music-import');
