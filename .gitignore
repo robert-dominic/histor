@@ -26,3 +26,12 @@ dist-ssr
 # Kiro hook logs
 .kiro/hooks/*.log
 hook-check.log
+
+# Secrets: never commit environment files or keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+gemini-key
+.vercel
