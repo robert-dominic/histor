@@ -38,11 +38,11 @@ src/
   index.css           Tailwind theme tokens and global styles
 ```
 
-The Vercel share endpoints are outside `src/` in `api/og.ts` and `api/r.ts`. Editorial source files live in `docs/content/` and are kept in sync with the Mary Celeste case data by tests.
+The Vercel share endpoints are outside `src/` in `api/og.ts` and `api/r.ts`. Editorial source files live in `docs/content/<case-id>/` as `story.md`, `files.md`, and `legends.md`; tests keep the Mary Celeste story and files in sync with its case data.
 
 ## Rules
 
-1. Put runtime data and assets for an open case in `src/cases/<case-id>/`. Add its registry entry in `src/cases/index.ts`; add or update its matching editorial files in `docs/content/` when the case uses them.
+1. Put runtime data and assets for an open case in `src/cases/<case-id>/`. Add its registry entry in `src/cases/index.ts`; add or update its matching editorial files in `docs/content/<case-id>/` when the case uses them.
 2. Features read case content from `Case` data. Do not add case-specific copy to reusable feature components.
 3. Case data is TypeScript, not JSON, and must satisfy `src/types/case.ts`.
 4. References in story text use `{{ref:<id>|<label>}}`. The renderer turns them into portal triggers, and every id must exist in the case references.

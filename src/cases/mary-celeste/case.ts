@@ -15,8 +15,8 @@ import voyageImage from './assets/images/s-voyage.webp';
 /**
  * The Mary Celeste (1872).
  * The legend intro, the story, the central question, the references and their sources are real content,
- * from docs/content/mary-celeste-story.md (tests: story-sync.test.ts).
- * The evidence (the 26 case files) is real content, from docs/content/mary-celeste-files.md, its theory names mapped
+ * from docs/content/mary-celeste/story.md (tests: story-sync.test.ts).
+ * The evidence (the 26 case files) is real content, from docs/content/mary-celeste/files.md, its theory names mapped
  * to this case's theories in files-map.ts (tests: files-sync.test.ts). The theories and historians' summary are the case's own.
  * The fork's wording comes from product.md.
  */
@@ -34,13 +34,13 @@ export const maryCeleste: Case = {
   caseNumber: 'CASE No. 1872-MC',
   deskGuideIntro: 'In 1872 the Mary Celeste was found drifting with no one aboard. Nobody knows why.',
 
-  // The hook: the case's first screen (docs/content/mary-celeste-story.md, "Hook"), over the first chapter's picture.
+  // The hook: the case's first screen (docs/content/mary-celeste/story.md, "Hook"), over the first chapter's picture.
   hook: {
     lines: ['The ship was sound.', 'The cargo was untouched.', 'There was food for six months.', 'Everyone on board had vanished.'],
     dateline: 'December 1872. The Atlantic.',
   },
 
-  // The story text is docs/content/mary-celeste-story.md: five chapters, then the closing modal (`fork`). In a chapter, a
+  // The story text is docs/content/mary-celeste/story.md: five chapters, then the closing modal (`fork`). In a chapter, a
   // blank line in the file is a paragraph here, and its lines are separated by "\n": the pen writes them one after
   // another. Every chapter ends on a line that makes the reader suspicious. No central question, no per-chapter hooks.
   story: [
@@ -153,7 +153,7 @@ export const maryCeleste: Case = {
   centralQuestionLines: ['So what happened to the ten people on the Mary Celeste?'],
   centralQuestionEmphasis: ['the ten people'],
 
-  // The closing modal, over the last chapter (docs/content/mary-celeste-story.md, "Closing modal").
+  // The closing modal, over the last chapter (docs/content/mary-celeste/story.md, "Closing modal").
   fork: {
     prompt: "The story ends here. The case doesn't.",
     body: [

@@ -1,5 +1,5 @@
 // src/lib/files-doc.ts
-// Reads a case's files document (docs/content/<case>-files.md) and checks it. Pure: no imports, so Node can run it
+// Reads a case's files document (docs/content/<case>/files.md) and checks it. Pure: no imports, so Node can run it
 // straight from a Kiro hook (scripts/check-files-doc.mjs) as well as the tests.
 //
 // Format: `## RECORD`, `## DISPUTED` and `## LEGEND` sections; in each, `### N. Title` files with four lines:

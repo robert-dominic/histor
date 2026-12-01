@@ -1,5 +1,5 @@
 // src/test/story-fixture.ts
-// The Mary Celeste's story as it was before the new story text (docs/content/mary-celeste-story.md): chapters with
+// The Mary Celeste's story as it was before the new story text (docs/content/mary-celeste/story.md): chapters with
 // hooks, a crew list, the apparition, the central question and a fork with two choices. The story engine still
 // supports all of these, and its tests (Story.test.tsx) exercise them on this fixture. The real case has none of them.
 import { maryCeleste } from '@/cases/mary-celeste/case';

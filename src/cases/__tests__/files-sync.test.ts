@@ -1,16 +1,16 @@
-// The case files in case.ts must match docs/content/mary-celeste-files.md: tag, title, the four sections, the theories.
+// The case files in case.ts must match docs/content/mary-celeste/files.md: tag, title, the four sections, the theories.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { checkFilesDoc, docTheoryNames, listedTheoryNames, parseFilesDoc } from '@/lib/files-doc';
 import { FILES_THEORY_MAP } from '../mary-celeste/files-map';
 import { maryCeleste } from '../mary-celeste/case';
 
-const doc = readFileSync('docs/content/mary-celeste-files.md', 'utf8');
+const doc = readFileSync('docs/content/mary-celeste/files.md', 'utf8');
 const unlink = (s: string) => s.replace(/\{\{ref:[^|]+\|([^}]+)\}\}/g, '$1');
 const retitle = (s: string) => Object.entries(FILES_THEORY_MAP).reduce((text, [name, { title }]) => text.split(name).join(title), s);
 const { files } = parseFilesDoc(doc);
 
-describe('docs/content/mary-celeste-files.md', () => {
+describe('docs/content/mary-celeste/files.md', () => {
   it('is sound: 26 files, the four sections, a valid tag, known theory names', () => {
     expect(checkFilesDoc(doc)).toEqual([]);
     expect(files).toHaveLength(26);

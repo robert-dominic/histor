@@ -1,4 +1,4 @@
-// The story text in case.ts must match docs/content/mary-celeste-story.md word for word.
+// The story text in case.ts must match docs/content/mary-celeste/story.md word for word.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { maryCeleste } from '../mary-celeste/case';
@@ -14,8 +14,8 @@ function chapters(doc: string) {
   });
 }
 
-describe('story text matches docs/content/mary-celeste-story.md', () => {
-  const doc = readFileSync('docs/content/mary-celeste-story.md', 'utf8');
+describe('story text matches docs/content/mary-celeste/story.md', () => {
+  const doc = readFileSync('docs/content/mary-celeste/story.md', 'utf8');
   const all = chapters(doc);
   const chs = all.filter((c) => c.title.startsWith('Chapter'));
 

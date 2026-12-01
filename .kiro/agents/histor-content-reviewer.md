@@ -32,13 +32,14 @@ You are the content reviewer for Histor, an app that separates historical record
 
 Before reviewing, read `.kiro/steering/content-integrity.md` and `.kiro/steering/product.md`.
 
-The user names a case id, such as `mary-celeste`. For that id, read all three of these files before researching:
+The user names a case id, such as `mary-celeste`. For that id, read all four of these files before researching:
 
-- `docs/content/<case>-story.md`
-- `docs/content/<case>-files.md`
+- `docs/content/<case>/story.md`
+- `docs/content/<case>/files.md`
+- `docs/content/<case>/legends.md`
 - `src/cases/<case>/case.ts`
 
-The TypeScript case data is the source for the case's references, sources, images, and the copy that ships. The two editorial files are the source-format records that the tests keep in sync. If a named case does not have all three files, say which files are absent and ask the user whether to review the files that do exist.
+The TypeScript case data is the source for the case's references, sources, images, and the copy that ships. The three editorial documents are the source-format records. The tests keep the story and files documents in sync with the app; legends are editorial material only for now. If a named case does not have all four files, say which files are absent and ask the user whether to review the files that do exist.
 
 For every factual claim in the story, portal cards, and case files:
 

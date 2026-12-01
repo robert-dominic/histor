@@ -117,7 +117,7 @@ A plain-language guide to every folder is in [`docs/PROJECT-MAP.md`](docs/PROJEC
 
 ## Adding a case
 
-1. Write the story and the case files in `docs/content/<case>-story.md` and `<case>-files.md`, following the seven-beat pattern and the file format in the steering docs.
+1. Write the story, case files, and legends in `docs/content/<case>/story.md`, `files.md`, and `legends.md`, following the seven-beat pattern and the file format in the steering docs.
 2. Create `src/cases/<case>/` with its data and images, and register it in `src/cases/index.ts`.
 3. Add its music to `histor-media/music/story/<case>/` and run `npm run music:import`.
 4. Record the narration and run `npm run voice:import`.

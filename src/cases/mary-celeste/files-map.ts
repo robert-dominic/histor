@@ -1,5 +1,5 @@
 // src/cases/mary-celeste/files-map.ts
-// How the theory names in docs/content/mary-celeste-files.md ("Could support") map to this case's theories.
+// How the theory names in docs/content/mary-celeste/files.md ("Could support") map to this case's theories.
 // The document's five names are not the board's titles, so the files' "Could support" text uses the titles.
 export const FILES_THEORY_MAP: Record<string, { ids: string[]; title: string }> = {
   'False alarm': { ids: ['t-sinking'], title: 'She was sinking' },

@@ -1,67 +1,76 @@
 # Project map
 
-A plain-language guide to Histor for Robert. If a word is technical, it is explained where it first appears.
+A guide to Histor's code for anyone opening this repo for the first time. Technical words are explained where they first appear.
+
+## What Histor is, in one paragraph
+
+Histor is an archive of real historical mysteries. Each case is told in four parts: a short hook, the real story (what the records say, in chapters), the case files (a desk where you open evidence and pin it to theories), and the verdict (you choose a theory and see where historians stand). Every piece of evidence is tagged Record, Disputed or Legend, so the reader learns to tell history from myth. The whole app is static: there is no server and no account, and progress is saved in the browser.
+
+## Run it
+
+```
+npm install
+npm run dev      # the site on your computer
+npm test         # every automatic check
+npm run build    # the finished site, in dist/
+```
 
 ## The top-level folders
 
-- **`src/`** is the app itself: every page, every piece of the screen, every rule of the game. Almost all the work happened here.
-- **`public/`** holds files the browser fetches as they are: the logo, the website icons, the certificate's paper picture, and all the sound and music files.
-- **`docs/`** holds writing about the project. `docs/content/` is the case text (see below). `docs/notes.md` is loose working notes.
-- **`scripts/`** holds small helper programs you run by hand (see "The npm scripts").
-- **`api/`** holds one small server-side piece that draws the preview picture shown when a result link is shared (the "og" image).
-- **`.kiro/`** is the record of how Kiro was used (see its own part below).
-- **`dist/`** is the finished website that the build produces. It is rebuilt every time and is not saved in git.
-- Loose files: `README.md` (an introduction and a pointer to the rules), `KIRO_LOG.md` (a diary of the build), `package.json` (the list of tools and commands), `vercel.json` (hosting settings) and `LICENSE`.
+- **`src/`**: the app itself. Every page, every piece of the screen, every rule.
+- **`public/`**: files the browser loads as they are: the logo and icons, the certificate's paper, the sound effects, the music and the narration.
+- **`docs/content/`**: the case text, written as plain documents first (see "How a case is built").
+- **`scripts/`**: helper programs run by hand with `npm run` (see "The scripts").
+- **`api/`**: one small serverless function that draws the preview picture for a shared result link.
+- **`.kiro/`**: how the app was built with Kiro (see the last part).
+- Loose files: `README.md`, `KIRO_LOG.md` (the build diary), `package.json`, `vercel.json` (hosting) and `LICENSE`.
 
-## Where the pages live
+## Where each part of the app lives
 
-All pages are in `src/pages/` and `src/features/`. A "feature" is a folder holding everything for one part of the app.
+| Part | Where |
+| --- | --- |
+| The landing page (the gallery of cases) | `src/features/landing/`, opened by `src/pages/Home.tsx` |
+| The hook and the story | `src/pages/Case.tsx`, `src/features/hook/`, `src/features/story/` |
+| The desk (files, theories, the reader) | `src/features/board/`, at `/case/<case>/files` |
+| The verdict, certificate and report | `src/features/verdict/`, at `/case/<case>/verdict` and `/report` |
+| A shared result | `src/pages/SharedResult.tsx` |
+| Credits and Sources | `src/pages/Credits.tsx`, `src/pages/Sources.tsx` |
+| The face, ghost lines and the one jump scare | `src/features/dread/` |
+| Tappable names (portals) | `src/features/portals/` |
+| Shared pieces (stamps, the case card, buttons) | `src/components/` |
+| Rules and helpers (sound engine, motion, saving) | `src/lib/` |
+| Colours, paper and ink effects | `src/styles/`, `src/index.css` |
 
-- **Landing page** (the gallery of frames): `src/features/landing/`, opened by `src/pages/Home.tsx`.
-- **The story** (hook, then the scrolling chapters, the question and the closing card): `src/pages/Case.tsx`, with `src/features/hook/` and `src/features/story/`.
-- **The desk** (floor of files, board of theories, the reader that opens a file): `src/features/board/`, reached at `/case/<case>/files`.
-- **The results** (verdict, reveal, certificate, report): `src/features/verdict/`, at `/case/<case>/verdict` and `/case/<case>/report`. A shared link opens `src/pages/SharedResult.tsx`.
-- **Credits and Sources**: `src/pages/Credits.tsx` and `src/pages/Sources.tsx`. The credits list is checked by a test, so every image, texture and sound must be listed.
-- Other folders: `src/features/dread/` (the face, ghost lines and the one jump scare), `src/features/portals/` (the tappable names), `src/components/` (shared pieces such as buttons and the stamp), `src/lib/` (the rules and helpers, such as the sound engine), `src/styles/` (colours and the paper and ink effects).
+## How a case is built
 
-## Where a case's content lives
+Every case lives in its own folder, `src/cases/<case>/`, and is listed once in `src/cases/index.ts`. The app's features never mention a case by name: they read everything from the case's data. **Adding a case means adding a folder and one line in the registry.**
 
-Everything for one case sits in its own folder, `src/cases/<case>/` (today only `mary-celeste`).
+1. **The story** is written first in `docs/content/<case>/story.md`, then entered in `src/cases/<case>/case.ts` with the people, places and terms the reader can tap.
+2. **The case files** are written in `docs/content/<case>/files.md`. Each file has a tag (Record, Disputed or Legend), what it is, who said it and when, how solid it is, and which theories it could support. A test holds the code to this document word for word.
+3. **The legends** are collected in `docs/content/<case>/legends.md`. They are editorial material and are not yet read by the app.
+4. **The theories** live in `case.ts`, each with a one-line claim and where historians stand. That standing stays hidden until the verdict.
+5. **Images** are in the case's `assets/images/`. Every image is credited on `/credits`, and a test fails if one is missing.
+6. **Music and narration** (optional): a story playlist in `public/audio/music/story/<case>/`, and voice clips in `public/audio/voice/<case>/`. A case without them still works.
 
-- **Story text**: written first as plain text in `docs/content/mary-celeste-story.md`, then entered in `src/cases/mary-celeste/case.ts` together with the people, places and terms that can be tapped.
-- **Case files (the evidence)**: `docs/content/mary-celeste-files.md` is the master text. `case.ts` holds them in code, and `files-map.ts` ties each file's "could support" names to the theories. A test checks that the code matches the text word for word.
-- **Theories**: in `case.ts`, each with a name, a one-line claim and where historians stand.
-- **Music**: the story playlist's files are in `public/audio/music/story/<case>/`, and its credits are in `src/lib/music-library.ts`. The landing page has its own folder, `public/audio/music/landing/`.
-- **Images**: in `src/cases/<case>/assets/images/`. The frames of the other, sealed cases use pictures from `src/landing/images/`.
+## How sound works
 
-Adding a case means adding a folder and one line in `src/cases/index.ts`.
+All sound code is in `src/lib/sound/`. Browsers block sound until the visitor clicks, so it starts on the first click. Parts of the app never play sounds themselves: they announce what happened ("a stamp landed"), and one table, `sound-map.ts`, says which file plays. Every level is in `levels.ts`. The sound switch in the header mutes everything, and its slider is the master volume.
 
-## How sound and music work
+## The scripts
 
-All sound code is in `src/lib/sound/`. Browsers refuse to play sound until the visitor clicks something, so the sound starts on the first click or key press. Parts of the app do not play sounds themselves. They announce what happened ("a stamp landed") and a table in `sound-map.ts` says which file plays. Every sound effect is a real recording, except the pen scratch, which is generated. The Sound switch (in the header and on the play card) turns all of it on or off and is remembered. Music is separate from effects. The landing page has a playlist, started by its round music button. Each case has a story playlist that starts after the hook, at a low level, with tracks fading into each other. The results page plays the same story playlist even more quietly. The levels are all in `src/lib/sound/levels.ts` and the music levels in `src/lib/story-music.ts` and `src/lib/landing-music.ts`.
+Run with `npm run <name>`.
 
-## The npm scripts
+- `dev`, `build`, `preview`, `test`, `lint`: the usual.
+- `content:check`: checks every case-files document for missing sections, bad tags and unknown theory names.
+- `sfx:import`, `music:import`: turn the original recordings into small MP3s and write their credits.
+- `voice:generate <case>`: turns narration recordings into clips (or generates missing ones with Gemini TTS).
+- `landing:images`, `landing:textures`, `costume:import`: prepare pictures and paper textures as small WebP files.
 
-Run these from the project folder with `npm run <name>`.
+The original recordings and pictures are kept outside the repo, so only the small, finished files are committed.
 
-- `dev`: starts the site on your computer for trying it out.
-- `build`: checks the code for mistakes, then makes the finished website in `dist/`.
-- `preview`: shows the finished website from `dist/`.
-- `test`: runs all automatic checks. `test:watch` reruns them as files change.
-- `lint`: checks the code for style problems.
-- `content:check`: checks the case text files in `docs/content/` for missing parts.
-- `sfx:import`: turns the sound-effect recordings in `~/histor-media/sfx/` into small files in `public/audio/sfx/`.
-- `music:import`: does the same for music, and writes the credits list.
-- `landing:images` and `landing:textures`: prepare the landing page's pictures and paper textures.
-- `costume:import`: prepares the desk's textures (old folders, cork, wood, the face).
+## How Kiro was used (`.kiro/`)
 
-The original recordings and pictures are kept outside the project, in `~/histor-media/`, and are never saved in git.
-
-## What is in `.kiro/` and why
-
-This folder is the record of how Kiro was used, so it stays as it is.
-
-- **`steering/`**: the standing rules Kiro reads before any task: what the product is, design, motion, sound, structure, technical choices and how to treat historical facts.
-- **`specs/`**: the written plans (requirements, design, task lists) for the bigger pieces of work.
-- **`hooks/`**: small automations that run when something happens. One checks the case text whenever `docs/content/` is saved, and another runs the tests when case data changes.
-- **`agents/`**: a helper agent that fact-checks case content against the web.
+- **`steering/`**: the standing rules Kiro reads before every task: the product, design, motion, sound, folder structure and tech choices.
+- **`specs/`**: the plans for the bigger pieces of work (requirements, design and a task list each), kept as a record of how they were built.
+- **`hooks/`**: automations. When Kiro saves a file in `docs/content/`, one checks the case text; when it changes a case's data, another runs the tests.
+- **`agents/`**: a read-only reviewer that fact-checks case content against the web and reports, without ever editing.

@@ -51,7 +51,7 @@ The story is one normal scrolling page on every screen size. `ScrollStory` does 
 - References in story text open portal cards. A pointer hover can preview a card, click pins it, and touch and keyboard users can open it.
 - The final question leads to the case-files card. In read mode it waits for the reader to reach and advance from the question.
 
-Editorial source text lives in `docs/content/<case>-story.md`. The runtime story lives in the case data, and sync tests keep the two aligned.
+Editorial source text lives in `docs/content/<case>/story.md`, `files.md`, and `legends.md`. The runtime story and case files live in the case data, and sync tests keep the first two aligned. Legends are editorial material only for now.
 
 Writing rules:
 

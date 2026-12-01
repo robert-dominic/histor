@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The closing modal: the Mary Celeste's text from docs/content/mary-celeste-story.md, one button, no second way out.
+// The closing modal: the Mary Celeste's text from docs/content/mary-celeste/story.md, one button, no second way out.
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';

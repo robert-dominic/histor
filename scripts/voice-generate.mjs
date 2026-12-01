@@ -1,5 +1,5 @@
 // scripts/voice-generate.mjs: `npm run voice:generate <case> [--force] [--no-api]`
-// One clip per hook line, per step of each chapter, per chapter title, and the question of docs/content/<case>-story.md.
+// One clip per hook line, per step of each chapter, per chapter title, and the question of docs/content/<case>/story.md.
 // The WAVs live in ~/histor-media/voice/<case>/steps/ (HISTOR_MEDIA overrides; never committed), named hook-N, title-N,
 // chN-K (chapter N, step K) and question. A WAV already there (hand-recorded or generated before) is used as it is; only a
 // missing one is made with Gemini TTS (not with --no-api). Each is converted to MP3 (mono 64 kbps, loudness matched) in
@@ -26,7 +26,7 @@ const media = join(process.env.HISTOR_MEDIA ?? join(homedir(), 'histor-media'), 
 const target = join(root, 'public', 'audio', 'voice', caseId);
 const plain = text => text.replace(/\*\*|\*|\[|\]/g, '').replace(/\{\{ref:[^|}]*\|([^}]*)\}\}/g, '$1').trim();
 
-const story = readFileSync(join(root, 'docs', 'content', `${caseId}-story.md`), 'utf8');
+const story = readFileSync(join(root, 'docs', 'content', caseId, 'story.md'), 'utf8');
 const hookSection = /^## Hook[^\n]*\n([\s\S]*?)(?=^---\s*$|^## )/m.exec(story)?.[1] ?? '';
 const hook = hookSection.split('\n').filter(line => line.trim() !== '' && !/^\*.*\*$/.test(line.trim())).map(plain);
 const chapters = [];
