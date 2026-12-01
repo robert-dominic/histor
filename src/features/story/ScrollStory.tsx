@@ -111,6 +111,8 @@ export default function ScrollStory({
   const [forkOpen, setForkOpen] = useState(false);
   /** The question's line has played: its way on shows. */
   const [questionPlayed, setQuestionPlayed] = useState(false);
+  /** The question has been read (clip ended, or lines in): "Continue ↓" shows. */
+  const [questionReady, setQuestionReady] = useState(false);
   /** The reader closed the modal on the question: it does not open by itself again until they leave and return. */
   const dismissedRef = useRef(false);
   const forkOpenRef = useRef(false);
@@ -223,6 +225,40 @@ export default function ScrollStory({
       html.style.backgroundColor = before;
     };
   }, [tick, count]);
+
+  // On the question screen, once "Continue" shows, scrolling or swiping down opens the closing modal.
+  useEffect(() => {
+    if (!questionReady || forkOpen || !hasFork) {
+      return;
+    }
+    let startY = 0;
+    const go = () => {
+      dismissedRef.current = false;
+      openFork();
+    };
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY > 0) go();
+    };
+    const onStart = (event: TouchEvent) => {
+      startY = event.touches[0]?.clientY ?? 0;
+    };
+    const onMove = (event: TouchEvent) => {
+      if (startY - (event.touches[0]?.clientY ?? startY) > 30) go();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (['ArrowDown', 'PageDown'].includes(event.key)) go();
+    };
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('touchmove', onMove, { passive: true });
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onStart);
+      window.removeEventListener('touchmove', onMove);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [questionReady, forkOpen, hasFork, openFork]);
 
   // While the closing modal is open the page does not scroll; the page's own play stops.
   useEffect(() => {
@@ -469,19 +505,11 @@ export default function ScrollStory({
             // "Play the story": the question is read aloud, and the closing modal waits for the voice.
             const spoken = questionClip !== null && playingNow() ? narrator.play(questionClip) : null;
             holdTimer.current?.kill();
-            const open = () => {
-              if (!dismissedRef.current && !forkOpenRef.current) {
-                openFork();
-              }
-            };
+            // No timer opens the modal: "Continue" shows once the voice has finished (or the lines are in).
             if (spoken !== null && narrator.current(questionClip as string) !== null) {
-              // The modal waits for the voice to finish, then a beat; never a fixed timer while the clip plays.
-              void spoken.then(() => {
-                holdTimer.current?.kill();
-                holdTimer.current = gsap.delayedCall(SCROLL_PACE.questionVoiceBeat, open);
-              });
+              void spoken.then(() => setQuestionReady(true));
             } else {
-              holdTimer.current = gsap.delayedCall(tween('scroll.question').duration + SCROLL_PACE.questionHold + phrases.length * STEP.base, open);
+              holdTimer.current = gsap.delayedCall(tween('scroll.question').duration + phrases.length * STEP.base, () => setQuestionReady(true));
             }
           };
           const trigger = ScrollTrigger.create({
@@ -492,6 +520,7 @@ export default function ScrollStory({
               holdTimer.current?.kill();
               dismissedRef.current = false;
               setQuestionPlayed(false);
+              setQuestionReady(false);
               if (!reduced) {
                 gsap.set(phrases, { opacity: 0, y: MOTION['scroll.question'].y });
               }
@@ -650,11 +679,11 @@ export default function ScrollStory({
                   openFork();
                 }}
                 className={`absolute inset-x-0 bottom-[10svh] mx-auto min-h-11 w-fit px-5 font-voice text-sm tracking-[0.14em] text-night-ink/80 uppercase transition-opacity duration-500 hover:text-night-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass ${
-                  questionPlayed ? 'opacity-100' : 'pointer-events-none opacity-0'
+                  questionReady ? 'animate-pulse opacity-100 motion-reduce:animate-none' : 'pointer-events-none opacity-0'
                 }`}
-                tabIndex={questionPlayed ? 0 : -1}
+                tabIndex={questionReady ? 0 : -1}
               >
-                Go on
+                Continue ↓
               </button>
             )}
           </div>
