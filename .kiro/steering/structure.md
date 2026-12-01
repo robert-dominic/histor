@@ -8,39 +8,44 @@ inclusion: always
 
 ```
 src/
-  app/          router, layout, providers (investigation, audio)
-  pages/        Home.tsx, Case.tsx
+  App.tsx             router and top-level providers
+  main.tsx            application bootstrap
+  app/                investigation provider, route layout, phone gate and smooth scrolling
+  cases/              case registry, case data and case-specific files
+    mary-celeste/     the open case, its data, file mapping and images
+  components/         shared controls, cards, header, footer and marks
+  costume/textures/   desk textures and the current face texture
   features/
-    legend/     legend intro and debunk stamp
-    story/      scroll-driven story sections
-    portals/    tappable references and their panels
-    fork/       the central question and the two choices
-    board/      theories, evidence files, pinning, threads
-    verdict/    closing the case and the case report
-  components/   shared UI (Stamp, CaseFile, Button, Panel)
-  lib/          audio.ts, storage.ts, motion.ts (every ease and duration), smooth-scroll.ts, floor.ts (the floor layout),
-                story-pages.ts (STORY_PACE: every timing of the story, and the pen's plan),
-                fit-heading.ts (a chapter heading on one line), desk-split.ts (board and floor, floor-first),
-                phone-gate.ts,
-                image-sources.ts
-  styles/       tokens.css, effects.css
-  types/        case.ts (all content types)
-  cases/
-    index.ts    registry of every case, in display order
-    mary-celeste/
-      case.ts   all content for this case, typed
-      theme.css case colours and textures as CSS variables
-      assets/
-        images/
-        audio/
+    board/            desk, files, reader, pins, theories, threads and dragging
+    dread/            preloader, face, ghost lines, legend twitch and jump scare
+    fork/             closing card at the story question
+    hook/             case hook screen
+    landing/          gallery landing page, frames, opening and music button
+    portals/          inline reference triggers and cards
+    story/            free-scrolling story, player, chart, rail and play choice
+    verdict/          verdict, reveal, certificate and sharing controls
+  landing/
+    images/           sealed-case landing pictures
+    textures/         landing frame textures
+    music.ts          generated landing playlist
+  lib/                domain logic, persistence, motion, content parsing and utilities
+    sound/            Web Audio effects engine, loops, narration and legacy music engine
+  pages/              Home, Case, Credits, Sources, shared result, dev sound and fallback pages
+  styles/             signature CSS effects
+  test/               shared test helpers
+  types/              case and voice contracts
+  __tests__/          top-level application tests
+  index.css           Tailwind theme tokens and global styles
 ```
+
+The Vercel share endpoints are outside `src/` in `api/og.ts` and `api/r.ts`. Editorial source files live in `docs/content/` and are kept in sync with the Mary Celeste case data by tests.
 
 ## Rules
 
-1. **One folder per case** under `src/cases/`. Everything a case needs lives in its folder. Adding a case means adding a folder and one line in `cases/index.ts`. No other code changes.
-2. **Features never hard-code case content.** They read it from the case data. If a feature mentions "Mary Celeste" by name, it's a bug.
-3. **Case data is TypeScript, not JSON**, so the compiler checks every case against the types in `src/types/case.ts`.
-4. **References in story text** are written inline as `{{ref:<id>|<label>}}`, for example `{{ref:briggs|the captain}}`. The story renderer turns each one into a tappable portal trigger. Every `<id>` must exist in the case's `references`.
-5. **Ids** are short kebab-case and stable: `briggs`, `gibraltar`, `e-lifeboat`, `t-feared-sinking`. Evidence ids start with `e-`, theories with `t-`.
-6. **Components:** one component per file, PascalCase file names. Feature-only components stay inside their feature folder.
-7. **Imports:** use the `@/` alias for `src/`.
+1. Put runtime data and assets for an open case in `src/cases/<case-id>/`. Add its registry entry in `src/cases/index.ts`; add or update its matching editorial files in `docs/content/` when the case uses them.
+2. Features read case content from `Case` data. Do not add case-specific copy to reusable feature components.
+3. Case data is TypeScript, not JSON, and must satisfy `src/types/case.ts`.
+4. References in story text use `{{ref:<id>|<label>}}`. The renderer turns them into portal triggers, and every id must exist in the case references.
+5. Keep ids short, stable and kebab-cased. Evidence ids start with `e-`; theory ids start with `t-`.
+6. Put one React component in each PascalCase component file. Keep feature-only components in their feature folder.
+7. Use the `@/` alias for imports from `src/`.

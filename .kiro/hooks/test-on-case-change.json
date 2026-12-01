@@ -7,7 +7,7 @@
       "matcher": "src/cases/",
       "action": {
         "type": "command",
-        "command": "cd /home/webnova/projects/hackathons/histor && npm test 2>&1 | tee hook-check.log"
+        "command": "npm test 2>&1 | tee hook-check.log"
       }
     }
   ]
