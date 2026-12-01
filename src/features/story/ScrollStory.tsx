@@ -35,7 +35,7 @@ import { weightedPieces } from '@/lib/story-emphasis';
 import { savePosition, type StoryPosition } from '@/lib/story-position';
 import { buildRoute } from '@/lib/voyage-chart';
 import { questionLines } from '@/lib/phrases';
-import QuestionContinue, { CONTINUE_RING_SECONDS } from '@/features/story/QuestionContinue';
+import ScrollCue from '@/components/ScrollCue';
 import { narrator } from '@/lib/sound';
 import { VOICE_LIBRARY } from '@/lib/voice-library';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
@@ -82,6 +82,11 @@ function Line({ text, emphasis }: { text: string; emphasis: string[] }) {
   );
 }
 
+/** The closing modal opens this long after the question's clip ends ("Play the story"). */
+const QUESTION_OPEN_DELAY = 1.5;
+/** "Read at my own pace": the question must have been fully on screen this long before a scroll opens the modal. */
+const QUESTION_ARM_DELAY = 1;
+
 export default function ScrollStory({
   caseId,
   story,
@@ -112,12 +117,14 @@ export default function ScrollStory({
   const [forkOpen, setForkOpen] = useState(false);
   /** The question's line has played: its way on shows. */
   const [questionPlayed, setQuestionPlayed] = useState(false);
-  /** The question has been read (clip ended, or lines in): "Continue ↓" shows. */
-  const [questionReady, setQuestionReady] = useState(false);
   /** The reader closed the modal on the question: it does not open by itself again until they leave and return. */
   const dismissedRef = useRef(false);
   const forkOpenRef = useRef(false);
   const holdTimer = useRef<gsap.core.Tween | null>(null);
+  const armTimer = useRef<gsap.core.Tween | null>(null);
+  /** The question is on screen and has played; read mode: it has been fully in view for 1s, so a scroll opens the modal. */
+  const questionOn = useRef(false);
+  const armed = useRef(false);
   const hasFork = fork !== undefined;
 
   const openFork = useCallback(() => {
@@ -227,7 +234,8 @@ export default function ScrollStory({
     };
   }, [tick, count]);
 
-  // Nothing on the question screen opens the closing modal by itself: no scroll, swipe or key. Only "Continue" does.
+  // The question screen: "Play the story" opens the closing modal 1.5s after the question's clip; "Read at my own
+  // pace" opens it on the next scroll down, swipe up or PageDown once the question has been fully on screen for 1s.
   // While the closing modal is open the page does not scroll; the page's own play stops.
   useEffect(() => {
     if (!forkOpen) {
@@ -459,6 +467,55 @@ export default function ScrollStory({
           if (!reduced) {
             gsap.set(phrases, { opacity: 0, y: MOTION['scroll.question'].y });
           }
+          // Read mode: fully on screen for 1s arms the next scroll. No timer opens anything.
+          const checkFull = () => {
+            if (!questionOn.current || playingNow()) {
+              return;
+            }
+            const rect = question.getBoundingClientRect();
+            const full = rect.top <= 2 && rect.bottom >= window.innerHeight - 2;
+            if (!full) {
+              armTimer.current?.kill();
+              armTimer.current = null;
+              armed.current = false;
+            } else if (armTimer.current === null && !armed.current) {
+              armTimer.current = gsap.delayedCall(QUESTION_ARM_DELAY, () => {
+                armed.current = true;
+              });
+            }
+          };
+          const advance = () => {
+            if (armed.current && questionOn.current && !playingNow() && !forkOpenRef.current && !dismissedRef.current) {
+              openFork();
+            }
+          };
+          let touchY: number | null = null;
+          const onWheel = (event: WheelEvent) => event.deltaY > 0 && advance();
+          const onKey = (event: KeyboardEvent) => event.key === 'PageDown' && advance();
+          const onTouchStart = (event: TouchEvent) => {
+            touchY = event.touches[0]?.clientY ?? null;
+          };
+          const onTouchMove = (event: TouchEvent) => {
+            const y = event.touches[0]?.clientY;
+            if (touchY !== null && y !== undefined && touchY - y > 20) {
+              advance();
+            }
+          };
+          window.addEventListener('scroll', checkFull, { passive: true });
+          window.addEventListener('wheel', onWheel, { passive: true });
+          window.addEventListener('keydown', onKey);
+          window.addEventListener('touchstart', onTouchStart, { passive: true });
+          window.addEventListener('touchmove', onTouchMove, { passive: true });
+          cleanups.push(() => {
+            window.removeEventListener('scroll', checkFull);
+            window.removeEventListener('wheel', onWheel);
+            window.removeEventListener('keydown', onKey);
+            window.removeEventListener('touchstart', onTouchStart);
+            window.removeEventListener('touchmove', onTouchMove);
+            armTimer.current?.kill();
+            armTimer.current = null;
+            armed.current = false;
+          });
           const play = () => {
             activate(count);
             phrases.forEach((phrase, at) => {
@@ -470,14 +527,29 @@ export default function ScrollStory({
               emitStoryEvent({ type: 'question-line', index: at, direction: 'forward' });
             });
             setQuestionPlayed(true);
-            // "Play the story": the question is read aloud, and the closing modal waits for the voice.
-            const spoken = questionClip !== null && playingNow() ? narrator.play(questionClip) : null;
+            questionOn.current = true;
             holdTimer.current?.kill();
-            // No timer opens the modal: "Continue" shows once the voice has finished (or the lines are in).
-            if (spoken !== null && narrator.current(questionClip as string) !== null) {
-              void spoken.then(() => setQuestionReady(true));
+            armTimer.current?.kill();
+            armed.current = false;
+            if (playingNow()) {
+              // "Play the story": the question is read aloud; 1.5s after the clip the modal opens by itself.
+              const spoken = questionClip !== null ? narrator.play(questionClip) : null;
+              const opens = () => {
+                if (questionOn.current && !forkOpenRef.current && !dismissedRef.current) {
+                  openFork();
+                }
+              };
+              if (spoken !== null && narrator.current(questionClip as string) !== null) {
+                void spoken.then(() => {
+                  if (questionOn.current) {
+                    holdTimer.current = gsap.delayedCall(QUESTION_OPEN_DELAY, opens);
+                  }
+                });
+              } else {
+                holdTimer.current = gsap.delayedCall(tween('scroll.question').duration + phrases.length * STEP.base + QUESTION_OPEN_DELAY, opens);
+              }
             } else {
-              holdTimer.current = gsap.delayedCall(Math.max(CONTINUE_RING_SECONDS, tween('scroll.question').duration + phrases.length * STEP.base), () => setQuestionReady(true));
+              checkFull();
             }
           };
           const trigger = ScrollTrigger.create({
@@ -486,9 +558,12 @@ export default function ScrollStory({
             onEnter: play,
             onLeaveBack: () => {
               holdTimer.current?.kill();
+              armTimer.current?.kill();
+              armTimer.current = null;
+              armed.current = false;
+              questionOn.current = false;
               dismissedRef.current = false;
               setQuestionPlayed(false);
-              setQuestionReady(false);
               if (!reduced) {
                 gsap.set(phrases, { opacity: 0, y: MOTION['scroll.question'].y });
               }
@@ -646,18 +721,7 @@ export default function ScrollStory({
         {centralQuestion !== undefined && hasQuestion && (
           <div ref={questionRef} data-story="question-screen" className="relative z-20">
             <CentralQuestion question={centralQuestion} emphasis={centralQuestionEmphasis} lines={centralQuestionLines} narration={centralQuestionNarration} />
-            {hasFork && (
-              <QuestionContinue
-                active={questionPlayed}
-                ready={questionReady}
-                clip={questionClip}
-                reducedMotion={reducedMotion || !canAnimate}
-                onContinue={() => {
-                  dismissedRef.current = false;
-                  openFork();
-                }}
-              />
-            )}
+            {hasFork && <ScrollCue active={questionPlayed} className="absolute inset-x-0 bottom-[4svh]" />}
           </div>
         )}
 

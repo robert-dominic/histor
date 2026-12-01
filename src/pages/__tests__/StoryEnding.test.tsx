@@ -2,8 +2,8 @@
 // src/pages/__tests__/StoryEnding.test.tsx
 // The whole ending of the story, in both modes. The page has a real layout here (jsdom has none): five chapters, then
 // the question screen, and the page settles shorter after the story has mounted, as it does when the fonts arrive.
-// Scrolling past chapter 5 shows the question screen with its line and "Continue"; scrolling further never opens the
-// closing modal; "Continue" does; its "OPEN THE CASE FILES" leads to the desk.
+// Scrolling past chapter 5 shows the question screen with its line and the scroll cue. Play: the modal opens 1.5s after the clip. Read: only a fresh scroll after the question
+// has been fully on screen for 1s, never the arriving one. "OPEN THE CASE FILES" leads to the desk.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -113,7 +113,7 @@ describe.each([
   ['Play the story', true],
   ['Read at my own pace', false],
 ] as const)('the ending of the story: %s', (choice, playing) => {
-  test('past chapter 5: the question and Continue; scrolling never opens the modal; Continue does; then the desk', async () => {
+  test('past chapter 5: the question and the scroll cue; the modal opens by the mode\'s rule; then the desk', async () => {
     const clip = VOICE_LIBRARY[entry.id]?.question ?? null;
     expect(clip).not.toBeNull();
     // The narrator: every clip keeps speaking until the test ends it.
@@ -142,7 +142,8 @@ describe.each([
     const story = screen.getByRole('region', { name: 'The story' });
     const question = story.querySelector('[data-story="question-screen"]') as HTMLElement;
     const phrases = () => [...question.querySelectorAll<HTMLElement>('[data-story="phrase"]')];
-    const continueButton = () => question.querySelector<HTMLElement>('[data-story="question-continue"]') as HTMLElement;
+    const cue = () => question.querySelector<HTMLElement>('[data-story="scroll-cue"]') as HTMLElement;
+    expect(question.textContent).not.toMatch(/continue/i);
     const modal = () => document.querySelector('[role="dialog"][aria-modal="true"]');
     const visible = (element: HTMLElement) => element.style.opacity !== '0' && !element.className.includes('opacity-0');
 
@@ -151,36 +152,44 @@ describe.each([
     finishAll();
     expect(phrases().some(visible)).toBe(false);
 
-    // Past the end of chapter 5: the question screen, its line, and Continue.
+    // Past the end of chapter 5: the question screen, its line, and the scroll cue.
+    const gestures = () => {
+      act(() => {
+        fireEvent.wheel(window, { deltaY: 600 });
+        fireEvent.keyDown(window, { key: 'PageDown' });
+        fireEvent.touchStart(window, { touches: [{ clientY: 500 }] });
+        fireEvent.touchMove(window, { touches: [{ clientY: 100 }] });
+      });
+    };
     scrollTo(pageHeight());
+    if (!playing) {
+      // The arriving scroll, and a push right after it, never open the modal.
+      gestures();
+      expect(modal()).toBeNull();
+    }
     finishAll();
     expect(phrases().map(phrase => phrase.textContent).join(' ')).toBe(entry.data.centralQuestion);
     expect(phrases().every(visible)).toBe(true);
-    expect(visible(continueButton())).toBe(true);
-    expect(continueButton().tabIndex).toBe(0);
+    expect(visible(cue())).toBe(true);
+    expect(cue().textContent).toBe('Scroll');
     if (playing) {
-      // "Play the story" reads the question aloud; Continue fills with the clip and is full once it ends.
+      // "Play the story": the clip plays; scrolling does nothing; the modal opens 1.5s after the clip ends.
       expect(narrator.play).toHaveBeenCalledWith(clip);
+      gestures();
+      scrollTo(pageHeight() + 1000);
+      finishAll();
+      expect(modal()).toBeNull();
       await act(async () => endings.get(clip as string)?.());
+      expect(modal()).toBeNull();
+      finishAll();
     } else {
+      // "Read at my own pace": no timer opens it; the arriving scroll and anything within the first second do nothing.
       expect(narrator.play).not.toHaveBeenCalledWith(clip);
+      finishAll();
+      expect(modal()).toBeNull();
+      // Fully on screen for 1s (finishAll ran it out); the next fresh scroll opens it.
+      gestures();
     }
-    finishAll();
-    expect(continueButton().dataset.ready).toBe('true');
-
-    // Scrolling further, by wheel, key or swipe, never opens the closing modal.
-    act(() => {
-      fireEvent.wheel(window, { deltaY: 600 });
-      fireEvent.keyDown(window, { key: 'PageDown' });
-      fireEvent.touchStart(window, { touches: [{ clientY: 500 }] });
-      fireEvent.touchMove(window, { touches: [{ clientY: 100 }] });
-    });
-    scrollTo(pageHeight() + 1000);
-    finishAll();
-    expect(modal()).toBeNull();
-
-    // Continue opens it; its button leads to the desk.
-    fireEvent.click(continueButton());
     expect(modal()).not.toBeNull();
     const open = document.querySelector<HTMLElement>('[data-fork="investigate"]') as HTMLElement;
     expect(open.textContent).toMatch(/open the case files/i);
