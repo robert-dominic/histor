@@ -51,8 +51,8 @@ export type StoryEvent =
   | { type: 'type-return' }
   // A modal opens or closes: the play choice, the fork over the question.
   | { type: 'modal'; name: 'play-choice' | 'fork'; open: boolean }
-  // Opening a newspaper in the legends room: its click and quiet pickup are mapped together in sound-map.ts.
-  | { type: 'legend-open' }
+  // A page of the legends' bound volume turning (the cover opening too): a quieter paper sound than the reader's.
+  | { type: 'volume-turn' }
   // The interface (music brief, 4): any button or link pressed (the app's own click listener sends these), a toggle
   // switched, the ? guide opened or closed, the pointer onto a file on the floor.
   | { type: 'ui-click' }

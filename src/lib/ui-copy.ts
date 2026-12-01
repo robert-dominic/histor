@@ -33,3 +33,9 @@ export const RANK_COPY = {
   investigator: { name: 'Investigator', line: 'Good instincts, and a loose thread or two.' },
   deckhand: { name: 'Deckhand', line: 'You trusted the stories. The sea keeps its secrets.' },
 } as const;
+
+/** The legends' bound volume: its title page, under the case's title. */
+export const VOLUME_COPY = {
+  bound: 'Bound for the Histor archive',
+  note: 'Everything in this volume was told, printed and believed. None of it is the record. The record answers at the end of each legend.',
+} as const;

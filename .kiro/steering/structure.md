@@ -21,7 +21,7 @@ src/
     fork/             closing card at the story question
     hook/             case hook screen
     landing/          gallery landing page, frames, opening and music button
-    legends/          newspaper reading room and its dialog
+    legends/          the legends' bound volume: page cutting, page turns and the record slip
     portals/          inline reference triggers and cards
     story/            free-scrolling story, player, chart, rail and play choice
     verdict/          verdict, reveal, certificate and sharing controls

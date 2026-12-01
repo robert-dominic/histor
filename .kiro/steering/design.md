@@ -18,7 +18,7 @@ Caveat is the handwritten face for voyage-chart labels.
 
 ## Colour: the Ash palette
 
-Define shared colours in the `@theme` block in `src/index.css`; components use the named tokens. The current palette is `ash`, `paper`, `ink`, `muted`, `rust`, `rust-night`, `record`, `ghost-day`, `ghost-ink`, `night`, `night-ink`, `ghost-night`, `brass`, `slate`, `chalk`, `chart-ink`, `chart-amber`, and `chart-green`.
+Define shared colours in the `@theme` block in `src/index.css`; components use the named tokens. The current palette is `ash`, `paper`, `ink`, `muted`, `rust`, `rust-night`, `record`, `ghost-day`, `ghost-ink`, `night`, `night-ink`, `ghost-night`, `brass`, `oxblood`, `slate`, `chalk`, `chart-ink`, `chart-amber`, and `chart-green`.
 
 Body text needs at least 4.5:1 contrast. Large display text needs at least 3:1. Put image text on paper or on a dark layer that preserves contrast.
 
@@ -67,13 +67,22 @@ A reload of a live case skips the choice and hook and restores the saved story p
 - The final question is a full-screen dark section. The closing card opens after the narrated path, or after the reader reaches and advances from the question in read mode.
 - Reduced motion leaves the content available without writing or autoplay and uses short image fades.
 
-## The reading room
+## The legends volume
 
-`/case/:id/legends` is available only when a case supplies `Case.legends`. On desktop it is a night room under the desk lamp: a wooden newspaper rack, drawn in code, holds one straight-edged paper-old sheet for each legend. The masthead is always the invented “THE LEGEND”; real publications appear only in the italic “As told in…” line. A seeded tilt keeps each paper stable.
+`/case/:id/legends` is available only when a case supplies `Case.legends`. Libraries bind old newspapers into big leather volumes; the legends of a case are one such bound volume, lying open on the desk. Nothing on this page is tilted: the book, its pages and every line of text sit straight, and no text scrolls inside a page.
 
-Opening a paper uses Flip and `paper.move` to bring it to a centred dialog, then one unfold. The reading paper is at most 60rem wide and 88% of the viewport high. Its ghost-ink story scrolls inside it; when the record reaches view, a rust “THE RECORD” stamp lands and its correction types onto a clipped slip. Escape, close, or the backdrop returns focus to the rack paper. Previous and Next swap papers without closing. Reduced motion uses fades and immediate stamp and slip states.
+- **The room.** The desk's dark wood under the night wash (`DeskSurface`), one warm lamp pool centred behind the book, and the grain over everything. No other objects.
+- **The volume.** Centred and always fully on screen: as large as fits within 92% of the width (at most 1200px) and 84% of the height, two pages side by side, each about 0.7 as wide as it is tall (`volumeSize` in `src/lib/legend-volume.ts`). An `oxblood` leather edge shows a few pixels around the pages, with small brass corners, a soft shadow in the gutter and a soft shadow under the book.
+- **The pages.** Paper-old newsprint with straight edges and a faint darkening toward the gutter. Every page has its number at the foot and the case title as an Old Standard TT italic running head. Page 1 is the title page: “The Legends of the Mary Celeste” (Grenze Gotisch), “Bound for the Histor archive” in italic, and the app's note in Special Elite. Page 2 is the contents: each legend's title with a dotted leader to its page number and its “As told in…” line; each line turns to its legend.
+- **A legend.** It starts on a new page: the invented masthead “The Legend” (Grenze Gotisch) between two thin rules, the “As told in…” line in italic, the title as an Old Standard TT headline, then the text with a drop cap, in ghost ink at 18px on desktop and 17px on a phone, line height 1.6. Real publications appear only in the “As told in…” line.
+- **Pagination.** As in the file reader, an invisible copy at the real page size lays the text out (`volume-measure.ts`) and breaks it at paragraph, then sentence, then word boundaries. It never cuts a word, overflows or scrolls, and it measures again on a resize and when the fonts arrive, keeping the reader's place.
+- **The record.** After the legend's last paragraph, on its last page or the next, a straight rust “THE RECORD” stamp lands with the stamp sound and the correction is typed in Special Elite on a clipped slip of plain paper. It plays the first time that page is in view; a press on the slip finishes the typing; a return shows it at once.
+- **Turning.** StPageFlip (`page-flip`, MIT) turns real HTML pages with a curl and a moving shadow; the book never moves. Drag or click a corner, click the outer half of a page, use the arrow keys, or the control bar under the book (Previous page, Contents, Next page and the page count). Each turn plays a quiet `file-pickup` through `volume-turn`.
+- **Opening.** The page arrives on the closed oxblood cover with the title stamped in brass; the cover turns open once (`book.cover`, about 1s) to the title page and contents. A press skips it. `?legend=<id>` opens straight at that legend.
+- **Phone (under 768px).** One page at a time, as wide as the screen less small margins and as tall as fits; swipe to turn; the same control bar and pages, the title page and contents first.
+- **Reduced motion.** No curl and no cover: the open book shows a spread and a turn is a short fade (`FadeBook`); the stamp and the slip simply appear.
 
-Below 768px there is no rack. Papers stack and overlap on the page; opening one fills the screen. The page has no face, ghost lines, or jump scare. Story music and the case sound control remain available.
+The page has no face, ghost lines or jump scare. Story music and the case sound control remain available, and the sound toggle mutes everything.
 
 ## The desk
 
@@ -86,6 +95,8 @@ The investigation appears on desktop at 1024px and above. Smaller screens receiv
 - The case header uses the real inline H mark beside the case title. The desk does not add a separate wax seal or decorative H.
 
 ## The verdict and certificate
+
+Every card on the verdict and report pages sits straight: the theory notes, the rank card, the certificate preview and the report. Only the small rubber stamps keep their slight tilt.
 
 The report page reveals the leading historical theories, compares the reader's verdict, and shows a rank card. The certificate model in `src/lib/certificate.ts` is shared by the on-screen canvas, saved PNG, and `/api/og` image.
 
@@ -118,7 +129,8 @@ Dread is rare, quiet, tied to evidence status, and disabled or reduced for reduc
 
 ## Avoid
 
-- No book or page-flip interface, owls, wolves, séance, medium, or ancestor framing.
+- No storybook or page-flip interface anywhere, with one exception: the legends' bound volume (a bound newspaper volume, not a storybook).
+- No owls, wolves, séance, medium, or ancestor framing.
 - No generic Halloween decoration: pumpkins, bats, or orange-and-purple.
 - No gore. Dread comes from absence, not shock.
 

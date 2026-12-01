@@ -115,6 +115,7 @@ export const APP_CREDITS: { heading: string; lines: CreditLine[] }[] = [
       { what: 'React Router', credit: 'MIT License' },
       { what: 'GSAP', credit: 'GreenSock Standard "no charge" License' },
       { what: 'Lenis', credit: 'MIT License' },
+      { what: 'StPageFlip (page-flip), the legends volume\'s page turns', credit: 'Nodlik, MIT License' },
       { what: 'Tailwind CSS', credit: 'MIT License' },
       { what: 'Vite', credit: 'MIT License' },
       { what: '@vercel/og', credit: 'Mozilla Public License 2.0' },

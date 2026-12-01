@@ -941,120 +941,233 @@ html[data-landing-stage='held'] {
   }
 }
 
-/* ---- The legends reading room ----
-   The room is a wood-and-paper archive, never a book. The rack is drawn with CSS poles; papers have straight edges,
-   the shared old-paper texture, and one crease where they hang over the upper pole. */
-.legend-rack-pole {
-  height: 1.05rem;
-  border: 1px solid color-mix(in srgb, var(--color-brass) 28%, var(--color-night));
-  border-radius: 999px;
-  background:
-    linear-gradient(to bottom, color-mix(in srgb, white 10%, transparent), transparent 30%, color-mix(in srgb, black 52%, transparent) 100%),
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-chart-ink) 80%, black 18%) 0 7%, color-mix(in srgb, var(--color-chart-ink) 55%, black 42%) 7% 14%);
-  box-shadow: 0 0.25rem 0.3rem rgb(0 0 0 / 0.5), inset 0 1px 1px rgb(255 240 205 / 0.14);
+/* ---- The legends' bound volume (features/legends) ----
+   Old newspapers bound into one leather volume, lying open on the desk. Nothing here is tilted: the book, its pages
+   and every line sit straight. The boards are oxblood leather with brass corners and show a few pixels around the
+   pages; the paper is the aged newsprint texture, a little darker toward the gutter. Sizes follow the page's width
+   (`--page-w`, set by LegendVolume and by the measured copy), so the measured copy and the page break alike. */
+.volume-lamp {
+  background: radial-gradient(
+    ellipse 58% 62% at 50% 52%,
+    color-mix(in srgb, var(--color-brass) 24%, transparent) 0%,
+    color-mix(in srgb, var(--color-brass) 9%, transparent) 45%,
+    transparent 78%
+  );
 }
-.legend-rack-pole::before,
-.legend-rack-pole::after {
-  content: '';
+.volume-board {
+  width: 50%;
+  background:
+    radial-gradient(ellipse 70% 60% at 35% 30%, color-mix(in srgb, var(--color-rust) 22%, transparent), transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--color-oxblood), white 6%), var(--color-oxblood) 55%, color-mix(in srgb, var(--color-oxblood), black 35%));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--color-brass) 14%, transparent),
+    0 2.25rem 3rem -1.5rem rgb(0 0 0 / 0.85),
+    0 0.6rem 1.2rem rgb(0 0 0 / 0.5);
+  transition: scale var(--volume-cover-time, 1s) var(--ease-in-out);
+}
+.volume-board-left {
+  border-radius: 4px 0 0 4px;
+  transform-origin: right center;
+}
+.volume-board-right {
+  border-radius: 0 4px 4px 0;
+  transform-origin: left center;
+}
+.volume-frame[data-landscape="false"] .volume-board-left {
+  display: none;
+}
+.volume-frame[data-landscape="false"] .volume-board-right {
+  width: 100%;
+  border-radius: 4px;
+}
+/* Closed, only the board under the cover shows; it is joined by the other as the cover turns. */
+.volume-frame[data-landscape="true"][data-closed="front"]:not([data-turning="true"]) .volume-board-left,
+.volume-frame[data-landscape="true"][data-closed="back"]:not([data-turning="true"]) .volume-board-right {
+  scale: 0 1;
+}
+/* Brass corners on the boards' outer corners; the pages lie over them, so a small L shows. */
+.volume-corner {
   position: absolute;
-  top: -0.85rem;
-  width: 0.72rem;
-  height: 17rem;
-  border: 1px solid color-mix(in srgb, var(--color-brass) 20%, var(--color-night));
-  background: linear-gradient(90deg, color-mix(in srgb, black 48%, transparent), transparent 45%, color-mix(in srgb, white 9%, transparent));
-  box-shadow: 0.2rem 0.2rem 0.25rem rgb(0 0 0 / 0.4);
+  width: calc(var(--volume-edge, 9px) * 2.6);
+  height: calc(var(--volume-edge, 9px) * 2.6);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-brass), white 22%), var(--color-brass) 45%, color-mix(in srgb, var(--color-brass), black 38%));
 }
-.legend-rack-pole::before { left: 1.4rem; }
-.legend-rack-pole::after { right: 1.4rem; }
-.legend-rack-paper,
-.legend-reading-paper {
+.volume-corner-tl { top: 0; left: 0; clip-path: polygon(0 0, 100% 0, 0 100%); border-top-left-radius: 4px; }
+.volume-corner-bl { bottom: 0; left: 0; clip-path: polygon(0 0, 100% 100%, 0 100%); border-bottom-left-radius: 4px; }
+.volume-corner-tr { top: 0; right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%); border-top-right-radius: 4px; }
+.volume-corner-br { bottom: 0; right: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); border-bottom-right-radius: 4px; }
+/* The soft shadow in the gutter of the open spread. It steps aside while a page turns over it. */
+.volume-gutter {
+  z-index: 30;
+  width: calc(var(--page-w) * 0.16);
+  translate: -50% 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(40 26 12 / 0.12) 30%,
+    rgb(30 18 8 / 0.34) 50%,
+    rgb(40 26 12 / 0.12) 70%,
+    transparent
+  );
+  transition: opacity var(--motion-hover-duration) var(--motion-hover-ease);
+}
+.volume-frame[data-turning="true"] .volume-gutter {
+  opacity: 0;
+}
+
+/* The cover and the back board: oxblood leather, the title stamped in brass. */
+.volume-cover {
+  border-radius: 0 3px 3px 0;
   background:
-    linear-gradient(color-mix(in srgb, var(--color-paper) 32%, transparent), color-mix(in srgb, var(--color-paper) 32%, transparent)),
+    radial-gradient(ellipse 80% 60% at 40% 30%, color-mix(in srgb, var(--color-rust) 26%, transparent), transparent 65%),
+    linear-gradient(160deg, color-mix(in srgb, var(--color-oxblood), white 8%), var(--color-oxblood) 55%, color-mix(in srgb, var(--color-oxblood), black 40%));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-brass) 16%, transparent), inset 0 0 2.5rem rgb(0 0 0 / 0.45);
+}
+.volume-leaf-back .volume-cover {
+  border-radius: 3px 0 0 3px;
+}
+.volume-cover-panel {
+  width: 100%;
+}
+.volume-cover-title {
+  color: var(--color-brass);
+  font-size: clamp(2rem, calc(var(--page-w) * 0.1), 3.6rem);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.6), 0 -1px 0 color-mix(in srgb, var(--color-brass), white 30%);
+}
+.volume-cover-rule {
+  display: block;
+  width: 42%;
+  height: 4px;
+  border-block: 1px solid color-mix(in srgb, var(--color-brass) 80%, transparent);
+}
+
+/* A paper page. The running head and the page number take their room above and below the text's body. The paper
+   wash is 80% so ghost ink reads at 4.5:1 or more over every pixel of the texture inside the text area (4.78:1 at the
+   darkest, 5.3:1 typically); the newsprint still shows through. */
+.volume-paper {
+  padding: calc(var(--page-w) * 0.055) calc(var(--page-w) * 0.085) calc(var(--page-w) * 0.045);
+  color: var(--color-ink);
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-paper) 80%, transparent), color-mix(in srgb, var(--color-paper) 80%, transparent)),
     url('../landing/textures/paper-old.webp') center / cover no-repeat,
     var(--color-paper);
-  box-shadow: inset 0 0 0 1px rgb(35 33 29 / 0.13), inset 0 0 22px rgb(80 60 35 / 0.2), 0 1.25rem 1.6rem -1rem rgb(0 0 0 / 0.8);
+  box-shadow: inset 0 0 0 1px rgb(35 33 29 / 0.12);
 }
-.legend-rack-paper {
-  min-height: 18rem;
-  rotate: var(--legend-tilt, 0deg);
-  transition: translate var(--motion-hover-duration) var(--motion-hover-ease), scale var(--motion-hover-duration) var(--motion-hover-ease);
-}
-.legend-paper-fold {
+/* The faint darkening toward the gutter, kept inside the margin. */
+.volume-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   pointer-events: none;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-ink) 17%, transparent), transparent 48%, color-mix(in srgb, white 24%, transparent));
-  box-shadow: 0 2px 3px color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+.volume-paper[data-side="left"]::after {
+  background: linear-gradient(to left, rgb(70 45 20 / 0.2), rgb(70 45 20 / 0.06) 4%, transparent 8%);
+}
+.volume-paper[data-side="right"]::after,
+.volume-paper[data-side="single"]::after {
+  background: linear-gradient(to right, rgb(70 45 20 / 0.2), rgb(70 45 20 / 0.06) 4%, transparent 8%);
+}
+.volume-running-head {
+  padding-bottom: 0.7em;
+  margin-bottom: 1.1em;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
+}
+.volume-folio {
+  margin-top: 0.9em;
+}
+
+/* The title page. */
+.volume-title {
+  font-size: clamp(2.2rem, calc(var(--page-w) * 0.12), 4.2rem);
+}
+.volume-title-rule {
+  display: block;
+  width: 32%;
+  height: 1px;
+  background: color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+
+/* The contents: a title, a dotted leader to its page number, and the source line under it. */
+.volume-contents-heading {
+  font-size: clamp(1.8rem, calc(var(--page-w) * 0.085), 2.8rem);
+}
+.volume-entry {
+  padding: 0.2em 0.25em;
+  margin-inline: -0.25em;
+  width: calc(100% + 0.5em);
+  transition: background-color var(--motion-hover-duration) var(--motion-hover-ease);
+}
+/* The page-turner forwards a press to a button only when the button itself is pressed. */
+.volume-entry * {
+  pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .legend-rack-paper:hover,
-  .legend-rack-paper:focus-visible {
-    translate: 0 -0.55rem;
-    scale: 1.025;
+  .volume-entry:hover {
+    background-color: rgb(35 33 29 / 0.06);
   }
 }
-.legend-rack-paper:focus-visible {
+.volume-entry:focus-visible {
   outline: 2px solid var(--color-brass);
-  outline-offset: 5px;
+  outline-offset: 2px;
 }
-.legend-rack-placeholder {
-  min-height: 18rem;
+.volume-leader {
+  align-self: flex-end;
+  margin-bottom: 0.35em;
+  border-bottom: 2px dotted color-mix(in srgb, var(--color-ink) 45%, transparent);
 }
-.legend-reading-paper {
-  box-shadow: inset 0 0 0 1px rgb(35 33 29 / 0.18), inset 0 0 28px rgb(80 60 35 / 0.25), 0 1.5rem 4rem rgb(0 0 0 / 0.7);
+
+/* A legend: the masthead between two thin rules, the source line, the headline, and its text with a drop cap. */
+.volume-masthead {
+  padding-block: 0.14em 0.06em;
+  border-block: 1px solid color-mix(in srgb, var(--color-ink) 55%, transparent);
+  font-size: clamp(1.9rem, calc(var(--page-w) * 0.105), 3.4rem);
+  letter-spacing: 0.02em;
 }
-.legend-reading-copy p + p {
-  margin-top: 1.25rem;
+.volume-headline {
+  font-size: clamp(1.45rem, calc(var(--page-w) * 0.06), 2.35rem);
 }
-.legend-reading-copy p:first-child::first-letter {
+.volume-text {
+  display: flow-root;
+  hyphens: manual;
+}
+.volume-text p[data-opens="true"]:not([data-drop]) {
+  text-indent: 1.3em;
+}
+.volume-text p[data-drop]::first-letter {
   float: left;
-  margin: 0.08em 0.12em 0 0;
+  margin: 0.06em 0.1em 0 0;
   color: var(--color-ghost-ink);
   font-family: var(--font-legend);
-  font-size: 4.6em;
-  line-height: 0.68;
+  font-size: 3.55em;
+  line-height: 0.8;
 }
-.legend-record-slip {
-  border: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+
+/* The record: the stamp lands straight, then the slip of plain paper. Hidden until its page is in view. */
+.volume-stamp {
+  rotate: 0deg;
+}
+[data-volume-record="waiting"] [data-volume-record-part="stamp"],
+[data-volume-record="waiting"] [data-volume-record-part="slip"] {
+  opacity: 0;
+}
+.volume-slip {
+  border: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
   background:
-    linear-gradient(175deg, color-mix(in srgb, white 26%, transparent), transparent 45%),
-    color-mix(in srgb, var(--color-paper), white 24%);
-  box-shadow: 0 0.65rem 1rem -0.75rem rgb(0 0 0 / 0.55);
+    linear-gradient(180deg, color-mix(in srgb, white 24%, transparent), transparent 45%),
+    color-mix(in srgb, var(--color-paper), white 32%);
+  box-shadow: 0 0.55rem 0.9rem -0.65rem rgb(0 0 0 / 0.5);
 }
-.legend-slip-clip {
+.volume-slip-clip {
   width: 2.5rem;
   height: 0.65rem;
   border: 2px solid color-mix(in srgb, var(--color-ink) 48%, var(--color-muted));
   border-bottom: 0;
   border-radius: 0.25rem 0.25rem 0 0;
-  rotate: -4deg;
-}
-@media (max-width: 47.98rem) {
-  .legend-rack-papers > .legend-rack-paper,
-  .legend-rack-placeholder {
-    width: min(100%, 31rem);
-    margin-inline: auto;
-  }
-  .legend-rack-papers > :not(:first-child) {
-    margin-top: -1.6rem;
-  }
-  .legend-rack-paper {
-    min-height: 13.5rem;
-  }
-  .legend-rack-paper:nth-child(3n + 2) { translate: 0.7rem 0; }
-  .legend-rack-paper:nth-child(3n) { translate: -0.45rem 0; }
-  .legend-reading-paper {
-    width: 100%;
-    height: 100svh;
-    max-width: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .legend-rack-paper {
-    transition: opacity var(--motion-hover-duration) var(--motion-hover-ease);
-  }
-  .legend-rack-paper:hover,
-  .legend-rack-paper:focus-visible {
-    translate: 0;
-    scale: 1;
+  .volume-board,
+  .volume-gutter {
+    transition: none;
   }
 }
 

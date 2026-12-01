@@ -16,6 +16,8 @@ const NAMES: TokenName[] = [
   'page.fold',
   'page.unfold',
   'page.fade',
+  'book.cover',
+  'book.turn',
   'stamp.hit',
   'stamp.press',
   'stamp.release',

@@ -4,14 +4,13 @@
 // The theories lie as notes on the desk, under a still lamp. When the hold completes, the chosen note is
 // stamped "Chosen" (a rubber ink stamp, `stamp.hit`), and then the case closes.
 // Reduced motion: a plain confirm button instead of the hold, and the stamp simply appears.
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useInvestigation } from '@/app/InvestigationProvider';
 import DeskSurface from '@/features/board/DeskSurface';
 import Lamp from '@/features/board/Lamp';
 import HoldToClose from '@/features/verdict/HoldToClose';
 import { saveClosedOn } from '@/lib/closed-on';
-import { scatter } from '@/lib/desk';
 import { stampHit } from '@/lib/motion';
 import { emitStoryEvent } from '@/lib/story-events';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
@@ -75,7 +74,6 @@ export default function Verdict() {
         <div role="group" aria-labelledby="verdict-question" className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-3 lg:grid-cols-5 lg:gap-5">
           {caseData.theories.map(theory => {
             const chosen = choice === theory.id;
-            const { rotate } = scatter(theory.id, 2.5, 0);
             return (
               <button
                 key={theory.id}
@@ -87,8 +85,7 @@ export default function Verdict() {
                 // A final choice hovered: a slow heartbeat, quickening the longer it lasts (dread pass, 7).
                 onPointerEnter={event => event.pointerType === 'mouse' && emitStoryEvent({ type: 'heartbeat', on: true })}
                 onPointerLeave={event => event.pointerType === 'mouse' && emitStoryEvent({ type: 'heartbeat', on: false })}
-                style={{ '--note-rotate': `${rotate}deg` } as CSSProperties}
-                className={`desk-note relative flex w-full min-h-16 flex-col gap-2 rounded-[2px] px-5 pt-7 pb-5 text-left md:[rotate:var(--note-rotate)] md:px-4 md:pt-6 md:pb-4 text-ink shadow-lg shadow-black/60 outline-offset-4 transition-[scale,opacity] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brass active:scale-[0.97] ${
+                className={`desk-note relative flex w-full min-h-16 flex-col gap-2 rounded-[2px] px-5 pt-7 pb-5 text-left md:px-4 md:pt-6 md:pb-4 text-ink shadow-lg shadow-black/60 outline-offset-4 transition-[scale,opacity] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-brass active:scale-[0.97] ${
                   chosen || choice === null ? '' : 'opacity-70 hover:opacity-100'
                 }`}
               >

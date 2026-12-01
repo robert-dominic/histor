@@ -551,7 +551,7 @@ export const maryCeleste: Case = {
       reading: { supports: ['t-mutiny', 't-unnatural'], weakens: [], note: 'Could support: Drunken mutiny, Something unnatural, depending on which "survivor" you believe.' } },
   ],
 
-  // Full retellings from docs/content/mary-celeste/legends.md. The room keeps their words intact, then separates
+  // Full retellings from docs/content/mary-celeste/legends.md. The volume keeps their words intact, then separates
   // each story from the record that corrects it (tests: legends-sync.test.ts).
   legends,
 

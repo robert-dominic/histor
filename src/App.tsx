@@ -17,7 +17,7 @@ const CaseFile = lazyRoute(() => import('@/features/board/CaseFile'));
 const Desk = lazyRoute(() => import('@/features/board/Desk'));
 const Report = lazyRoute(() => import('@/features/verdict/Report'));
 const Verdict = lazyRoute(() => import('@/features/verdict/Verdict'));
-const LegendRoom = lazyRoute(() => import('@/features/legends/LegendRoom'));
+const LegendVolume = lazyRoute(() => import('@/features/legends/LegendVolume'));
 const Case = lazyRoute(() => import('@/pages/Case'));
 const Credits = lazyRoute(() => import('@/pages/Credits'));
 const Sources = lazyRoute(() => import('@/pages/Sources'));
@@ -42,7 +42,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/case/:id" element={<Case />} />
-          <Route path="/case/:id/legends" element={<LegendRoom />} />
+          <Route path="/case/:id/legends" element={<LegendVolume />} />
           {/* Every credit, and every source, case by case (the fix list). */}
           <Route path="/credits" element={<Credits />} />
           <Route path="/sources" element={<Sources />} />

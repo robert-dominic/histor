@@ -60,11 +60,17 @@ Writing rules:
 - End a chapter with a fact, question, or tension that invites the reader onward.
 - Follow `content-integrity.md` for every historical claim.
 
-### 4. The legends reading room
+### 4. The legends volume
 
-A case with full legend data offers `/case/:id/legends` from the closing card and the report. The Mary Celeste has seven full retellings. On desktop they hang on a wooden newspaper rack under the desk lamp. On smaller screens they stack as loose papers. Each paper uses the invented masthead “THE LEGEND”; a real newspaper, magazine, book, film, or oral source appears only in its italic “As told in…” line.
+A case with full legend data offers `/case/:id/legends` from the closing card and the report. The Mary Celeste has seven full retellings, bound like old newspapers in one leather volume that lies open on the desk. Nothing on the page is tilted, and no text scrolls inside a page.
 
-A selected paper opens as a focus-trapped dialog. The legend reads in ghost ink, then the separate record correction appears on a clipped slip after a rust “THE RECORD” stamp. Previous and Next stay in the room. A case with no `legends` field offers no legends links and its legends URL returns to the case.
+- The reader arrives at the closed oxblood cover; it turns open once to the title page (“The Legends of the Mary Celeste”, “Bound for the Histor archive”, and the app's note that none of it is the record) and the contents. A press skips the opening. `?legend=<id>` opens straight at a legend.
+- The contents lists each legend with its page number and its “As told in…” line; a line turns to that legend.
+- Each legend starts on a new page under the invented masthead “The Legend”; a real newspaper, magazine, book, film, or oral source appears only in its italic “As told in…” line. The text reads in ghost ink and flows on over as many pages as it needs, cut by measuring at the real page size.
+- After the last paragraph, a rust “THE RECORD” stamp lands and the record's correction is typed onto a clipped slip, the first time that page is in view.
+- Pages turn with a real page curl (drag or click a corner, click the outer half of a page, swipe, the arrow keys, or the control bar with Previous page, Contents, Next page and the page count). Phones show one page at a time; reduced motion swaps pages with a short fade.
+
+A case with no `legends` field offers no legends links and its legends URL returns to the case.
 
 ### 5. The board
 
@@ -123,12 +129,12 @@ The voice is dry, a little mischievous, and never flippant about the people in a
 
 The shared system uses type, paper, files, stamps, portals, and the report. Each open case provides its own typed content, images, references, voyage data, and optional music or material settings. Modern effects and narration are credited as modern work; they are never presented as period recordings.
 
-Avoid book and page-flip interfaces, owls, wolves, séance, medium, ancestor framing, gore, and generic Halloween decoration. The current carved-pumpkin face is a known exception scheduled to become a ghost.
+Avoid storybook and page-flip interfaces anywhere, with one exception: the legends' bound volume (a bound newspaper volume, not a storybook). Also avoid owls, wolves, séance, medium, ancestor framing, gore, and generic Halloween decoration. The current carved-pumpkin face is a known exception scheduled to become a ghost.
 
 ## V1 scope
 
 - Landing archive with six cases in a fixed order.
-- The Mary Celeste is the first full open case, with hook, scrolling story, seven-legend reading room, portals, case files, desk, verdict, report, certificate, music, and narration.
+- The Mary Celeste is the first full open case, with hook, scrolling story, seven-legend bound volume, portals, case files, desk, verdict, report, certificate, music, and narration.
 - Jack the Ripper is the next archived case and remains sealed until its complete case data validates.
 - Local investigation persistence, sound controls, responsive reading, and the desktop-first desk.
 

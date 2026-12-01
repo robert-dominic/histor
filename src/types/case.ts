@@ -269,7 +269,7 @@ export interface Fork {
 
 /** A full retelling that the case separates from the historical record. */
 export interface CaseLegend {
-  /** Starts with "l-". Stable so the reading room can keep its place. */
+  /** Starts with "l-". Stable, so a link (?legend=<id>) can open at it. */
   id: string;
   title: string;
   /** The italic source line, beginning "As told in …". */

@@ -21,6 +21,7 @@ Use a token with `tween('token-name')` instead of copying an ease or duration in
 | `paper.lift`, `paper.move`, `paper.land` | Reader sheets and paper movement |
 | `stamp.hit`, `stamp.press`, `stamp.release`, `stamp.shake`, `stamp.spread` | Stamp feedback and status moments |
 | `hover`, `layout`, `scene` | Small feedback, layout transitions, and scenes |
+| `book.cover`, `book.turn` | The legends volume: the cover opening once, and one page turn (StPageFlip takes the time) |
 | `scroll.group`, `scroll.picture`, `scroll.chart`, `scroll.question` | The scrolling story |
 | `dread.rise`, `dread.lid`, `dread.blink`, `dread.flicker`, `dread.twitch`, `dread.cut` | Dread moments |
 | `swarm.drop`, `swarm.rise`, `swarm.sway` | The jump-scare swarm |

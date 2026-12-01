@@ -4,7 +4,7 @@ A guide to Histor's code for anyone opening this repo for the first time. Techni
 
 ## What Histor is, in one paragraph
 
-Histor is an archive of real historical mysteries. Each case is told in five parts: a short hook, the real story (what the records say, in chapters), the legends reading room (full retellings kept apart from their corrections), the case files (a desk where you open evidence and pin it to theories), and the verdict (you choose a theory and see where historians stand). Every piece of evidence is tagged Record, Disputed or Legend, so the reader learns to tell history from myth. The whole app is static: there is no server and no account, and progress is saved in the browser.
+Histor is an archive of real historical mysteries. Each case is told in five parts: a short hook, the real story (what the records say, in chapters), the legends volume (full retellings, bound like old newspapers, each with the record's correction at its end), the case files (a desk where you open evidence and pin it to theories), and the verdict (you choose a theory and see where historians stand). Every piece of evidence is tagged Record, Disputed or Legend, so the reader learns to tell history from myth. The whole app is static: there is no server and no account, and progress is saved in the browser.
 
 ## Run it
 
@@ -31,7 +31,7 @@ npm run build    # the finished site, in dist/
 | --- | --- |
 | The landing page (the gallery of cases) | `src/features/landing/`, opened by `src/pages/Home.tsx` |
 | The hook and the story | `src/pages/Case.tsx`, `src/features/hook/`, `src/features/story/` |
-| The legends reading room | `src/features/legends/`, at `/case/<case>/legends` when the case has legends |
+| The legends volume | `src/features/legends/`, at `/case/<case>/legends` when the case has legends (`?legend=<id>` opens at one). `LegendVolume` is the page; `FlipBook` turns the pages with StPageFlip (`page-flip`), `FadeBook` fades them under reduced motion; `volume-measure.ts` and `src/lib/legend-volume.ts` cut the pages to fit |
 | The desk (files, theories, the reader) | `src/features/board/`, at `/case/<case>/files` |
 | The verdict, certificate and report | `src/features/verdict/`, at `/case/<case>/verdict` and `/report` |
 | A shared result | `src/pages/SharedResult.tsx` |

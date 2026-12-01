@@ -34,7 +34,7 @@ export interface ForkProps {
   caseNumber: string;
   /** Where "Open the case files" goes. */
   filesHref: string;
-  /** A case with full retellings offers the reading room under the main action. */
+  /** A case with full retellings offers its legends volume under the main action. */
   legendsHref?: string;
   open: boolean;
   /** Escape: close it and go back to the question. */

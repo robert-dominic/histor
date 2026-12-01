@@ -117,7 +117,7 @@ export function validateCase(caseData: Case): string[] {
     }
   }
 
-  // Legends are optional, but a supplied collection must be a usable reading room: each retelling has its source
+  // Legends are optional, but a supplied collection must make a usable legends volume: each retelling has its source
   // line, whole story, record correction and stable id. Cases without legends omit the field entirely.
   if (caseData.legends !== undefined) {
     if (!Array.isArray(caseData.legends) || caseData.legends.length === 0) {
