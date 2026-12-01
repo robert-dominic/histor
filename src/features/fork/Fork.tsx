@@ -6,7 +6,7 @@
 // animation. Everything shown comes from props.
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
@@ -34,12 +34,14 @@ export interface ForkProps {
   caseNumber: string;
   /** Where "Open the case files" goes. */
   filesHref: string;
+  /** A case with full retellings offers the reading room under the main action. */
+  legendsHref?: string;
   open: boolean;
   /** Escape: close it and go back to the question. */
   onClose: () => void;
 }
 
-export default function Fork({ fork, caseNumber, filesHref, open, onClose }: ForkProps) {
+export default function Fork({ fork, caseNumber, filesHref, legendsHref, open, onClose }: ForkProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -183,6 +185,11 @@ export default function Fork({ fork, caseNumber, filesHref, open, onClose }: For
           <StampButton data-fork="investigate" onPress={() => navigate(filesHref)}>
             {fork.investigateLabel}
           </StampButton>
+          {legendsHref !== undefined && (
+            <Link to={legendsHref} className="typed-link rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
+              Or just read the legends
+            </Link>
+          )}
         </div>
       </CaseCard>
     </div>

@@ -4,7 +4,7 @@ A guide to Histor's code for anyone opening this repo for the first time. Techni
 
 ## What Histor is, in one paragraph
 
-Histor is an archive of real historical mysteries. Each case is told in four parts: a short hook, the real story (what the records say, in chapters), the case files (a desk where you open evidence and pin it to theories), and the verdict (you choose a theory and see where historians stand). Every piece of evidence is tagged Record, Disputed or Legend, so the reader learns to tell history from myth. The whole app is static: there is no server and no account, and progress is saved in the browser.
+Histor is an archive of real historical mysteries. Each case is told in five parts: a short hook, the real story (what the records say, in chapters), the legends reading room (full retellings kept apart from their corrections), the case files (a desk where you open evidence and pin it to theories), and the verdict (you choose a theory and see where historians stand). Every piece of evidence is tagged Record, Disputed or Legend, so the reader learns to tell history from myth. The whole app is static: there is no server and no account, and progress is saved in the browser.
 
 ## Run it
 
@@ -31,6 +31,7 @@ npm run build    # the finished site, in dist/
 | --- | --- |
 | The landing page (the gallery of cases) | `src/features/landing/`, opened by `src/pages/Home.tsx` |
 | The hook and the story | `src/pages/Case.tsx`, `src/features/hook/`, `src/features/story/` |
+| The legends reading room | `src/features/legends/`, at `/case/<case>/legends` when the case has legends |
 | The desk (files, theories, the reader) | `src/features/board/`, at `/case/<case>/files` |
 | The verdict, certificate and report | `src/features/verdict/`, at `/case/<case>/verdict` and `/report` |
 | A shared result | `src/pages/SharedResult.tsx` |
@@ -47,7 +48,7 @@ Every case lives in its own folder, `src/cases/<case>/`, and is listed once in `
 
 1. **The story** is written first in `docs/content/<case>/story.md`, then entered in `src/cases/<case>/case.ts` with the people, places and terms the reader can tap.
 2. **The case files** are written in `docs/content/<case>/files.md`. Each file has a tag (Record, Disputed or Legend), what it is, who said it and when, how solid it is, and which theories it could support. A test holds the code to this document word for word.
-3. **The legends** are collected in `docs/content/<case>/legends.md`. They are editorial material and are not yet read by the app.
+3. **The legends** are written in `docs/content/<case>/legends.md`. Each one has its title, italic “As told in…” source line, full retelling and a separate “The record:” correction. Cases that supply them copy them to `Case.legends`, with stable ids and sources; a sync test holds the copy to the document word for word.
 4. **The theories** live in `case.ts`, each with a one-line claim and where historians stand. That standing stays hidden until the verdict.
 5. **Images** are in the case's `assets/images/`. Every image is credited on `/credits`, and a test fails if one is missing.
 6. **Music and narration** (optional): a story playlist in `public/audio/music/story/<case>/`, and voice clips in `public/audio/voice/<case>/`. A case without them still works.
@@ -61,7 +62,7 @@ All sound code is in `src/lib/sound/`. Browsers block sound until the visitor cl
 Run with `npm run <name>`.
 
 - `dev`, `build`, `preview`, `test`, `lint`: the usual.
-- `content:check`: checks every case-files document for missing sections, bad tags and unknown theory names.
+- `content:check`: checks every case-files document and supplied legends document for its required structure and source-line shape.
 - `sfx:import`, `music:import`: turn the original recordings into small MP3s and write their credits.
 - `voice:generate <case>`: turns narration recordings into clips (or generates missing ones with Gemini TTS).
 - `landing:images`, `landing:textures`, `costume:import`: prepare pictures and paper textures as small WebP files.

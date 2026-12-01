@@ -9,6 +9,7 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { useInvestigation } from '@/app/InvestigationProvider';
 import Stamp from '@/components/Stamp';
+import StampButton from '@/components/StampButton';
 import DeskSurface from '@/features/board/DeskSurface';
 import Lamp from '@/features/board/Lamp';
 import ReportSection from '@/features/verdict/ReportSection';
@@ -300,6 +301,17 @@ export default function Report() {
             ))}
           </div>
         </ReportSection>
+
+        {caseData.legends !== undefined && caseData.legends.length > 0 && (
+          <section data-report="legends-room" className="border-t border-ink/15 pt-6 text-center">
+            <p className="mx-auto max-w-xl font-voice text-[0.9375rem] leading-relaxed text-ink/85">
+              You've weighed the record. Now hear what people told instead.
+            </p>
+            <StampButton className="mt-6" onPress={() => navigate(`${base}/legends`)}>
+              Read the legends
+            </StampButton>
+          </section>
+        )}
 
         <nav aria-label="After the report" className="flex flex-col gap-3 border-t border-ink/15 pt-6 sm:flex-row sm:flex-wrap sm:items-center">
           {confirming ? (

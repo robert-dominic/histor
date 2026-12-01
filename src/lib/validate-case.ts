@@ -117,6 +117,46 @@ export function validateCase(caseData: Case): string[] {
     }
   }
 
+  // Legends are optional, but a supplied collection must be a usable reading room: each retelling has its source
+  // line, whole story, record correction and stable id. Cases without legends omit the field entirely.
+  if (caseData.legends !== undefined) {
+    if (!Array.isArray(caseData.legends) || caseData.legends.length === 0) {
+      errors.push('Field legends: Must contain at least one legend when present');
+    } else {
+      const legendIds = new Set<string>();
+      caseData.legends.forEach((legend, i) => {
+        const at = `legends[${i}]`;
+        if (typeof legend?.id !== 'string' || !/^l-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(legend.id)) {
+          errors.push(`Field ${at}.id: Must start with 'l-' and use kebab-case`);
+        } else if (legendIds.has(legend.id)) {
+          errors.push(`Field legends: duplicate ID '${legend.id}' found`);
+        } else {
+          legendIds.add(legend.id);
+        }
+        for (const field of ['title', 'asToldIn', 'record'] as const) {
+          if (typeof legend?.[field] !== 'string' || legend[field].trim() === '') {
+            errors.push(`Field ${at}.${field}: Must be a non-empty string`);
+          }
+        }
+        if (typeof legend?.asToldIn === 'string' && !/^As told (?:in|by|on) /.test(legend.asToldIn)) {
+          errors.push(`Field ${at}.asToldIn: Must begin 'As told in ', 'As told by ', or 'As told on '`);
+        }
+        if (!Array.isArray(legend?.body) || legend.body.length === 0) {
+          errors.push(`Field ${at}.body: Must contain at least one paragraph`);
+        } else {
+          legend.body.forEach((paragraph, j) => {
+            if (typeof paragraph !== 'string' || paragraph.trim() === '') {
+              errors.push(`Field ${at}.body[${j}]: Must be a non-empty string`);
+            }
+          });
+        }
+        if (!Array.isArray(legend?.sources) || legend.sources.length === 0) {
+          errors.push(`Field ${at}.sources: Must not be empty`);
+        }
+      });
+    }
+  }
+
   // Validate source ID uniqueness and source-level constraints
   if (Array.isArray(caseData.sources)) {
     const sourceIds = new Set<string>();
@@ -206,6 +246,20 @@ export function validateCase(caseData: Case): string[] {
         }
       }
     }
+  }
+
+  // Validate Legend.sources references. A retelling may name several sources, but every id has to belong to the case.
+  if (Array.isArray(caseData.legends)) {
+    caseData.legends.forEach((legend, i) => {
+      if (!Array.isArray(legend?.sources)) {
+        return;
+      }
+      legend.sources.forEach(sourceId => {
+        if (!validSourceIds.has(sourceId)) {
+          errors.push(`Field legends[${i}].sources: reference ID '${sourceId}' not found in sources`);
+        }
+      });
+    });
   }
 
   // Validate Evidence-specific constraints (7.18, 10.4)

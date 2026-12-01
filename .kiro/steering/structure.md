@@ -21,6 +21,7 @@ src/
     fork/             closing card at the story question
     hook/             case hook screen
     landing/          gallery landing page, frames, opening and music button
+    legends/          newspaper reading room and its dialog
     portals/          inline reference triggers and cards
     story/            free-scrolling story, player, chart, rail and play choice
     verdict/          verdict, reveal, certificate and sharing controls
@@ -38,7 +39,7 @@ src/
   index.css           Tailwind theme tokens and global styles
 ```
 
-The Vercel share endpoints are outside `src/` in `api/og.ts` and `api/r.ts`. Editorial source files live in `docs/content/<case-id>/` as `story.md`, `files.md`, and `legends.md`; tests keep the Mary Celeste story and files in sync with its case data.
+The Vercel share endpoints are outside `src/` in `api/og.ts` and `api/r.ts`. Editorial source files live in `docs/content/<case-id>/` as `story.md`, `files.md`, and `legends.md`; tests keep the Mary Celeste story, files, and supplied legends in sync with its case data.
 
 ## Rules
 

@@ -776,6 +776,7 @@ describe('The case report', () => {
       'never-opened',
       'legends',
       'historians',
+      'legends-room',
     ]);
     expect(sections.map(section => section.querySelector('h3')?.textContent)).toStrictEqual([
       'Your verdict',
@@ -785,9 +786,10 @@ describe('The case report', () => {
       'What you never opened',
       'Legends you trusted',
       'Where historians stand',
+      undefined,
     ]);
 
-    const [verdict, reliedOn, pins, against, neverOpened, legends, historians] = sections;
+    const [verdict, reliedOn, pins, against, neverOpened, legends, historians, legendsRoom] = sections;
     const sinking = theory('t-sinking');
 
     expect(verdict.textContent).toContain(sinking.title);
@@ -824,6 +826,8 @@ describe('The case report', () => {
     for (const paragraph of CASE.historiansSummary) {
       expect(historians.textContent).toContain(paragraph);
     }
+    expect(legendsRoom.textContent).toContain("You've weighed the record. Now hear what people told instead.");
+    expect(within(legendsRoom).getByRole('button', { name: 'Read the legends' })).toBeDefined();
   });
 
   test('a verdict the opened files count against lists them; no trusted legend gets its own line', () => {

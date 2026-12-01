@@ -16,7 +16,7 @@ export type StoryEvent =
   // Where the player is: the case's story (with its legend intro), its desk (the investigation, the verdict and the
   // report), or away from any case. Carries the case's ambience recipe and its playlists.
   // `verdict`: the verdict and the report (the fix list: the desk's room tone stays at the desk).
-  | { type: 'place'; place: 'story' | 'desk' | 'verdict' | 'away'; ambience?: CaseAmbience; playlists?: CaseTheme['playlists'] }
+  | { type: 'place'; place: 'story' | 'desk' | 'verdict' | 'legends' | 'away'; ambience?: CaseAmbience; playlists?: CaseTheme['playlists'] }
   // `depth`: how far into the night the story is, 0 (day) to 1 (night).
   | { type: 'chapter-enter'; chapter: string; direction: StoryDirection; depth?: number }
   // A sentence of the text column starts to rise into view. `index` is its place in the chapter.
@@ -51,6 +51,8 @@ export type StoryEvent =
   | { type: 'type-return' }
   // A modal opens or closes: the play choice, the fork over the question.
   | { type: 'modal'; name: 'play-choice' | 'fork'; open: boolean }
+  // Opening a newspaper in the legends room: its click and quiet pickup are mapped together in sound-map.ts.
+  | { type: 'legend-open' }
   // The interface (music brief, 4): any button or link pressed (the app's own click listener sends these), a toggle
   // switched, the ? guide opened or closed, the pointer onto a file on the floor.
   | { type: 'ui-click' }

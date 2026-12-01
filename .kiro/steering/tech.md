@@ -7,7 +7,7 @@ inclusion: always
 ## Stack
 
 - **React 19 + strict TypeScript + Vite** for the browser app.
-- **React Router** routes: `/`, `/case/:id`, `/case/:id/files`, `/case/:id/files/:evidenceId`, `/case/:id/verdict`, `/case/:id/report`, `/credits`, `/sources`, `/result/:caseId`, and `/r/:caseId`. `/dev/sound` exists only in development. Other paths render the fallback page.
+- **React Router** routes: `/`, `/case/:id`, `/case/:id/legends`, `/case/:id/files`, `/case/:id/files/:evidenceId`, `/case/:id/verdict`, `/case/:id/report`, `/credits`, `/sources`, `/result/:caseId`, and `/r/:caseId`. `/dev/sound` exists only in development. Other paths render the fallback page.
 - **Vercel Edge Functions** in `api/og.ts` and `api/r.ts` render share metadata and certificate preview images. The browser app otherwise ships its case data and assets locally.
 - **GSAP** and `@gsap/react` provide animation. The app uses ScrollTrigger, SplitText, Flip, Draggable, TextPlugin, ScrambleText and CustomEase where the implementation needs them.
 - **Lenis** provides smooth page scrolling when motion is allowed.

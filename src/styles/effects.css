@@ -941,6 +941,123 @@ html[data-landing-stage='held'] {
   }
 }
 
+/* ---- The legends reading room ----
+   The room is a wood-and-paper archive, never a book. The rack is drawn with CSS poles; papers have straight edges,
+   the shared old-paper texture, and one crease where they hang over the upper pole. */
+.legend-rack-pole {
+  height: 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--color-brass) 28%, var(--color-night));
+  border-radius: 999px;
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, white 10%, transparent), transparent 30%, color-mix(in srgb, black 52%, transparent) 100%),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-chart-ink) 80%, black 18%) 0 7%, color-mix(in srgb, var(--color-chart-ink) 55%, black 42%) 7% 14%);
+  box-shadow: 0 0.25rem 0.3rem rgb(0 0 0 / 0.5), inset 0 1px 1px rgb(255 240 205 / 0.14);
+}
+.legend-rack-pole::before,
+.legend-rack-pole::after {
+  content: '';
+  position: absolute;
+  top: -0.85rem;
+  width: 0.72rem;
+  height: 17rem;
+  border: 1px solid color-mix(in srgb, var(--color-brass) 20%, var(--color-night));
+  background: linear-gradient(90deg, color-mix(in srgb, black 48%, transparent), transparent 45%, color-mix(in srgb, white 9%, transparent));
+  box-shadow: 0.2rem 0.2rem 0.25rem rgb(0 0 0 / 0.4);
+}
+.legend-rack-pole::before { left: 1.4rem; }
+.legend-rack-pole::after { right: 1.4rem; }
+.legend-rack-paper,
+.legend-reading-paper {
+  background:
+    linear-gradient(color-mix(in srgb, var(--color-paper) 32%, transparent), color-mix(in srgb, var(--color-paper) 32%, transparent)),
+    url('../landing/textures/paper-old.webp') center / cover no-repeat,
+    var(--color-paper);
+  box-shadow: inset 0 0 0 1px rgb(35 33 29 / 0.13), inset 0 0 22px rgb(80 60 35 / 0.2), 0 1.25rem 1.6rem -1rem rgb(0 0 0 / 0.8);
+}
+.legend-rack-paper {
+  min-height: 18rem;
+  rotate: var(--legend-tilt, 0deg);
+  transition: translate var(--motion-hover-duration) var(--motion-hover-ease), scale var(--motion-hover-duration) var(--motion-hover-ease);
+}
+.legend-paper-fold {
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-ink) 17%, transparent), transparent 48%, color-mix(in srgb, white 24%, transparent));
+  box-shadow: 0 2px 3px color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .legend-rack-paper:hover,
+  .legend-rack-paper:focus-visible {
+    translate: 0 -0.55rem;
+    scale: 1.025;
+  }
+}
+.legend-rack-paper:focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 5px;
+}
+.legend-rack-placeholder {
+  min-height: 18rem;
+}
+.legend-reading-paper {
+  box-shadow: inset 0 0 0 1px rgb(35 33 29 / 0.18), inset 0 0 28px rgb(80 60 35 / 0.25), 0 1.5rem 4rem rgb(0 0 0 / 0.7);
+}
+.legend-reading-copy p + p {
+  margin-top: 1.25rem;
+}
+.legend-reading-copy p:first-child::first-letter {
+  float: left;
+  margin: 0.08em 0.12em 0 0;
+  color: var(--color-ghost-ink);
+  font-family: var(--font-legend);
+  font-size: 4.6em;
+  line-height: 0.68;
+}
+.legend-record-slip {
+  border: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+  background:
+    linear-gradient(175deg, color-mix(in srgb, white 26%, transparent), transparent 45%),
+    color-mix(in srgb, var(--color-paper), white 24%);
+  box-shadow: 0 0.65rem 1rem -0.75rem rgb(0 0 0 / 0.55);
+}
+.legend-slip-clip {
+  width: 2.5rem;
+  height: 0.65rem;
+  border: 2px solid color-mix(in srgb, var(--color-ink) 48%, var(--color-muted));
+  border-bottom: 0;
+  border-radius: 0.25rem 0.25rem 0 0;
+  rotate: -4deg;
+}
+@media (max-width: 47.98rem) {
+  .legend-rack-papers > .legend-rack-paper,
+  .legend-rack-placeholder {
+    width: min(100%, 31rem);
+    margin-inline: auto;
+  }
+  .legend-rack-papers > :not(:first-child) {
+    margin-top: -1.6rem;
+  }
+  .legend-rack-paper {
+    min-height: 13.5rem;
+  }
+  .legend-rack-paper:nth-child(3n + 2) { translate: 0.7rem 0; }
+  .legend-rack-paper:nth-child(3n) { translate: -0.45rem 0; }
+  .legend-reading-paper {
+    width: 100%;
+    height: 100svh;
+    max-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .legend-rack-paper {
+    transition: opacity var(--motion-hover-duration) var(--motion-hover-ease);
+  }
+  .legend-rack-paper:hover,
+  .legend-rack-paper:focus-visible {
+    translate: 0;
+    scale: 1;
+  }
+}
+
 /* ---- The desk in the landing's evidence style (run B, 6) ----
    The same textures as the landing's frames (src/landing/textures): old paper laid over at low opacity, scorched
    edges, strips of tape, a tear, and a thin dark frame where something is mounted. CSS only; nothing moves. Text

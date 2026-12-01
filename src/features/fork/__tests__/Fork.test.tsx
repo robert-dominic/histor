@@ -17,10 +17,10 @@ function Where() {
   return <output data-testid="where">{useLocation().pathname}</output>;
 }
 
-function renderFork(onClose = vi.fn()) {
+function renderFork(onClose = vi.fn(), legendsHref?: string) {
   render(
     <MemoryRouter>
-      <Fork fork={maryCeleste.fork} caseNumber={maryCeleste.caseNumber} filesHref="/case/mary-celeste/files" open onClose={onClose} />
+      <Fork fork={maryCeleste.fork} caseNumber={maryCeleste.caseNumber} filesHref="/case/mary-celeste/files" legendsHref={legendsHref} open onClose={onClose} />
       <Where />
     </MemoryRouter>
   );
@@ -45,6 +45,12 @@ describe('Fork: the closing modal', () => {
     expect(dialog.textContent).toContain(maryCeleste.caseNumber);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Open the case files' }));
     expect(screen.getByTestId('where').textContent).toBe('/case/mary-celeste/files');
+  });
+
+  test('offers the plain legends link beneath the case-files stamp when the case has legends', () => {
+    renderFork(vi.fn(), '/case/mary-celeste/legends');
+    const link = screen.getByRole('link', { name: 'Or just read the legends' });
+    expect(link.getAttribute('href')).toBe('/case/mary-celeste/legends');
   });
 
   test('Escape closes it', () => {

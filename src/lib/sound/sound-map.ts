@@ -78,6 +78,9 @@ export const SOUND_TABLE: Rows = {
   'question-line': () => ({ cues: [{ sound: 'question-pulse' }] }),
   // A modal (the play choice, the closing modal) opening, and the ? guide and the popovers: the click. Closing is silent.
   modal: event => (event.open ? { cues: [{ sound: 'click' }] } : null),
+  // A legend paper has its own paired moment, so the global click listener does not double it: the click opens it and
+  // the quiet pickup follows as the paper leaves the rack.
+  'legend-open': () => ({ cues: [{ sound: 'click', gain: 0.8 }, { sound: 'file-pickup', gain: 0.45 }] }),
   // The file reader (a modal like the others) opens and closes with the click; a page turn is a soft paper sound.
   reader: () => ({ cues: [{ sound: 'click' }] }),
   'page-turn': event => ({ cues: [{ sound: 'file-pickup', gain: 0.5, pitch: event.direction === 'next' ? 1.04 : 0.96 }] }),

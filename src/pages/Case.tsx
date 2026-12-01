@@ -193,7 +193,12 @@ export default function Case() {
               voyage={caseData.voyage}
               autoplay={autoplay}
               restore={restore}
-              fork={{ fork: caseData.fork, caseNumber: caseData.caseNumber, filesHref: `/case/${caseData.id}/files` }}
+              fork={{
+                fork: caseData.fork,
+                caseNumber: caseData.caseNumber,
+                filesHref: `/case/${caseData.id}/files`,
+                ...(caseData.legends !== undefined && caseData.legends.length > 0 ? { legendsHref: `/case/${caseData.id}/legends` } : {}),
+              }}
             />
           </div>
         )}

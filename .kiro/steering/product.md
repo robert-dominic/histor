@@ -51,7 +51,7 @@ The story is one normal scrolling page on every screen size. `ScrollStory` does 
 - References in story text open portal cards. A pointer hover can preview a card, click pins it, and touch and keyboard users can open it.
 - The final question leads to the case-files card. In read mode it waits for the reader to reach and advance from the question.
 
-Editorial source text lives in `docs/content/<case>/story.md`, `files.md`, and `legends.md`. The runtime story and case files live in the case data, and sync tests keep the first two aligned. Legends are editorial material only for now.
+Editorial source text lives in `docs/content/<case>/story.md`, `files.md`, and `legends.md`. The runtime story, case files, and optional full legends live in the case data, and sync tests keep all supplied editorial documents aligned.
 
 Writing rules:
 
@@ -60,7 +60,13 @@ Writing rules:
 - End a chapter with a fact, question, or tension that invites the reader onward.
 - Follow `content-integrity.md` for every historical claim.
 
-### 4. The board
+### 4. The legends reading room
+
+A case with full legend data offers `/case/:id/legends` from the closing card and the report. The Mary Celeste has seven full retellings. On desktop they hang on a wooden newspaper rack under the desk lamp. On smaller screens they stack as loose papers. Each paper uses the invented masthead “THE LEGEND”; a real newspaper, magazine, book, film, or oral source appears only in its italic “As told in…” line.
+
+A selected paper opens as a focus-trapped dialog. The legend reads in ghost ink, then the separate record correction appears on a clipped slip after a rust “THE RECORD” stamp. Previous and Next stay in the room. A case with no `legends` field offers no legends links and its legends URL returns to the case.
+
+### 5. The board
 
 The investigation has theories and evidence files.
 
@@ -73,7 +79,7 @@ The investigation has theories and evidence files.
 
 The case card is shared by the entry choice, closing card, and desk guide. The voyage chart is generated from the case’s `voyage` data and follows the story.
 
-### 5. The verdict
+### 6. The verdict
 
 After the case’s `closeThreshold` number of files are opened, Close the case unlocks. The reader chooses a theory. The report reveals where historians lean, compares that with the reader’s choice, shows a playful rank, and generates a shareable certificate.
 
@@ -83,7 +89,8 @@ The report mirrors the reader’s reasoning. It includes their verdict, evidence
 
 ## Core model
 
-- **Case:** metadata, story sections, hook, theories, evidence, sources, references, voyage, and theme.
+- **Case:** metadata, story sections, hook, theories, evidence, optional full legends, sources, references, voyage, and theme.
+- **Legend:** a stable id, an “As told in…” source line, the full retelling, its record correction, and source ids.
 - **Theory:** a stable id, claim, and historical standing.
 - **Evidence:** a stable id, source ids, historian reading, and one status: Record, Disputed, or Legend.
 - **Reference:** a person, place, term, or ship that can open a portal.
@@ -121,7 +128,7 @@ Avoid book and page-flip interfaces, owls, wolves, séance, medium, ancestor fra
 ## V1 scope
 
 - Landing archive with six cases in a fixed order.
-- The Mary Celeste is the first full open case, with hook, scrolling story, portals, case files, desk, verdict, report, certificate, music, and narration.
+- The Mary Celeste is the first full open case, with hook, scrolling story, seven-legend reading room, portals, case files, desk, verdict, report, certificate, music, and narration.
 - Jack the Ripper is the next archived case and remains sealed until its complete case data validates.
 - Local investigation persistence, sound controls, responsive reading, and the desktop-first desk.
 

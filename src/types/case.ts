@@ -265,6 +265,23 @@ export interface Fork {
   leaveLabel?: string;
 }
 
+// ---------- Legends ----------
+
+/** A full retelling that the case separates from the historical record. */
+export interface CaseLegend {
+  /** Starts with "l-". Stable so the reading room can keep its place. */
+  id: string;
+  title: string;
+  /** The italic source line, beginning "As told in …". */
+  asToldIn: string;
+  /** The legend, one paragraph per item. */
+  body: NonEmptyArray<string>;
+  /** The historical correction, shown separately at the end. */
+  record: string;
+  /** Sources that establish the origin or correct the retelling. */
+  sources: NonEmptyArray<string>;
+}
+
 // ---------- Theme ----------
 
 export interface CaseTheme {
@@ -367,6 +384,8 @@ export interface Case {
   fork: Fork;
   theories: Theory[];
   evidence: Evidence[];
+  /** Full retellings kept apart from the evidence files. Omit when this case has none. */
+  legends?: CaseLegend[];
   sources: Source[];
   references: Reference[];
   /** Shown to readers who stop at the fork, and in the case report. */

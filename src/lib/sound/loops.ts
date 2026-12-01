@@ -19,7 +19,7 @@ export class Loops {
   readonly heartbeat = new LoopPlayer('heartbeat');
   readonly murmur = new LoopPlayer('murmur');
   private hookOn = false;
-  private place: 'story' | 'desk' | 'verdict' | 'away' = 'away';
+  private place: 'story' | 'desk' | 'verdict' | 'legends' | 'away' = 'away';
   private onQuestion = false;
   private ghosts = 0;
   private readonly engine: SoundEngine;

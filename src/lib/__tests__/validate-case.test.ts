@@ -218,6 +218,42 @@ describe('validateCase - Task 1.1', () => {
     expect(errors).toEqual([]);
   });
 
+  test('validates an optional legend and its source references', () => {
+    const validCase = createValidCase({
+      legends: [
+        {
+          id: 'l-telling',
+          title: 'A telling',
+          asToldIn: 'As told in a newspaper',
+          body: ['The retelling.'],
+          record: 'The correction.',
+          sources: ['src1'],
+        },
+      ],
+    });
+    expect(validateCase(validCase)).toEqual([]);
+
+    const invalidCase = createValidCase({
+      legends: [
+        {
+          id: 'telling',
+          title: 'A telling',
+          asToldIn: 'A source line',
+          body: [] as unknown as [string, ...string[]],
+          record: '',
+          sources: ['not-a-source'],
+        },
+      ],
+    });
+    expect(validateCase(invalidCase)).toEqual(expect.arrayContaining([
+      "Field legends[0].id: Must start with 'l-' and use kebab-case",
+      "Field legends[0].asToldIn: Must begin 'As told in ', 'As told by ', or 'As told on '",
+      'Field legends[0].body: Must contain at least one paragraph',
+      'Field legends[0].record: Must be a non-empty string',
+      "Field legends[0].sources: reference ID 'not-a-source' not found in sources",
+    ]));
+  });
+
   test('collects all errors at once', () => {
     const invalidCase = createValidCase({
       id: '',

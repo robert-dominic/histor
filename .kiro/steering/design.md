@@ -67,6 +67,14 @@ A reload of a live case skips the choice and hook and restores the saved story p
 - The final question is a full-screen dark section. The closing card opens after the narrated path, or after the reader reaches and advances from the question in read mode.
 - Reduced motion leaves the content available without writing or autoplay and uses short image fades.
 
+## The reading room
+
+`/case/:id/legends` is available only when a case supplies `Case.legends`. On desktop it is a night room under the desk lamp: a wooden newspaper rack, drawn in code, holds one straight-edged paper-old sheet for each legend. The masthead is always the invented “THE LEGEND”; real publications appear only in the italic “As told in…” line. A seeded tilt keeps each paper stable.
+
+Opening a paper uses Flip and `paper.move` to bring it to a centred dialog, then one unfold. The reading paper is at most 60rem wide and 88% of the viewport high. Its ghost-ink story scrolls inside it; when the record reaches view, a rust “THE RECORD” stamp lands and its correction types onto a clipped slip. Escape, close, or the backdrop returns focus to the rack paper. Previous and Next swap papers without closing. Reduced motion uses fades and immediate stamp and slip states.
+
+Below 768px there is no rack. Papers stack and overlap on the page; opening one fills the screen. The page has no face, ghost lines, or jump scare. Story music and the case sound control remain available.
+
 ## The desk
 
 The investigation appears on desktop at 1024px and above. Smaller screens receive a gate with a Continue anyway path.

@@ -19,7 +19,7 @@ import { emitStoryEvent } from '@/lib/story-events';
 /** The pages it may appear on: a case's story and its desk. Never the results page (/case/:id/report). */
 const onDesk = () => /\/files(\/|$)/.test(window.location.pathname);
 const isPhone = () => window.innerWidth < 768;
-const onCasePage = () => window.location.pathname.startsWith('/case/') && !/\/report\/?$/.test(window.location.pathname);
+const onCasePage = () => window.location.pathname.startsWith('/case/') && !/\/(report|legends)\/?$/.test(window.location.pathname);
 
 export default function EyeWatcher() {
   const [showing, setShowing] = useState<EyePlacement | null>(null);
