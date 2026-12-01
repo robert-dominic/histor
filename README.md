@@ -14,20 +14,26 @@
 
 ---
 
-Histor turns history's great unsolved mysteries into investigations you can play. Hear the story told plainly, open the case files, weigh what people have claimed for 150 years, and file your own verdict. Every claim is labelled **Record**, **Disputed** or **Legend**. Trust a legend, and the case will tell you.
+Histor is an archive of history's great unsolved mysteries, turned into investigations you can play. For each case, hear the story told plainly, open the case files, weigh what people have claimed over the years, and file your own verdict. Every claim is labelled **Record**, **Disputed** or **Legend**. Trust a legend, and the case will tell you.
+
+The archive opens with **the Mary Celeste**, the ship found sailing with no one aboard in 1872. Jack the Ripper, D. B. Cooper, the Princes in the Tower, the Dancing Plague and Amelia Earhart are already on the wall, sealed until their files are ready.
 
 ## The problem
 
-Most people meet history through short videos and retellings. They're gripping, and they quietly mix sworn records with things someone made up decades later. The Mary Celeste is a perfect example: the "warm meal still on the table" never appears in the sworn testimony, and the famous name "Marie Celeste" comes from a short story by Arthur Conan Doyle.
+Most people meet history through short videos and retellings. They're gripping, and they quietly mix what was recorded at the time with details someone added decades later. Nobody tells the viewer which is which.
 
-Histor keeps the thrill of the mystery and teaches one skill: **telling the record from the legend.**
+Take the first case in the archive. In the Mary Celeste story, the famous "warm meal still on the table" never appears in the sworn testimony, and even the name "Marie Celeste" comes from a short story. Every mystery has layers like these.
+
+Histor keeps the thrill of the mystery and teaches one skill that works on any of them: **telling the record from the legend.**
 
 ---
 
 ## The journey through a case
 
+Every case follows the same journey. The screenshots show the first one, the Mary Celeste.
+
 ### 1. The gallery
-Every case hangs on the wall as a piece of evidence. Scroll through them, one at a time, and open one.
+The archive hangs on the wall as pieces of evidence, one per case. Scroll through them, one at a time, and open a case.
 
 <img src="docs/readme/landing.png" alt="The gallery of cases" width="100%">
 
@@ -37,9 +43,9 @@ A dark screen, a few facts, and the question that started it all.
 <img src="docs/readme/hook.png" alt="The hook screen" width="100%">
 
 ### 3. The story
-A narrated telling in plain language. The words light up as the narrator reads them. Every case follows the same seven beats: the hook, the people, the journey, the discovery, what doesn't add up, how the legend grew, and the hand-off to you.
+A narrated telling in plain language, with the text following the narrator. Every case is told in the same seven beats: the hook, the people, the journey, the discovery, what doesn't add up, how the legend grew, and the hand-off to you.
 
-<img src="docs/readme/story.png" alt="A narrated chapter" width="100%">
+<img src="docs/readme/story.png" alt="A narrated chapter with the moving highlight" width="100%">
 
 ### 4. The desk
 Every claim ever made about the case, as a case file on the floor. Open one to read what it is, who said it and when, how solid it is, and which theories it could support. Then pin it to the theory you believe.
@@ -50,7 +56,7 @@ Every claim ever made about the case, as a case file on the floor. Open one to r
 </p>
 
 ### 5. The verdict
-Choose what you think happened. See where historians stand, how many legends you trusted, and whether you sided against the record. Trust a legend, and the faces come down on threads.
+Choose what you think happened. No one has proven what happened in these cases, so Histor never tells you you're wrong: it shows where most historians lean, and how many legends you trusted along the way. Trust a legend, and the faces come down on threads.
 
 <p>
   <img src="docs/readme/legend.png" alt="You trusted a legend" width="49%">
@@ -104,7 +110,7 @@ A plain-language guide to every folder is in [`docs/PROJECT-MAP.md`](docs/PROJEC
 | Folder | What's in it |
 | --- | --- |
 | `src/features/` | Each part of the app: landing, story, desk, verdict, dread |
-| `src/cases/` | One folder per case: story, files, theories, images |
+| `src/cases/` | One folder per case: story, files, theories, images. Adding a case doesn't touch the rest of the app |
 | `docs/content/` | The master text of each case, checked by a hook |
 | `public/audio/` | Sound effects, music and narration |
 | `.kiro/` | Specs, steering, hooks and agents |
@@ -114,7 +120,7 @@ A plain-language guide to every folder is in [`docs/PROJECT-MAP.md`](docs/PROJEC
 1. Write the story and the case files in `docs/content/<case>-story.md` and `<case>-files.md`, following the seven-beat pattern and the file format in the steering docs.
 2. Create `src/cases/<case>/` with its data and images, and register it in `src/cases/index.ts`.
 3. Add its music to `histor-media/music/story/<case>/` and run `npm run music:import`.
-4. Generate the narration with `npm run voice:generate <case>` (Gemini TTS; key in `~/.config/histor/gemini-key`; `--force` redoes existing clips).
+4. Record the narration and run `npm run voice:import`.
 
 ## Run it locally
 
