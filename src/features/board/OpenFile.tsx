@@ -830,7 +830,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
     </nav>
   );
   const buttonClasses =
-    "inline-flex min-h-11 items-center rounded-[2px] border border-night-ink/40 px-4 font-voice text-sm tracking-[0.1em] text-night-ink disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass";
+    "inline-flex min-h-11 items-center rounded-[2px] border border-ink/50 px-4 font-voice text-sm tracking-[0.1em] text-ink underline-offset-4 hover:underline hover:decoration-2 disabled:border-ink/25 disabled:text-ink/70 disabled:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass";
 
   return (
     <div
@@ -943,7 +943,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
               {sheets.length > 1 && (
                 <div
                   data-reader="controls"
-                  className="flex items-center justify-between gap-4 font-voice text-sm tracking-[0.1em] text-night-ink"
+                  className="flex items-center justify-between gap-4 font-voice text-sm tracking-[0.1em] text-ink"
                 >
                   <button
                     type="button"
