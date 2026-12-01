@@ -5,7 +5,7 @@
 // A reload skips both and puts the reader back exactly where they were (src/lib/story-position.ts, sessionStorage).
 // The case header shows the case's title once the story starts (ScrollStory.tsx).
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { InvestigationProvider } from '@/app/InvestigationProvider';
 import CaseHeader, { type StoryStartState } from '@/components/CaseHeader';
@@ -64,10 +64,8 @@ export default function Case() {
   const yearEnd = caseData?.yearEnd;
   const unsolved = caseData?.unsolved === true;
   /** What the case header shows: the title, the years and, for an open case, a small UNSOLVED tag. */
-  const headerCard = useMemo<{ title: string; years: string; unsolved: boolean } | undefined>(
-    () => (title === undefined || year === undefined ? undefined : { title, years: formatCaseYears(year, yearEnd), unsolved }),
-    [title, year, yearEnd, unsolved]
-  );
+  const headerCard: { title: string; years: string; unsolved: boolean } | undefined =
+    title === undefined || year === undefined ? undefined : { title, years: formatCaseYears(year, yearEnd), unsolved };
 
   // Nothing runs behind a loader (src/lib/loading.ts): the hook, the play choice and the story wait for it.
   // The page's own loader (below) says when it has gone; until then nothing starts.

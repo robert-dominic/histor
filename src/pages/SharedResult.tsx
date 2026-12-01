@@ -6,25 +6,11 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import LandingHeader from '@/features/landing/LandingHeader';
 import StampButton from '@/components/StampButton';
-import { certificateLabel, certificateModel, type CertInput } from '@/lib/certificate';
+import { certificateLabel, certificateModel } from '@/lib/certificate';
+import { certificateFromShare } from '@/lib/certificate-from-share';
 import { drawShareCard, loadShareCardAssets, SHARE_CARD, type ShareCardInput } from '@/lib/share-card';
 import { SHARE_CASES } from '@/lib/share-cases';
-import { readShareLink, titleFromCaseId, type SharedResult } from '@/lib/share-link';
-
-/** The certificate's values from a shared result: the case's own title, years and theory where the catalogue has them. */
-export function certificateFromShare(result: SharedResult): CertInput {
-  const known = SHARE_CASES[result.caseId];
-  const theory = result.theory === undefined ? undefined : known?.theories[result.theory];
-  return {
-    title: known?.title ?? titleFromCaseId(result.caseId),
-    years: known?.years ?? '',
-    rank: result.rank,
-    legends: result.legends,
-    verdict: theory ?? (result.against === true ? { title: '—', rejected: true } : undefined),
-    name: result.name,
-    date: result.date,
-  };
-}
+import { readShareLink } from '@/lib/share-link';
 
 export default function SharedResult() {
   const { caseId = '' } = useParams();

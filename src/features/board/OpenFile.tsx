@@ -428,7 +428,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
           const flight = flightFor(evidence.id, "in");
           gsap.set(cover, { rotateY: 0 });
           gsap.set(shift, { x: -half });
-          let travel = 0;
+          let travel: number;
           if (flight?.state != null) {
             gsap.set(folder, { clearProps: "transform" });
             timeline.add(

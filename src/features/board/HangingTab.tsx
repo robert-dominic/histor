@@ -9,14 +9,9 @@ import gsap from 'gsap';
 import { Link } from 'react-router-dom';
 import { scatter } from '@/lib/desk';
 import { QUICK_OUT, MOTION_QUERIES, tween } from '@/lib/motion';
-import { firstSentence } from '@/lib/parse-refs';
+import { summaryOf } from '@/lib/summary-of';
 import type { Evidence } from '@/types/case';
 import { InvestigationContext } from '@/app/InvestigationProvider';
-
-/** The first sentence of "What it is", as plain words: the slip's one-line summary. */
-export function summaryOf(evidence: Evidence): string {
-  return firstSentence(evidence.detail[0] ?? '');
-}
 
 interface HangingTabProps {
   evidence: Evidence;

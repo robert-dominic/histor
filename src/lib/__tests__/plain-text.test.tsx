@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import App from '@/App';
 import maryCeleste from '@/cases/mary-celeste/case';
-import { summaryOf } from '@/features/board/HangingTab';
+import { summaryOf } from '@/lib/summary-of';
 import { continuePastGate } from '@/lib/phone-gate';
 import { firstSentence, plainText } from '@/lib/parse-refs';
 import { stubMatchMedia } from '@/test/match-media';
