@@ -14,6 +14,7 @@ import { getCaseById } from '@/cases';
 import PortalProvider from '@/features/portals/PortalProvider';
 import { formatCaseYears } from '@/lib/case-years';
 import { emitStoryEvent } from '@/lib/story-events';
+import { useMusic } from '@/lib/sound';
 import { continuePastGate, hasContinuedPastGate } from '@/lib/phone-gate';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/use-media-query';
 import MaterialsScope from '@/app/MaterialsScope';
@@ -29,12 +30,13 @@ export default function CaseInvestigation() {
   // desk's only).
   const theme = entry !== undefined && !entry.sealed ? entry.data?.theme : undefined;
   const ambience = theme?.ambience;
-  const playlists = theme?.playlists;
   const { pathname } = useLocation();
   const place = /\/(verdict|report)\/?$/.test(pathname) ? 'verdict' : 'desk';
   useEffect(() => {
-    emitStoryEvent({ type: 'place', place, ambience, playlists });
-  }, [place, ambience, playlists]);
+    emitStoryEvent({ type: 'place', place, ambience });
+  }, [place, ambience]);
+  // The app's music plays on at the desk, the verdict and the report (and starts here on a direct arrival).
+  useMusic(theme !== undefined);
   useEffect(() => () => emitStoryEvent({ type: 'place', place: 'away' }), []);
 
   if (entry === undefined) {

@@ -1,16 +1,18 @@
 // src/lib/sound/index.ts
 // The app's sound: one engine, listening to the story's and the desk's events (story-events.ts) and answering them
-// from the table (sound-map.ts) with real sound files (samples.ts; sound-files brief, 2). Nothing is generated any
-// more, and the music is off (sound-files brief, 3): one control, Sound, for the effects and the narrator's voice.
-// The playlist player (music.ts) and the case's playlists are kept in the repo, unused. Started once by the app
-// (startSound). Nothing sounds before the first gesture; everything fades out while the tab is hidden.
+// from the table (sound-map.ts) with real sound files (samples.ts; sound-files brief, 2); one narrator; and one music
+// player with the one app playlist (app-music.ts). One control, the header's Sound switch, is the master over all of
+// it. Every sound the app makes is made here, in src/lib/sound (a test holds every other file to that). Started once
+// by the app (startSound, startMusic). Nothing sounds before the first gesture; everything fades out while the tab is
+// hidden.
 
 import { isLoading, onLoadingChange } from '@/lib/loading';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
+import { AppMusic } from '@/lib/sound/app-music';
 import { SoundEngine, type Channel } from '@/lib/sound/engine';
 import { Narrator } from '@/lib/sound/narration';
 import { MOTION_QUERIES } from '@/lib/motion';
-import { MIX } from '@/lib/sound/levels';
+import { MIX, SOUND } from '@/lib/sound/levels';
 import { Loops } from '@/lib/sound/loops';
 import { playSample, samples } from '@/lib/sound/samples';
 import { playScratch } from '@/lib/sound/scratch';
@@ -25,6 +27,35 @@ export const sound = new SoundEngine();
 
 /** The one narrator: a chapter or the question read aloud (narration.ts). */
 export const narrator = new Narrator(sound);
+
+/** The one music player, with the one app playlist, for every page (app-music.ts). */
+export const music = new AppMusic(sound, narrator);
+
+/** Connects the app's music to the switch, once, for the life of the app. Returns the function that disconnects it. */
+export function startMusic(player: AppMusic = music): () => void {
+  if (typeof window === 'undefined') {
+    return () => undefined;
+  }
+  return player.connect();
+}
+
+/**
+ * A page that wants the music (the story once its hook has gone, the legends, the desk, the verdict, the report):
+ * while `active`, it asks for it. Leaving the page does not stop it: the music carries on to the next page, and only
+ * the switch silences it.
+ */
+export function useMusic(active = true, player: AppMusic = music): void {
+  useEffect(() => {
+    if (active) {
+      player.request();
+    }
+  }, [active, player]);
+}
+
+/** The report: the same playlist at its calmer level while the page is open. */
+export function useCalmMusic(active = true, player: AppMusic = music): void {
+  useEffect(() => (active ? player.calm() : undefined), [active, player]);
+}
 
 /** While set, nothing is played (the legend intro is silent: the fix list). The loops still keep up. */
 let silenced = false;
@@ -79,8 +110,24 @@ export function startSound(engine: SoundEngine = sound): () => void {
   // The held sounds: the room tone, the question, the heartbeat, the murmur (loops.ts).
   const loops = new Loops(engine);
   const stopStart = engine.onStart(ctx => {
-    // Once the files are in, the loops of where the player already is begin.
+    // Once the files are in (and each time the switch comes back on), the loops of where the player is begin.
     void samples.load(ctx).then(() => loops.sync());
+  });
+  // The switch off: once the master has faded, the held loops stop too, so nothing runs unheard.
+  let loopsOff: ReturnType<typeof setTimeout> | null = null;
+  const stopSwitch = engine.subscribe(() => {
+    if (loopsOff !== null) {
+      clearTimeout(loopsOff);
+      loopsOff = null;
+    }
+    if (!engine.isOn('effects')) {
+      loopsOff = setTimeout(() => {
+        loopsOff = null;
+        if (!engine.isOn('effects')) {
+          loops.kill();
+        }
+      }, (SOUND.toggleFade + 0.05) * 1000);
+    }
   });
   // Too quiet for too long on the desk (dread pass, 7): after `MIX.quietMs` without input, a distant creak, at most once
   // every `MIX.creakEveryMs`. A check every few seconds; nothing else runs.
@@ -174,6 +221,10 @@ export function startSound(engine: SoundEngine = sound): () => void {
     stop();
     stopHeld();
     stopStart();
+    stopSwitch();
+    if (loopsOff !== null) {
+      clearTimeout(loopsOff);
+    }
     loops.kill();
   };
 }

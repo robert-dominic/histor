@@ -1,12 +1,10 @@
 // src/lib/credits.ts
 // What the /credits page lists (the fix list): each case's credits, built from its own data (the legend's video, the
-// chapters' images, the portraits and maps, its sound and, while it plays, its music), and the app's own credits (the
-// fonts, the sound and music sources, the libraries). Pure.
+// chapters' images, the portraits and maps, its sound), and the app's own credits (the fonts, the sound effects, every
+// track of the one app playlist, the libraries). Pure.
 import { exhibits } from '@/cases';
-import { LANDING_PLAYLIST } from '@/landing/music';
-import { allStoryTracks } from '@/lib/story-music';
 import { storyImageCredit } from '@/lib/image-credit';
-import { MUSIC_ENABLED } from '@/lib/sound/levels';
+import { APP_PLAYLIST } from '@/lib/sound/app-music';
 import { SOUND_CREDIT } from '@/lib/sound-credit';
 import { VOICE_LIBRARY } from '@/lib/voice-library';
 import type { Case } from '@/types/case';
@@ -22,20 +20,14 @@ export interface CaseCreditGroup {
   title: string;
   images: CreditLine[];
   sound: CreditLine[];
-  music: CreditLine[];
 }
 
-/** A case's credits, from its data. Each image, track and credit once. */
+/** A case's credits, from its data. Each image and credit once. No case has music of its own: the app's is below. */
 export function caseCredits(caseData: Case): CaseCreditGroup {
   const images: CreditLine[] = [
     ...caseData.story.flatMap(section => (section.image === undefined ? [] : [{ what: section.heading, credit: storyImageCredit(section.image) }])),
     ...caseData.references.flatMap(reference => (reference.image === undefined ? [] : [{ what: reference.label, credit: storyImageCredit(reference.image) }])),
   ];
-  // The case-music engine is off; its playlists, when a case has them, are credited only while it is on.
-  const tracks = MUSIC_ENABLED ? [...(caseData.theme.playlists?.story ?? []), ...(caseData.theme.playlists?.desk ?? [])] : [];
-  const music = tracks
-    .filter((track, index, all) => all.findIndex(other => other.src === track.src) === index)
-    .map(track => ({ what: track.title, credit: track.credit }));
   return {
     caseId: caseData.id,
     title: caseData.title,
@@ -44,7 +36,6 @@ export function caseCredits(caseData: Case): CaseCreditGroup {
       { what: 'Sound effects', credit: `${SOUND_CREDIT.source} (${new URL(SOUND_CREDIT.url).host}): free to use, no attribution required` },
       ...(VOICE_LIBRARY[caseData.id] === undefined ? [] : [{ what: 'Narration', credit: VOICE_LIBRARY[caseData.id].credit }]),
     ],
-    music,
   };
 }
 
@@ -71,9 +62,8 @@ export const APP_CREDITS: { heading: string; lines: CreditLine[] }[] = [
       { what: 'Sound effects', credit: 'Mixkit (mixkit.co): no attribution required, credited as good practice' },
       ...SFX_FILES.map(name => ({ what: `Effect · ${name}`, credit: 'Recording from Mixkit (mixkit.co/free-sound-effects), Mixkit Sound Effects Free License' })),
       { what: 'Effect · pen scratch', credit: 'Generated in code for Histor (no recording)' },
-      { what: 'Music', credit: 'Quiet playlists: the landing page (once the music button is pressed) and, for each case, its own story playlist (after the hook). The header\'s sound button mutes them.' },
-      ...LANDING_PLAYLIST.map(track => ({ what: `Landing music · ${track.title}`, credit: track.credit })),
-      ...allStoryTracks().map(({ caseId, track }) => ({ what: `Story music · ${caseId} · ${track.title}`, credit: track.credit })),
+      { what: 'Music', credit: 'One quiet playlist, shuffled, for every page of the app. The header\'s sound switch silences it with everything else.' },
+      ...APP_PLAYLIST.map(track => ({ what: `Music · ${track.title}`, credit: track.credit })),
     ],
   },
   {

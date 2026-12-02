@@ -4,13 +4,22 @@ inclusion: always
 
 # Sound: Histor
 
-> Read this before changing sound. Effects code is in `src/lib/sound/`; playlist code is in `src/lib/landing-music.ts` and `src/lib/story-music.ts`.
+> Read this before changing sound. All sound code is in `src/lib/sound/`: the effects engine, the narrator, and the app's music (`app-music.ts`, with the playlist player in `playlist.ts`).
 
 ## The rule
 
 Every effect is a real MP3 except the generated pen scratch. Effects are imported from owner-provided source recordings into `public/audio/sfx/` and credited on `/credits`. Narration and music are also shipped MP3 files. Keep the mix quiet. One thing should hold attention at a time.
 
-The legacy Web Audio music engine remains disabled through `MUSIC_ENABLED = false`. That does **not** turn off the live playlists: the landing and story playlists use `LandingMusic` with HTML audio elements and are active when the reader enables sound and begins the relevant experience.
+All audio is made in `src/lib/sound/`. No other file may create an `<audio>` or `<video>` element, call `new Audio()`, make an AudioContext, or play a media element itself. `src/lib/sound/__tests__/audio-audit.test.ts` fails on any such file, and `src/__tests__/sound-switch.test.tsx` checks at run time that every element and context comes from the sound system.
+
+## One switch
+
+The header Sound switch is the master over everything the app plays: effects, narration, music, and the legends' page turns. It is the engine's `effects` channel. On the landing and the plain pages (`/credits`, `/sources`, shared results, the fallback), the landing header's music button is the same switch.
+
+- Off: the effects gate fades over `SOUND.toggleFade`, the narrator stops, the music fades out over the same time and pauses, and the held loops stop once the gate has faded. No effect fires and no audio element plays.
+- On: the same track resumes and glides back to its bed level times the master volume; the loops of the current place return.
+- The popover slider is the master volume. Effects, narration, and music scale with it, each keeping its own level.
+- The engine's `music` channel is only a sub-gate for the Web Audio music side, and that gate sits under the master gate. Nothing plays through it now.
 
 ## The sound plan
 
@@ -18,7 +27,7 @@ The legacy Web Audio music engine remains disabled through `MUSIC_ENABLED = fals
 - Hook and question moments emit `question` and `question-pulse` events. Chapter headings use the generated pen scratch. Paragraph text and image crossfades have no effect sound.
 - The file reader uses its configured open, pickup, page-turn, pin, and drop moments. Controls whose action already has a sound use `data-ui-sound="off"` to avoid a second click.
 - Cards, popovers, and guides use the click and typewriter moments. Stamps emit `stamp-hit`.
-- The case Sound control governs effects, narration, landing music, and story music. The reader can change its remembered volume in the popover.
+- The header Sound switch governs effects, narration, and music on every page. The reader can change its remembered volume in the popover.
 
 ## The engine
 
@@ -53,13 +62,16 @@ Room tone belongs to the desk. Murmur reduces it while ghost lines are visible. 
 
 ## Music
 
-The landing playlist comes from `src/landing/music.ts` and the Mary Celeste story playlist comes from `src/lib/music-library.ts`. Both stream shipped MP3 files through `LandingMusic`.
+The app has one playlist, `APP_PLAYLIST` in `src/lib/sound/app-music.ts`: every track in `src/lib/music-library.ts`, from the landing and story folders alike, each with its credit. No case has music of its own, and a new case needs none. One `AppMusic` player, `music` in `src/lib/sound/index.ts`, plays it for the whole app. `App.tsx` connects it once with `startMusic()`.
 
-- Landing music starts only when the landing music button is pressed. It starts on a random track, then continues in order and crossfades.
-- Story music begins after a case hook ends, if the case has tracks and effects are on. It uses the same random-first, ordered playlist behavior and ducks under narration.
-- The landing and story levels are `LANDING_MUSIC_VOLUME` and `STORY_MUSIC_VOLUME`, both 0.15. The result level is 0.1.
-- Missing or empty playlists remain silent without errors.
-- `npm run music:import` creates MP3 files and updates `src/lib/music-library.ts` from the landing and per-case source folders and their credits.
+- It plays while three things hold: the switch is on, a gesture has started the sound, and the reader has asked for music.
+- The reader asks for music by pressing the landing music button, or by arriving in a case: the story once its hook has gone, the legends volume, the desk, the verdict, or the report (`useMusic()`). The landing and the plain pages never ask by themselves; they keep playing what is already playing.
+- It is shuffled: every track once in a random order, then a new order that never starts with the track just played. It fades in over about 3s and crossfades as a track nears its end. That crossfade is the only time two elements sound together.
+- It carries on across page changes without restarting. Leaving a page never stops it; only the switch does.
+- The level is `MUSIC_VOLUME`, 0.15. The report has no track of its own: `useCalmMusic()` glides the same playlist to `CALM_MUSIC_VOLUME`, 0.1, while the report is open and back afterwards.
+- It ducks under narration. A stop always ends in a pause on its own timer, so a track cannot outlive its stop when no animation frame runs.
+- An empty playlist remains silent without errors.
+- `npm run music:import` converts the files in `histor-media/music/landing/` and every `histor-media/music/story/<folder>/` and writes them, with their credits, as one list to `src/lib/music-library.ts`. `/credits` lists every track.
 
 ## Narration
 
@@ -78,4 +90,4 @@ The landing playlist comes from `src/landing/music.ts` and the Mary Celeste stor
 
 ## Testing
 
-Sound tests use the fake AudioContext in `src/test/fake-audio.ts`. Run the suite after changing samples, mappings, levels, loops, narration, or playlist behavior.
+Sound tests use the fake AudioContext in `src/test/fake-audio.ts`. `src/__tests__/sound-switch.test.tsx` renders the landing, story, desk, legends, verdict, and report and checks that the switch silences every audio element and effect there and that music returns when it is on again. Run the suite after changing samples, mappings, levels, loops, narration, or playlist behavior.

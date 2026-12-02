@@ -1,13 +1,14 @@
 // src/lib/sound/engine.ts
 // The sound engine (polish brief, B1; music brief, 1): one AudioContext, created lazily on the first user gesture,
-// never before. Two channels the player controls separately, each on or off with its own volume, remembered in
-// localStorage (`SOUND_KEYS`):
-// - music: the music bus (off: `MUSIC_ENABLED`, sound-files brief, 3; kept for when music comes back);
-// - effects: the effects bus, and the narrator's voice (narration.ts reads its volume): the one "Sound" control.
+// never before. The header's Sound switch is the 'effects' channel, and it is the master: on or off with its volume,
+// remembered in localStorage (`SOUND_KEYS`). Everything the app plays answers to it: the effects bus, the narrator's
+// voice (narration.ts), the app's music (app-music.ts, which reads `running` and `musicScale`), and the Web Audio
+// music side, whose gate sits under the master gate. The 'music' channel is only that side's own sub-gate (nothing
+// plays through it now); it can never make anything heard while the master is off.
 // The music side passes through a duck, so it dips under hooks, stamps and the voice. A cap on the one-shot voices
 // playing at once. Everything fades out when the tab is hidden.
 
-import { MUSIC_ENABLED, SOUND, SOUND_KEYS } from '@/lib/sound/levels';
+import { SOUND, SOUND_KEYS } from '@/lib/sound/levels';
 
 export type Channel = 'music' | 'effects';
 export type BusName = 'music' | 'ambience' | 'score' | 'effects';
@@ -107,19 +108,19 @@ export class SoundEngine {
     return this.channels[channel].volume;
   }
 
-  /** True while a channel that can be heard is on: Sound (the effects), and the music only while it is enabled. */
+  /** True while the master switch (Sound, the 'effects' channel) is on. */
   get enabled(): boolean {
-    return this.channels.effects.on || (MUSIC_ENABLED && this.channels.music.on);
+    return this.channels.effects.on;
   }
 
-  /** True once a gesture has started the sound, while either channel is on. */
+  /** True once a gesture has started the sound, while the master switch is on. */
   get running(): boolean {
     return this.ctx !== null && this.enabled;
   }
 
-  /** True when a channel can be heard now: started, and on. */
+  /** True when a channel can be heard now: started, on, and under a master that is on. */
   playing(channel: Channel): boolean {
-    return this.ctx !== null && this.channels[channel].on;
+    return this.ctx !== null && this.channels.effects.on && this.channels[channel].on;
   }
 
   get context(): AudioContext | null {
@@ -196,8 +197,9 @@ export class SoundEngine {
     // The master fades in, never starts at full.
     glide(master.gain, this.hidden ? 0 : SOUND.master, SOUND.toggleFade, ctx.currentTime);
     const gate = { music: gain(this.gateLevel('music')), effects: gain(this.gateLevel('effects')) };
-    gate.music.connect(master);
+    // The music side's gate sits under the master gate: the one switch silences it too.
     gate.effects.connect(master);
+    gate.music.connect(gate.effects);
     const duck = gain(1);
     duck.connect(gate.music);
     const bus = { music: gain(SOUND.bus.music), ambience: gain(SOUND.bus.ambience), score: gain(SOUND.bus.score), effects: gain(SOUND.bus.effects) };

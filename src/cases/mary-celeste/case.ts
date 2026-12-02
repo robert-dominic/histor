@@ -1,5 +1,5 @@
 // src/cases/mary-celeste/case.ts
-import type { Case, CaseLegend, CaseTheme } from '@/types/case';
+import type { Case, CaseLegend } from '@/types/case';
 import refBenjaminBriggsImage from './assets/images/ref-benjamin-briggs.webp';
 import refGibraltarImage from './assets/images/ref-gibraltar.webp';
 import refMaryCelesteImage from './assets/images/ref-mary-celeste.webp';
@@ -20,9 +20,6 @@ import voyageImage from './assets/images/s-voyage.webp';
  * to this case's theories in files-map.ts (tests: files-sync.test.ts). The theories and historians' summary are the case's own.
  * The fork's wording comes from product.md.
  */
-// The case's music: written by `npm run music:import -- mary-celeste` (scripts/music-import.mjs). Until it has been
-// run there is no music.ts, and so no playlists.
-const music = Object.values(import.meta.glob<{ playlists: NonNullable<CaseTheme['playlists']> }>('./music.ts', { eager: true }))[0];
 
 const legends: CaseLegend[] = [
   {
@@ -694,8 +691,7 @@ export const maryCeleste: Case = {
       cues: [{ chapter: 's-found', sound: 'ships-bell' }]
     },
     // Everything recovered from the sea (dread pass, 1): a sailcloth board, salt and tide stains.
-    materials: { board: 'sailcloth', stains: 'salt' },
-    ...(music === undefined ? {} : { playlists: music.playlists })
+    materials: { board: 'sailcloth', stains: 'salt' }
   }
 };
 

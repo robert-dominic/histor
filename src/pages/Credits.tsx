@@ -50,7 +50,6 @@ export default function Credits() {
             <h2 className="font-legend text-[1.875rem] leading-none">{group.title}</h2>
             <Lines heading="Images" lines={group.images} />
             <Lines heading="Sound" lines={group.sound} />
-            <Lines heading="Music" lines={group.music} />
           </article>
         ))}
         <article id="histor" data-credits-case="app" className="mt-12 scroll-mt-6 border-t border-night-ink/15 pt-6">

@@ -1,9 +1,8 @@
 // src/lib/__tests__/music-import.test.ts
 // The pure parts of `npm run music:import` (music brief, 3): titles from file names, where tracks go, the ffmpeg
-// command, and the music.ts module, which keeps credits already filled in.
+// command, and the music-library.ts module that lists the one app playlist.
 import { describe, expect, test } from 'vitest';
-import maryCeleste from '@/cases/mary-celeste/case';
-import { MUSIC_IMPORT, ffmpegArgs, formatSize, isAudioFile, musicModule, readCredits, trackFileName, trackSrc, trackTitle } from '@/lib/music-import';
+import { MUSIC_IMPORT, ffmpegArgs, formatSize, isAudioFile, librarySrc, trackFileName, trackTitle } from '@/lib/music-import';
 
 describe('music:import', () => {
   test('a track\'s title comes from its file name, without a trailing Pixabay number', () => {
@@ -13,9 +12,10 @@ describe('music:import', () => {
     expect(trackTitle('.mp3')).toBe('Untitled');
   });
 
-  test('converted to a tidy .mp3 name, served from public/audio/music/{caseId}/{place}/', () => {
+  test('converted to a tidy .mp3 name, served from its source folder\'s copy under public/audio/music/', () => {
     expect(trackFileName('Dark Sea At Night (Remix) 187452.WAV')).toBe('dark-sea-at-night-remix.mp3');
-    expect(trackSrc('mary-celeste', 'desk', 'lamp-light.mp3')).toBe('/audio/music/mary-celeste/desk/lamp-light.mp3');
+    expect(librarySrc('landing', '01.mp3')).toBe('/audio/music/landing/01.mp3');
+    expect(librarySrc('story', 'deep-sea.mp3', 'mary-celeste')).toBe('/audio/music/story/mary-celeste/deep-sea.mp3');
   });
 
   test('only audio files are converted', () => {
@@ -32,31 +32,9 @@ describe('music:import', () => {
     expect(MUSIC_IMPORT.loudness.integrated).toBe(-18);
   });
 
-  test('music.ts lists the playlists, a TODO above each default credit; credits already filled in are kept', () => {
-    const text = musicModule('test-case', {
-      story: [{ src: '/audio/music/test-case/story/a.mp3', title: "Captain's Log", credit: 'Pixabay', todo: true }],
-      desk: [],
-    });
-    expect(text).toContain("export const playlists: NonNullable<CaseTheme['playlists']> = {");
-    expect(text).toContain("// TODO: the artist's name");
-    expect(text).toContain("title: 'Captain\\'s Log'");
-    expect(text).toContain('desk: [],');
-    const edited = text.replace("credit: 'Pixabay'", "credit: 'Someone O\\'Brien (Pixabay)'");
-    expect(readCredits(edited).get('/audio/music/test-case/story/a.mp3')).toBe("Someone O'Brien (Pixabay)");
-  });
-
   test('sizes for the report', () => {
     expect(formatSize(512 * 1024)).toBe('512 KB');
     expect(formatSize(3.2 * 1024 * 1024)).toBe('3.2 MB');
-  });
-
-  test('the Mary Celeste picks up music.ts when it exists; until then it has no playlists', () => {
-    const playlists = maryCeleste.theme.playlists;
-    if (playlists === undefined) {
-      expect('playlists' in maryCeleste.theme).toBe(false);
-    } else {
-      expect([...(playlists.story ?? []), ...(playlists.desk ?? [])].every(track => track.src.startsWith('/audio/music/mary-celeste/'))).toBe(true);
-    }
   });
 });
 
@@ -65,31 +43,26 @@ describe('the artist, stored apart from the full credit', () => {
     const { artistFromCredit, libraryModule } = await import('@/lib/music-import');
     expect(artistFromCredit('Music by Alana Jordan from Pixabay (https://pixabay.com/users/alanajordan-25247407/, track 378783)')).toBe('Alana Jordan');
     expect(artistFromCredit('Universfield (Pixabay)')).toBe('Universfield');
-    expect(libraryModule({ landing: [{ src: '/a.mp3', title: 'A', credit: 'Music by Y from Pixabay (u, track 1)' }], story: {} })).toContain("artist: 'Y'");
+    expect(libraryModule([{ src: '/a.mp3', title: 'A', credit: 'Music by Y from Pixabay (u, track 1)' }])).toContain("artist: 'Y'");
   });
 });
 
-describe('the two playlists', () => {
+describe('the one app playlist', () => {
   test('credits.txt: file | credit, or file | title | credit; comments and blanks ignored; found with or without the extension', async () => {
     const { parseCreditsFile, creditFor, libraryModule } = await import('@/lib/music-import');
     const credits = parseCreditsFile('# note\n\ndeep-sea.mp3 | Universfield (Pixabay)\n01 | Calm Water | Someone (Pixabay)\nbad line\n');
     expect(creditFor(credits, 'Deep-Sea.mp3')).toEqual({ credit: 'Universfield (Pixabay)' });
     expect(creditFor(credits, '01.wav')).toEqual({ title: 'Calm Water', credit: 'Someone (Pixabay)' });
     expect(creditFor(credits, 'other.mp3')).toBeUndefined();
-    expect(libraryModule({ landing: [], story: {} })).toContain('landing: []');
-    const withCase = libraryModule({ landing: [], story: { 'mary-celeste': [{ src: '/audio/music/story/mary-celeste/a.mp3', title: 'A', credit: 'X' }] } });
-    expect(withCase).toContain("'mary-celeste': [");
-    expect(withCase).toContain('/audio/music/story/mary-celeste/a.mp3');
-  });
-});
-
-describe('story music per case', () => {
-  test('a case plays its own folder; a case with none plays nothing', async () => {
-    const { storyPlaylist } = await import('@/lib/story-music');
-    const { MUSIC_LIBRARY } = await import('@/lib/music-library');
-    expect(storyPlaylist('mary-celeste')).toEqual(MUSIC_LIBRARY.story['mary-celeste']);
-    expect(storyPlaylist('mary-celeste').every(track => track.src.startsWith('/audio/music/story/mary-celeste/'))).toBe(true);
-    expect(storyPlaylist('no-such-case')).toEqual([]);
-    expect(storyPlaylist(undefined)).toEqual([]);
+    expect(libraryModule([])).toContain('export const MUSIC_LIBRARY: Track[] = [];');
+    const both = libraryModule([
+      { src: '/audio/music/landing/01.mp3', title: '01', credit: 'X' },
+      { src: '/audio/music/story/mary-celeste/a.mp3', title: 'A', credit: 'Y' },
+    ]);
+    // One flat list: no per-case playlists.
+    expect(both).toContain('export const MUSIC_LIBRARY: Track[] = [');
+    expect(both).not.toContain("'mary-celeste':");
+    expect(both).toContain('/audio/music/landing/01.mp3');
+    expect(both).toContain('/audio/music/story/mary-celeste/a.mp3');
   });
 });

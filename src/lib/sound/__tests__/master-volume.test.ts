@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 // The header's slider is the master: lowering it lowers the effects, the music and the voice together, and the level is remembered.
 import { beforeEach, expect, test } from 'vitest';
-import { LandingMusic } from '@/lib/landing-music';
 import { SoundEngine } from '@/lib/sound/engine';
 import { NARRATION, SOUND, SOUND_KEYS } from '@/lib/sound/levels';
 import { Narrator } from '@/lib/sound/narration';
+import { PlaylistPlayer } from '@/lib/sound/playlist';
 import { fakeContextMaker } from '@/test/fake-audio';
 
 class FakeAudio extends EventTarget {
@@ -38,11 +38,16 @@ test('lowering the slider lowers the music and the voice, each keeping its own b
     return audio as unknown as HTMLAudioElement;
   });
   const tracks: FakeAudio[] = [];
-  const music = new LandingMusic([{ src: 'a.mp3', title: 'A', credit: '' }] as never, src => {
-    const audio = new FakeAudio(src);
-    tracks.push(audio);
-    return audio as unknown as HTMLAudioElement;
-  }, () => 0, 0.15, () => engine.musicScale());
+  const music = new PlaylistPlayer([{ src: 'a.mp3', title: 'A', credit: '' }], {
+    createAudio: src => {
+      const audio = new FakeAudio(src);
+      tracks.push(audio);
+      return audio as unknown as HTMLAudioElement;
+    },
+    random: () => 0,
+    volume: 0.15,
+    scale: () => engine.musicScale(),
+  });
 
   engine.setVolume('effects', 1);
   music.start();

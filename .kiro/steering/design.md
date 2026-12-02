@@ -40,7 +40,7 @@ The landing is a night gallery in `src/features/landing`.
 - Frames use the landing textures, paper mounts, torn edges, tape, and a stable per-case variation. The active frame is the only frame that opens or raises a sealed plaque.
 - The opening docks the cream wordmark into the header while a blurred detail of the first picture settles into its frame. The words arrive after the frame.
 - The stage commits one case move per gesture, key press, or rail selection. The current case is reflected in the hash. Reduced motion presents the exhibits as a stack with fades.
-- The header wordmark returns to the first exhibit. The landing music button plays `LANDING_PLAYLIST` from `src/landing/music.ts`, not a Mary Celeste story playlist. It starts only when pressed, plays at `LANDING_MUSIC_VOLUME`, and crossfades tracks.
+- The header wordmark returns to the first exhibit. The landing music button is the landing's face of the one Sound switch. Pressed while silent, it turns sound on and starts the app playlist (`APP_PLAYLIST` in `src/lib/sound/app-music.ts`, shuffled, at `MUSIC_VOLUME`). Pressed while music plays, it turns all sound off. The landing never starts music by itself, but music already playing carries on. The plain header on `/credits` and `/sources` has the same button.
 - The footer is shared by the landing, credits, and sources pages. It contains the animated HISTOR wordmark, archive links, and about links.
 
 ## The entry gate and hook
@@ -83,7 +83,7 @@ A reload of a live case skips the choice and hook and restores the saved story p
 - **Phone (under 768px).** One page at a time, as wide as the screen less a clear 16px margin at each side, under the header and above the control bar, and as tall as fits. The book starts closed on its leather cover with the title in faded brass, and one quiet line under it in Special Elite, “Tap the cover to open.”, which goes once it is open. A tap on the cover turns it open (`book.cover`, about 1s). Swipe to turn; the same control bar and pages, the title page and contents first, the end page last.
 - **Reduced motion.** No curl, no riffle and no cover, on a phone too: the open book shows a spread (or a page) and a turn or a jump is a short fade (`FadeBook`); the stamp and the slip simply appear.
 
-The page has no face, ghost lines or jump scare. Story music and the case sound control remain available, and the sound toggle mutes everything.
+The page has no face, ghost lines or jump scare. The app's music carries on here, and the case Sound switch silences everything, page turns included.
 
 ## The desk
 
@@ -113,6 +113,10 @@ The result screen lets the reader sign, save, share, or copy the certificate lin
 | Disputed | Crooked, smudged stamp | A claim under argument |
 | Legend | Ghost ink and a faded paper treatment | Later invention or addition |
 | Unexamined | Plain folder with status hidden | Not yet assessed |
+
+## Music and the one switch
+
+The app has one playlist for every page: the landing, the story, the desk, the legends volume, the verdict, the report, and the plain pages. It is shuffled, and it carries on across page changes without restarting. No case has its own music. The report plays the same playlist at its calmer level. The header Sound switch (the music button on the landing header) is the only control, and it silences music, effects, narration, and page turns everywhere. See `sound.md`.
 
 ## Interaction and assets
 

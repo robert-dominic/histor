@@ -8,7 +8,7 @@ import ScrollToTop from '@/app/ScrollToTop';
 import { lazyRoute, preloadRoutes } from '@/app/lazy-route';
 import DevSound from '@/pages/DevSound';
 import NotFound from '@/pages/NotFound';
-import { startSound } from '@/lib/sound';
+import { startMusic, startSound } from '@/lib/sound';
 import EyeWatcher from '@/features/dread/EyeWatcher';
 
 // Everything but the landing page loads when its route is first visited.
@@ -29,8 +29,10 @@ if (import.meta.env.MODE === 'test') {
 }
 
 export default function App() {
-  // The sound listens from the start, and sounds only after the first gesture (src/lib/sound).
+  // The sound listens from the start, and sounds only after the first gesture (src/lib/sound). The music belongs to the
+  // app, not to a page, so it carries on from page to page.
   useEffect(() => startSound(), []);
+  useEffect(() => startMusic(), []);
   return (
     <SmoothScroll>
       {/* Rarely, an eye opens in a dark place, watches, blinks and closes (dread pass, 4). */}

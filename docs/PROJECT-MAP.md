@@ -51,7 +51,7 @@ Every case lives in its own folder, `src/cases/<case>/`, and is listed once in `
 3. **The legends** are written in `docs/content/<case>/legends.md`. Each one has its title, italic “As told in…” source line, full retelling and a separate “The record:” correction. Cases that supply them copy them to `Case.legends`, with stable ids and sources; a sync test holds the copy to the document word for word.
 4. **The theories** live in `case.ts`, each with a one-line claim and where historians stand. That standing stays hidden until the verdict.
 5. **Images** are in the case's `assets/images/`. Every image is credited on `/credits`, and a test fails if one is missing.
-6. **Music and narration** (optional): a story playlist in `public/audio/music/story/<case>/`, and voice clips in `public/audio/voice/<case>/`. A case without them still works.
+6. **Narration** (optional): voice clips in `public/audio/voice/<case>/`. A case without them still works. No case has music of its own: the app's one playlist (`src/lib/sound/app-music.ts`) plays on every page.
 
 ## How sound works
 

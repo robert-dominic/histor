@@ -297,11 +297,6 @@ export interface CaseTheme {
    */
   ambience?: CaseAmbience;
   /**
-   * The case's music (src/lib/sound/music.ts): a playlist for the story, and one for the desk (the investigation, the
-   * verdict and the report), shuffled and crossfaded. Optional: without one, there is no music.
-   */
-  playlists?: { story?: Track[]; desk?: Track[] };
-  /**
    * The case's materials (dread pass, 1): the textures its desk is made of. Optional: without them, the plain felt.
    * The Mary Celeste brings salt and sailcloth; a later case its own (soot, fog, gaslight).
    */

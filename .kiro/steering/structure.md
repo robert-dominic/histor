@@ -28,9 +28,8 @@ src/
   landing/
     images/           sealed-case landing pictures
     textures/         landing frame textures
-    music.ts          generated landing playlist
   lib/                domain logic, persistence, motion, content parsing and utilities
-    sound/            Web Audio effects engine, loops, narration and legacy music engine
+    sound/            all audio: Web Audio effects engine, loops, narration, the one app playlist and its player
   pages/              Home, Case, Credits, Sources, shared result, dev sound and fallback pages
   styles/             signature CSS effects
   test/               shared test helpers

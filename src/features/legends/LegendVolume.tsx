@@ -21,7 +21,6 @@ import VolumeControls from '@/features/legends/VolumeControls';
 import VolumePageView, { PaperShell, type PageSide } from '@/features/legends/VolumePageView';
 import type { RecordState } from '@/features/legends/VolumeRecord';
 import { estimateFits, measureVolume, type VolumeRoom } from '@/features/legends/volume-measure';
-import { useStoryMusic } from '@/features/story/use-story-music';
 import { formatCaseYears } from '@/lib/case-years';
 import {
   anchorOf,
@@ -42,7 +41,7 @@ import {
 } from '@/lib/legend-volume';
 import { STEP } from '@/lib/motion';
 import { emitStoryEvent } from '@/lib/story-events';
-import { storyPlaylist } from '@/lib/story-music';
+import { useMusic } from '@/lib/sound';
 import { VOLUME_COPY } from '@/lib/ui-copy';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
 import type { Case, CaseLegend } from '@/types/case';
@@ -151,13 +150,14 @@ export default function LegendVolume({ caseData: suppliedCase }: LegendVolumePro
   const legends = caseData?.legends;
   const available = caseData !== undefined && legends !== undefined && legends.length > 0;
 
-  useStoryMusic(available, storyPlaylist(caseData?.id));
+  // The app's music plays on in the reading room (the header's sound switch silences it with the page turns).
+  useMusic(available);
 
   useEffect(() => {
     if (!available || caseData === undefined) {
       return;
     }
-    emitStoryEvent({ type: 'place', place: 'legends', ambience: caseData.theme.ambience, playlists: caseData.theme.playlists });
+    emitStoryEvent({ type: 'place', place: 'legends', ambience: caseData.theme.ambience });
     return () => emitStoryEvent({ type: 'place', place: 'away' });
   }, [available, caseData]);
 

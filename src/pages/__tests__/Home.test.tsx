@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // src/pages/__tests__/Home.test.tsx
 // "/" is the landing page (landing brief): one section per case, in the registry's order; the opening wordmark docks
-// into the header, which then offers the music button.
-import { act, cleanup, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
+// into the header, which then offers the music button (the landing's face of the one sound switch).
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import gsap from 'gsap';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -13,11 +13,12 @@ import { FEATURED_SHAPE, FRAME_SHAPES } from '@/lib/frame-shapes';
 import * as smoothScroll from '@/lib/smooth-scroll';
 import { LANDING_DESCRIPTION, LANDING_TITLE } from '@/lib/landing-meta';
 import { OPENING_IMAGE_WAIT_MS } from '@/features/landing/Opening';
-import { useLandingMusic } from '@/features/landing/use-landing-music';
 import { FRAME_TILT } from '@/features/landing/use-frame-tilt';
 import { RING } from '@/features/landing/music-ring';
-import { LANDING_PLAYLIST } from '@/landing/music';
-import { LANDING_MUSIC_VOLUME, LandingMusic } from '@/lib/landing-music';
+import { music, sound, startMusic } from '@/lib/sound';
+import { APP_PLAYLIST, MUSIC_VOLUME } from '@/lib/sound/app-music';
+import { PlaylistPlayer } from '@/lib/sound/playlist';
+import { FakeAudioContext } from '@/test/fake-audio';
 import { freshMemory, soundFor } from '@/lib/sound/sound-map';
 import { onStoryEvent, type StoryEvent } from '@/lib/story-events';
 import Home from '@/pages/Home';
@@ -215,7 +216,8 @@ describe('the header (landing v3 brief)', () => {
     renderHome();
     const button = document.querySelector<HTMLButtonElement>('[data-landing="music"]')!;
     expect(button.getAttribute('aria-pressed')).toBe('false');
-    expect(button.getAttribute('aria-label')).toBe('Play music');
+    // It is the one sound switch, so it carries the case header's name.
+    expect(button.getAttribute('aria-label')).toBe('Sound');
     const tooltip = button.parentElement!.querySelector<HTMLElement>('[data-tooltip]')!;
     expect(tooltip.textContent).toBe('Play music');
     expect(tooltip.className).toContain('desk-slip');
@@ -232,14 +234,16 @@ describe('the header (landing v3 brief)', () => {
     expect(Number(progress.style.strokeDashoffset || progress.getAttribute('stroke-dashoffset'))).toBeCloseTo(RING.circumference, 3);
   });
 
-  test('playing: moving equaliser bars, a thin ring that fills as the track plays, and the track and artist in the tooltip', () => {
+  test('playing: moving equaliser bars, a thin ring that fills as the track plays, and the track and artist in the tooltip; pressed again, all sound off', () => {
     vi.spyOn(window.HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
     vi.spyOn(window.HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+    vi.stubGlobal('AudioContext', FakeAudioContext);
+    const stopMusic = startMusic();
     renderHome();
     const button = document.querySelector<HTMLButtonElement>('[data-landing="music"]')!;
     const tooltip = () => button.parentElement!.querySelector<HTMLElement>('[data-tooltip]')!;
     expect(tooltip().textContent).toBe('Play music');
-    const progress = vi.spyOn(LandingMusic.prototype, 'progress').mockReturnValue(0.25);
+    const progress = vi.spyOn(PlaylistPlayer.prototype, 'progress').mockReturnValue(0.25);
     act(() => {
       fireEvent.click(button);
     });
@@ -249,7 +253,7 @@ describe('the header (landing v3 brief)', () => {
     // The tooltip: "Now playing" and the artist only.
     const text = tooltip().textContent!;
     expect(text).toMatch(/^Now playing · [^·]+$/);
-    expect(LANDING_PLAYLIST.some(each => text === `Now playing · ${each.artist}`)).toBe(true);
+    expect(APP_PLAYLIST.some(each => text === `Now playing · ${each.artist}`)).toBe(true);
     expect(text).not.toMatch(/pixabay|track \d|https?:/i);
     // The ring fills with the track and starts again on the next one.
     act(() => {
@@ -262,24 +266,23 @@ describe('the header (landing v3 brief)', () => {
       gsap.ticker.tick();
     });
     expect(Number(ring.style.strokeDashoffset)).toBeCloseTo(RING.circumference, 3);
-    // And off again: the slash is back.
+    // And off again: the slash is back, and the switch is off for everything, not just the music.
     act(() => {
       fireEvent.click(button);
     });
     expect(button.querySelector('[data-music="muted"]')).not.toBeNull();
     expect(tooltip().textContent).toBe('Play music');
-    expect(LANDING_MUSIC_VOLUME).toBe(0.15);
+    expect(sound.isOn('effects')).toBe(false);
+    expect(music.playing).toBe(false);
+    expect(MUSIC_VOLUME).toBe(0.15);
+    sound.setOn('effects', true);
+    stopMusic();
   });
 
   test('the equaliser bars are constant motion that stands still under reduced motion', () => {
     const css = readFileSync(resolve(__dirname, '../../styles/effects.css'), 'utf8');
     expect(css).toMatch(/@keyframes eq-bar/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.eq-bar \{ animation: none/);
-  });
-
-  test('the music button is there once the landing has tracks', () => {
-    expect(renderHook(() => useLandingMusic([])).result.current.available).toBe(false);
-    expect(renderHook(() => useLandingMusic([{ src: '/a.mp3', title: 'A', credit: 'B' }])).result.current.available).toBe(true);
   });
 });
 

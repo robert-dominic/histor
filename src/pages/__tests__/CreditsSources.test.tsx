@@ -9,6 +9,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import App from '@/App';
 import maryCeleste from '@/cases/mary-celeste/case';
 import { APP_CREDITS, caseCredits } from '@/lib/credits';
+import { APP_PLAYLIST } from '@/lib/sound/app-music';
 import { continuePastGate, resetPhoneGate } from '@/lib/phone-gate';
 import { storyImageCredit } from '@/lib/image-credit';
 
@@ -55,11 +56,15 @@ describe('/credits', () => {
     }
   });
 
-  test('each image credit once; the case story music only while it plays, its desk tracks always', () => {
+  test('each image credit once; no case has music of its own, and every track of the app playlist is credited', () => {
     const credits = caseCredits(maryCeleste);
     const keys = credits.images.map(line => `${line.what}|${line.credit}`);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(credits.music.map(line => line.what)).toEqual((maryCeleste.theme.playlists?.desk ?? []).map(track => track.title));
+    expect('music' in credits).toBe(false);
+    renderAt('/credits');
+    for (const track of APP_PLAYLIST) {
+      expect(document.body.textContent).toContain(track.credit);
+    }
   });
 });
 
@@ -90,15 +95,14 @@ describe('the report\'s ⓘ', () => {
 });
 
 describe('the header on /credits and /sources', () => {
-  test.each(['/credits', '/sources'])('%s: the normal header, its wordmark linking to the landing, and no music button', path => {
+  test.each(['/credits', '/sources'])('%s: the normal header, its wordmark linking to the landing, and the sound switch (the app\'s music carries on here)', path => {
     renderAt(path);
     const header = document.querySelector<HTMLElement>('[data-landing="header"]')!;
     const home = header.querySelector('a')!;
     expect(home.getAttribute('href')).toBe('/');
     expect(home.getAttribute('aria-label')).toBe('Histor, back to the archive');
     expect(home.querySelector('img')!.className).not.toContain('opacity-0');
-    expect(header.querySelector('[data-landing="music"]')).toBeNull();
-    expect(header.querySelector('button')).toBeNull();
+    expect([...header.querySelectorAll('button')].map(button => button.getAttribute('data-landing'))).toEqual(['music']);
   });
 });
 

@@ -1,6 +1,6 @@
 // src/lib/music-import.ts
 // The pure parts of `npm run music:import` (scripts/music-import.mjs; music brief, 3): what a track is called, where
-// it goes, the ffmpeg command that makes it, and the `music.ts` module that lists the playlists. No Node or browser
+// it goes, the ffmpeg command that makes it, and the `music-library.ts` module that lists the app playlist. No Node or browser
 // APIs here, so the script and the tests share it (Node runs this file with its types stripped: keep it erasable).
 
 /** The kinds of audio file the script converts. */
@@ -16,16 +16,6 @@ export const MUSIC_IMPORT = {
   /** The credit a track gets until the owner names its artist. */
   defaultCredit: 'Pixabay',
 } as const;
-
-export type MusicPlace = 'story' | 'desk';
-
-export interface ImportedTrack {
-  src: string;
-  title: string;
-  credit: string;
-  /** True when the credit is still the default (the module marks it TODO). */
-  todo: boolean;
-}
 
 /** True for a file the script converts. */
 export function isAudioFile(fileName: string): boolean {
@@ -62,11 +52,6 @@ export function trackFileName(fileName: string): string {
   return `${slug === '' ? 'track' : slug}.mp3`;
 }
 
-/** Where a converted track is served from. */
-export function trackSrc(caseId: string, place: MusicPlace, fileName: string): string {
-  return `/audio/music/${caseId}/${place}/${fileName}`;
-}
-
 /** The ffmpeg arguments that convert `input` into `output`. */
 export function ffmpegArgs(input: string, output: string): string[] {
   const { silenceThreshold, loudness, bitrate, sampleRate } = MUSIC_IMPORT;
@@ -75,50 +60,16 @@ export function ffmpegArgs(input: string, output: string): string[] {
   return ['-hide_banner', '-loglevel', 'error', '-y', '-i', input, '-vn', '-af', filters.join(','), '-ac', '2', '-ar', String(sampleRate), '-c:a', 'libmp3lame', '-b:a', bitrate, output];
 }
 
-/** The credits already written in a `music.ts` (by src), so running the script again keeps the owner's edits. */
-export function readCredits(moduleText: string): Map<string, string> {
-  const credits = new Map<string, string>();
-  const entry = /src:\s*'([^']+)'[^}]*?credit:\s*'((?:\\'|[^'])*)'/g;
-  for (const match of moduleText.matchAll(entry)) {
-    credits.set(match[1], match[2].replace(/\\'/g, "'"));
-  }
-  return credits;
-}
-
 const quote = (value: string) => `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
-
-/** The `src/cases/{caseId}/music.ts` module listing the playlists. */
-export function musicModule(caseId: string, playlists: Record<MusicPlace, ImportedTrack[]>): string {
-  const list = (tracks: ImportedTrack[]) =>
-    tracks.length === 0
-      ? '[]'
-      : `[\n${tracks
-          .map(
-            track =>
-              `${track.todo ? "    // TODO: the artist's name, e.g. 'Artist Name (Pixabay)'.\n" : ''}    { src: ${quote(track.src)}, title: ${quote(track.title)}, credit: ${quote(track.credit)} },`
-          )
-          .join('\n')}\n  ]`;
-  return `// src/cases/${caseId}/music.ts
-// Written by \`npm run music:import -- ${caseId}\` (scripts/music-import.mjs) from the tracks in
-// histor-media/music/story and histor-media/music/desk. Running it again rewrites this file, keeping every credit
-// already filled in. Fill in each TODO credit with the track's artist.
-import type { CaseTheme } from '@/types/case';
-
-export const playlists: NonNullable<CaseTheme['playlists']> = {
-  story: ${list(playlists.story)},
-  desk: ${list(playlists.desk)},
-};
-`;
-}
 
 /** A size in KB or MB, for the script's report. */
 export function formatSize(bytes: number): string {
   return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
 }
 
-// ---- The two playlists (landing and story): `npm run music:import`
+// ---- The app playlist: `npm run music:import`
 
-/** The two playlists: each is a folder of tracks, public/audio/music/<place>/. */
+/** The source folders the app playlist is gathered from: public/audio/music/landing/ and public/audio/music/story/<folder>/. */
 export type LibraryPlace = 'landing' | 'story';
 export const LIBRARY_PLACES: readonly LibraryPlace[] = ['landing', 'story'];
 
@@ -139,9 +90,9 @@ export function artistFromCredit(credit: string): string {
   return name === '' ? credit.trim() : name;
 }
 
-/** Where a converted track of a playlist is served from. A story track lives in its case's own folder. */
-export function librarySrc(place: LibraryPlace, fileName: string, caseId?: string): string {
-  return place === 'story' && caseId !== undefined ? `/audio/music/story/${caseId}/${fileName}` : `/audio/music/${place}/${fileName}`;
+/** Where a converted track is served from: its source folder's copy under public/audio/music/. */
+export function librarySrc(place: LibraryPlace, fileName: string, folder?: string): string {
+  return place === 'story' && folder !== undefined ? `/audio/music/story/${folder}/${fileName}` : `/audio/music/${place}/${fileName}`;
 }
 
 /**
@@ -170,21 +121,19 @@ export function creditFor(credits: Map<string, { title?: string; credit: string 
   return credits.get(stem(fileName).toLowerCase());
 }
 
-/** The generated `src/lib/music-library.ts`: both playlists, with their credits (also listed on /credits). */
-export function libraryModule(library: { landing: LibraryTrack[]; story: Record<string, LibraryTrack[]> }): string {
-  const list = (tracks: LibraryTrack[]) =>
+/** The generated `src/lib/music-library.ts`: the one app playlist, every track with its credit (also listed on /credits). */
+export function libraryModule(tracks: LibraryTrack[]): string {
+  const list =
     tracks.length === 0
       ? '[]'
-      : `[\n${tracks.map(track => `    { src: ${quote(track.src)}, title: ${quote(track.title)}, credit: ${quote(track.credit)}, artist: ${quote(track.artist ?? artistFromCredit(track.credit))} },`).join('\n')}\n  ]`;
+      : `[\n${tracks.map(track => `  { src: ${quote(track.src)}, title: ${quote(track.title)}, credit: ${quote(track.credit)}, artist: ${quote(track.artist ?? artistFromCredit(track.credit))} },`).join('\n')}\n]`;
   return `// src/lib/music-library.ts
 // Written by \`npm run music:import\` (scripts/music-import.mjs) from the tracks in histor-media/music/landing and
-// histor-media/music/story/<case-id>, with the credits from the credits.txt in each. Do not edit by hand: run it again.
-// An empty list, or a case with no folder, plays nothing.
+// histor-media/music/story/<folder>, with the credits from the credits.txt in each. Do not edit by hand: run it again.
+// Every folder joins the one app playlist (src/lib/sound/app-music.ts), which plays on every page. An empty list plays
+// nothing.
 import type { Track } from '@/types/case';
 
-export const MUSIC_LIBRARY: { landing: Track[]; story: Record<string, Track[]> } = {
-  landing: ${list(library.landing)},
-  story: {${Object.entries(library.story).sort(([a], [b]) => a.localeCompare(b)).map(([id, tracks]) => `\n    ${quote(id)}: ${list(tracks).replace(/\n/g, '\n  ')},`).join('')}${Object.keys(library.story).length > 0 ? '\n  ' : ''}},
-};
+export const MUSIC_LIBRARY: Track[] = ${list};
 `;
 }

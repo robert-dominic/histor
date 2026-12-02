@@ -1,7 +1,7 @@
 // src/lib/sound/levels.ts
 // Every level and timing of the sound, in one place, to tune. Gains are linear (1 = full scale); times are in
 // seconds. Quieter is better: the aim is atmosphere and weight, never a cartoon. The sounds are files now
-// (sound-files brief, 2): each one's level is in `SAMPLES`; the music is off (`MUSIC_ENABLED`).
+// (sound-files brief, 2): each one's level is in `SAMPLES`. The music's levels are in app-music.ts.
 
 export const SOUND = {
   /** The pen's scratch: never more ticks a second than this, however fast it writes. */
@@ -37,22 +37,6 @@ export const SOUND = {
   defaultVolume: 0.8,
   /** No more one-shot sounds than this at once; another is simply skipped. */
   maxVoices: 14,
-} as const;
-
-/**
- * The music is off (sound-files brief, 3): no playlist plays, and there is no Music control. The playlist player
- * (music.ts) and the case's playlists are kept, unused, in case it comes back.
- */
-export const MUSIC_ENABLED = false;
-
-/** The music (music.ts): playlists of real tracks, streamed, shuffled and crossfaded. */
-export const MUSIC = {
-  /** One track into the next, and one place's playlist into the other's, over this. */
-  crossfade: 3,
-  /** Each place's own level (under the music bus): the desk at about half the story's, as it carries its own sound (dread pass, 7). */
-  level: { story: 1, desk: 0.5 },
-  /** The next track starts loading once the current one has played this long. */
-  preloadAfter: 5,
 } as const;
 
 /** Narration (narration.ts): the voice's level, and the beat "Play the story" waits after a clip ends. */

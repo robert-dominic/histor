@@ -130,7 +130,10 @@ describe('two controls: music and effects, each on or off with a volume, remembe
     expect(g.effectsGate.gain.target).toBe(0);
     expect(engine.voice(1)).toBe(false);
     expect(engine.running).toBe(false);
+    // The master off: the music side cannot be reached either, whatever its own gate says.
     engine.setOn('music', true);
+    expect(engine.bus('music')).toBeNull();
+    expect(engine.bus('ambience')).toBeNull();
     expect(g.music.gain.target).toBe(SOUND.defaultVolume);
     expect(heard).toHaveBeenCalledTimes(3);
   });
@@ -161,7 +164,7 @@ describe('two controls: music and effects, each on or off with a volume, remembe
 });
 
 describe('buses and ducking', () => {
-  test('master, then the music side (through a duck and the music gate) and the effects (through theirs)', () => {
+  test('master, then the effects through the master gate, and the music side through a duck and its gate, under the master gate', () => {
     const { engine, made } = engineWithFake();
     engine.unlock();
     const ctx = made[0];
@@ -171,7 +174,9 @@ describe('buses and ducking', () => {
       expect(bus.connections).toContain(g.duck);
     }
     expect(g.duck.connections).toContain(g.music);
-    expect(g.music.connections).toContain(g.master);
+    // The one switch: the music side's gate is under the master (effects) gate, never straight to the output.
+    expect(g.music.connections).toContain(g.effectsGate);
+    expect(g.music.connections).not.toContain(g.master);
     expect(g.effects.connections).toContain(g.effectsGate);
     expect(g.effectsGate.connections).toContain(g.master);
     expect(g.musicBus.gain.value).toBe(SOUND.bus.music);

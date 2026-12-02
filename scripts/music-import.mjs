@@ -1,11 +1,12 @@
 // scripts/music-import.mjs
-// `npm run music:import`. Converts the two playlists:
+// `npm run music:import`. Converts the music folders into the one app playlist:
 //   ~/histor-media/music/landing/  →  public/audio/music/landing/
-//   ~/histor-media/music/story/<case-id>/  →  public/audio/music/story/<case-id>/   (one playlist per case)
+//   ~/histor-media/music/story/<folder>/  →  public/audio/music/story/<folder>/
 // (outside the repo; HISTOR_MEDIA overrides the folder). Each file becomes MP3, 128 kbps, with silence trimmed at both
-// ends and loudness matched. The credits come from a credits.txt in each source folder (each case folder has its own) (`file | credit`, or
-// `file | title | credit`) and are written, with the tracks, to src/lib/music-library.ts, which the players and the
-// /credits page read. A missing or empty folder is an empty playlist: it plays nothing. Needs ffmpeg; installs nothing.
+// ends and loudness matched. The credits come from a credits.txt in each source folder (`file | credit`, or
+// `file | title | credit`) and are written, with every track of every folder, to src/lib/music-library.ts: one list,
+// which the app's music (src/lib/sound/app-music.ts) and the /credits page read. No case has music of its own. A missing
+// or empty folder adds nothing. Needs ffmpeg; installs nothing.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -32,11 +33,11 @@ if (ffmpeg.error !== undefined || ffmpeg.status !== 0) {
 }
 
 const media = process.env.HISTOR_MEDIA ?? join(homedir(), 'histor-media');
-const library = { landing: [], story: {} };
+const library = [];
 let failed = 0;
 
 /** Converts every audio file of `from` into `to`; returns the tracks, each with its credit. */
-function convert(label, from, to, place, caseId) {
+function convert(label, from, to, place, folder) {
   // The folder is rebuilt each time, so it holds exactly the playlist.
   rmSync(to, { recursive: true, force: true });
   mkdirSync(to, { recursive: true });
@@ -66,36 +67,36 @@ function convert(label, from, to, place, caseId) {
       continue;
     }
     const entry = creditFor(credits, file);
-    tracks.push({ src: librarySrc(place, name, caseId), title: entry?.title ?? trackTitle(file), credit: entry?.credit ?? MUSIC_IMPORT.defaultCredit });
+    tracks.push({ src: librarySrc(place, name, folder), title: entry?.title ?? trackTitle(file), credit: entry?.credit ?? MUSIC_IMPORT.defaultCredit });
     console.log(`${label}/${file} → ${name}: ${formatSize(statSync(input).size)} → ${formatSize(statSync(output).size)}`);
   }
   return tracks;
 }
 
-// The landing playlist: one folder.
+// The landing folder.
 const landingFrom = join(media, 'music', 'landing');
 if (existsSync(landingFrom)) {
-  library.landing = convert('landing', landingFrom, join(root, 'public', 'audio', 'music', 'landing'), 'landing');
+  library.push(...convert('landing', landingFrom, join(root, 'public', 'audio', 'music', 'landing'), 'landing'));
 } else {
   rmSync(join(root, 'public', 'audio', 'music', 'landing'), { recursive: true, force: true });
   mkdirSync(join(root, 'public', 'audio', 'music', 'landing'), { recursive: true });
-  console.log(`landing: no folder ${landingFrom}: an empty playlist.`);
+  console.log(`landing: no folder ${landingFrom}: nothing added.`);
 }
 
-// The story playlists: one folder per case, histor-media/music/story/<case-id>/, each with its own credits.txt.
+// The story folders, histor-media/music/story/<folder>/, each with its own credits.txt: they join the same playlist.
 const storyFrom = join(media, 'music', 'story');
 const storyTo = join(root, 'public', 'audio', 'music', 'story');
 rmSync(storyTo, { recursive: true, force: true });
 mkdirSync(storyTo, { recursive: true });
 const caseFolders = existsSync(storyFrom) ? readdirSync(storyFrom).filter(name => statSync(join(storyFrom, name)).isDirectory()).sort() : [];
 if (caseFolders.length === 0) {
-  console.log(`story: no case folders in ${storyFrom} (one folder per case id): no story music.`);
+  console.log(`story: no folders in ${storyFrom}: nothing added.`);
 }
-for (const caseId of caseFolders) {
-  library.story[caseId] = convert(`story/${caseId}`, join(storyFrom, caseId), join(storyTo, caseId), 'story', caseId);
+for (const folder of caseFolders) {
+  library.push(...convert(`story/${folder}`, join(storyFrom, folder), join(storyTo, folder), 'story', folder));
 }
 
 writeFileSync(join(root, 'src', 'lib', 'music-library.ts'), libraryModule(library));
 console.log(
-  `\nWrote src/lib/music-library.ts: ${library.landing.length} landing tracks and ${Object.entries(library.story).map(([id, tracks]) => `${tracks.length} for ${id}`).join(', ') || 'no story tracks'}.` + (failed > 0 ? ` ${failed} file(s) failed.` : '')
+  `\nWrote src/lib/music-library.ts: ${library.length} tracks in the app playlist.` + (failed > 0 ? ` ${failed} file(s) failed.` : '')
 );

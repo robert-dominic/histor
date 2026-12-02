@@ -32,7 +32,7 @@ The home page is a night gallery of six historical mysteries. The Mary Celeste i
 
 The landing opening docks the Histor wordmark while the first frame settles. A wheel gesture, swipe, key, or rail choice commits one exhibit move. The active frame opens an available case; a sealed frame raises its plaque. The hash follows the active case, and the page continues to the footer after the final exhibit.
 
-The landing music button plays the landing playlist only after the reader presses it. It is separate from a case story playlist.
+The landing music button starts the app's one playlist only after the reader presses it. That playlist then carries on through every page, including the story, the desk, the legends volume, the verdict, and the report. The button is the same master Sound switch as the case header's, so pressing it while music plays turns all sound off.
 
 ### 2. The hook
 
@@ -64,7 +64,7 @@ Writing rules:
 
 A case with full legend data offers `/case/:id/legends` from the closing card and the report. The Mary Celeste has seven full retellings, bound like old newspapers in one leather volume that lies open on the desk. Nothing on the page is tilted, and no text scrolls inside a page.
 
-- The reader arrives at the closed oxblood cover; it turns open once to the title page (“The Legends of the Mary Celeste”, “Bound for the Histor archive”, and the app's note that none of it is the record) and the contents. A press skips the opening. `?legend=<id>` opens straight at a legend.
+- On a laptop the volume is already open at the title page (“The Legends of the Mary Celeste”, “Bound for the Histor archive”, and the app's note that none of it is the record) and the contents, with no closed cover and no opening. On a phone it starts closed on its dark leather cover with the title in faded brass and “Tap the cover to open.”; a tap turns the cover open. Under reduced motion there is no cover. `?legend=<id>` opens at the title page and contents, then turns to that legend.
 - The contents lists each legend with its page number and its “As told in…” line; a line turns to that legend.
 - Each legend starts on a new page under the invented masthead “The Legend”; a real newspaper, magazine, book, film, or oral source appears only in its italic “As told in…” line. The text reads in ghost ink and flows on over as many pages as it needs, cut by measuring at the real page size.
 - After the last paragraph, a rust “THE RECORD” stamp lands and the record's correction is typed onto a clipped slip, the first time that page is in view.
@@ -127,7 +127,7 @@ The voice is dry, a little mischievous, and never flippant about the people in a
 
 ## Atmosphere
 
-The shared system uses type, paper, files, stamps, portals, and the report. Each open case provides its own typed content, images, references, voyage data, and optional music or material settings. Modern effects and narration are credited as modern work; they are never presented as period recordings.
+The shared system uses type, paper, files, stamps, portals, and the report. Each open case provides its own typed content, images, references, voyage data, and optional material settings. Music is the app's one playlist; no case has its own. Modern effects and narration are credited as modern work; they are never presented as period recordings.
 
 Avoid storybook and page-flip interfaces anywhere, with one exception: the legends' bound volume (a bound newspaper volume, not a storybook). Also avoid owls, wolves, séance, medium, ancestor framing, gore, and generic Halloween decoration. The current carved-pumpkin face is a known exception scheduled to become a ghost.
 

@@ -5,15 +5,14 @@ import { join, parse } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { exhibits } from '@/cases';
 import maryCeleste from '@/cases/mary-celeste/case';
-import { LANDING_PLAYLIST } from '@/landing/music';
 import { APP_CREDITS, SFX_FILES, caseCredits } from '@/lib/credits';
-import { allStoryTracks } from '@/lib/story-music';
+import { APP_PLAYLIST } from '@/lib/sound/app-music';
 
 const ROOT = process.cwd();
 const files = (dir: string): string[] =>
   readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap(entry => (entry.isDirectory() ? files(join(dir, entry.name)).map(name => join(entry.name, name)) : [entry.name]));
 const group = caseCredits(maryCeleste);
-const lines = [...group.images, ...group.sound, ...group.music, ...APP_CREDITS.flatMap(each => each.lines)];
+const lines = [...group.images, ...group.sound, ...APP_CREDITS.flatMap(each => each.lines)];
 const text = lines.map(line => `${line.what} ${line.credit}`).join('\n');
 
 describe('the credits cover every file', () => {
@@ -33,15 +32,12 @@ describe('the credits cover every file', () => {
     }
   });
 
-  test('every music file, with a credit', () => {
-    const listed = [
-      ...LANDING_PLAYLIST.map(track => track),
-      ...allStoryTracks().map(entry => entry.track),
-    ];
+  test('every music file is in the one app playlist, and on /credits with its credit', () => {
     for (const name of files('public/audio/music')) {
-      const track = listed.find(each => each.src === `/audio/music/${name}`);
+      const track = APP_PLAYLIST.find(each => each.src === `/audio/music/${name}`);
       expect(track, name).toBeDefined();
       expect(track!.credit.trim(), name).not.toBe('');
+      expect(text, name).toContain(track!.credit);
     }
   });
 
