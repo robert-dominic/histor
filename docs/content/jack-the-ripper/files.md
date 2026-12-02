@@ -146,9 +146,9 @@ Theory names used below (map them to the case's theory ids):
 **Could support:** Montague Druitt. But the record mostly argues against him.
 
 ### 21. The shawl
-**What it is:** In 2014 a businessman, Russell Edwards, claimed that DNA from a silk shawl said to have been found beside Catherine Eddowes matched relatives of both her and Aaron Kosminski. In 2019 the scientists who ran the tests published them in the Journal of Forensic Sciences.
-**Who said it, and when:** Edwards (2014); Louhelainen and Miller (2019).
-**How solid it is:** Heavily criticised. No report from 1888 mentions a shawl at all, the shawl's history can't be traced with confidence, the type of DNA used can't identify one single person, and the full results weren't published for others to check.
+**What it is:** A family story says a policeman took a silk shawl from beside Catherine Eddowes in 1888. In 2007 a businessman, Russell Edwards, bought it at auction. The shawl had two stains, and scientists compared each one with a living person today: the first with a relative of Catherine Eddowes, the second with a relative of Aaron Kosminski. Both seemed to match. In 2014 Edwards announced that the case was solved.
+**Who said it, and when:** Russell Edwards's book (2014); the scientists' published tests (2019).
+**How solid it is:** Heavily criticised. The type of DNA used is shared by many people in the same family line, so it can't point to one man. No report from 1888 mentions a shawl at all, and the full results weren't published for other scientists to check.
 **Could support:** Aaron Kosminski, if you trust the shawl.
 
 ---
