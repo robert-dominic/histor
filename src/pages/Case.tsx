@@ -12,7 +12,8 @@ import CaseHeader, { type StoryStartState } from '@/components/CaseHeader';
 import Preloader from '@/features/dread/Preloader';
 import { useLoading } from '@/lib/loading';
 import { loadersEnabled } from '@/lib/preloader';
-import { getCaseById } from '@/cases';
+import { exhibits, getCaseById } from '@/cases';
+import SealedCase from '@/pages/SealedCase';
 import HookScreen from '@/features/hook/HookScreen';
 import PlayChoice, { type PlayMode } from '@/features/story/PlayChoice';
 import ScrollStory from '@/features/story/ScrollStory';
@@ -155,13 +156,9 @@ export default function Case() {
     );
   }
 
+  // A sealed case: its own page, in the 404's style, with its real title and years.
   if (entry.sealed) {
-    return (
-      <main>
-        <p>This case is sealed.</p>
-        <Link to="/">Return to home</Link>
-      </main>
-    );
+    return <SealedCase title={entry.title} years={exhibits.find(exhibit => exhibit.id === entry.id)?.years ?? String(entry.year)} />;
   }
 
   // The types say an open entry always has data. This guards against a broken registry entry at runtime.

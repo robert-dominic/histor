@@ -57,10 +57,12 @@ describe('App routing', () => {
     expect(screen.getByRole('heading', { level: 1, name: openEntry.data.title })).toBeDefined();
   });
 
-  test('"/case/<sealed id>" shows "This case is sealed."', () => {
+  test('"/case/<sealed id>" shows the sealed page: its title, and the way back to the archive', () => {
     renderAppAt(`/case/${sealedEntry.id}`);
 
-    expect(screen.getByText('This case is sealed.')).toBeDefined();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(`${sealedEntry.title}, sealed`);
+    expect(screen.getByText("This case hasn't been opened yet. Its files are still being gathered.")).toBeDefined();
+    expect(screen.getByRole('button', { name: 'BACK TO THE ARCHIVE' })).toBeDefined();
   });
 
   test('"/case/<unknown id>" shows "Case not found" with a link home', () => {

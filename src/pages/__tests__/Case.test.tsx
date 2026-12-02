@@ -76,10 +76,11 @@ describe('Case page: case not found', () => {
 });
 
 describe('Case page: sealed case', () => {
-  test('shows "This case is sealed."', () => {
+  test('shows its sealed page, not the bare "This case is sealed."', () => {
     renderCasePage(`/case/${sealedEntry.id}`);
 
-    expect(screen.getByText('This case is sealed.')).toBeDefined();
+    expect(screen.queryByText('This case is sealed.')).toBeNull();
+    expect(document.querySelector('[data-sealed-case]')).not.toBeNull();
   });
 
   test('has no case header', () => {
@@ -93,9 +94,10 @@ describe('Case page: sealed case', () => {
 
     renderCasePage(`/case/${sealedEntry.id}`);
 
-    expect(screen.queryByRole('heading')).toBeNull();
-    expect(screen.queryByText(sealedEntry.title)).toBeNull();
-    expect(getItem).not.toHaveBeenCalled();
+    // Only its title, on the sealed page: no story, no files.
+    expect(document.querySelector('[data-story="root"]')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(getItem.mock.calls.some(([key]) => String(key).startsWith('histor:case:'))).toBe(false);
     expect(validateCase).not.toHaveBeenCalled();
   });
 });
