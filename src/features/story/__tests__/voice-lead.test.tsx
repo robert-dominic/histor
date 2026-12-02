@@ -4,6 +4,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { useScrollPlayer, type VoiceLead } from '@/features/story/use-scroll-player';
+import { NARRATION } from '@/lib/sound/levels';
 
 vi.mock('@/lib/smooth-scroll', () => ({
   jumpToY: vi.fn(),
@@ -75,4 +76,17 @@ test('the next chapter is released only after the last clip of the chapter befor
   expect(played).toEqual(['a', 'b']);
   act(() => result.current.pause());
   expect(gate.end).toHaveBeenCalled();
+});
+
+test('between narrated steps: a short breath of about half a second (NARRATION.breath), the scroll inside it', async () => {
+  expect(NARRATION.breath).toBe(0.5);
+  const { lead, played, ends } = fakeLead();
+  const { result } = renderHook(() => useScrollPlayer(true, () => 5000, () => undefined, lead));
+  act(() => result.current.play());
+  await act(() => vi.advanceTimersByTimeAsync(10));
+  ends.get('a')?.();
+  await act(() => vi.advanceTimersByTimeAsync(400));
+  expect(played).toEqual(['a']);
+  await act(() => vi.advanceTimersByTimeAsync(150));
+  expect(played).toEqual(['a', 'b']);
 });

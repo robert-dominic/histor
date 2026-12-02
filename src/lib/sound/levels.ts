@@ -40,7 +40,11 @@ export const SOUND = {
 } as const;
 
 /** Narration (narration.ts): the voice's level, and the beat "Play the story" waits after a clip ends. */
-export const NARRATION = { volume: 0.9, beat: 0.8 } as const;
+/**
+ * Narration: its level; `beat`, the hold after a hook line's clip; and `breath`, the short pause after each narrated
+ * step of "Play the story" before the next one starts (the scroll to the next step runs inside it).
+ */
+export const NARRATION = { volume: 0.9, beat: 0.8, breath: 0.5 } as const;
 
 /**
  * Where the player's choices are kept: music and effects each on or off (absent means on), and each one's volume

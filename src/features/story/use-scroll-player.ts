@@ -97,14 +97,15 @@ export function useScrollPlayer(
       if (index === -1) {
         index = units.length;
       }
-      const goTo = (y: number) =>
+      /** Scrolls to `y`. After a spoken step it may be quicker, so it fits inside the breath before the next clip. */
+      const goTo = (y: number, quick = false) =>
         new Promise<void>(resolve => {
           const distance = Math.abs(y - window.scrollY);
           if (distance < 4) {
             resolve();
             return;
           }
-          const duration = Math.min(1.8, Math.max(0.6, distance / 900));
+          const duration = Math.min(1.8, Math.max(quick ? NARRATION.breath : 0.6, distance / 900));
           const timer = window.setTimeout(resolve, duration * 1000 + 300);
           scrollToY(y, {
             ease: tween('layout').ease,
@@ -119,10 +120,13 @@ export function useScrollPlayer(
         lead.gate?.begin(units[index].chapter);
       }
       let opened = index < units.length ? units[index].chapter : -1;
+      /** The breath after a spoken step: the scroll to the next step runs inside it. */
+      let breath: Promise<void> | null = null;
       for (; index < units.length && alive(); index += 1) {
         const unit = units[index];
         const y = unit.element.getBoundingClientRect().top + window.scrollY - window.innerHeight * READ_AT;
-        await goTo(Math.max(0, Math.min(stopRef.current(), y)));
+        await Promise.all([goTo(Math.max(0, Math.min(stopRef.current(), y)), breath !== null), breath]);
+        breath = null;
         if (!alive()) {
           return;
         }
@@ -140,11 +144,16 @@ export function useScrollPlayer(
         if (!alive()) {
           return;
         }
-        // No recording, or the sound is off: the step stays for about as long as it takes to read.
-        await wait((spoken ? NARRATION.beat : readingSeconds(unit.element.textContent ?? '') + NARRATION.beat) * 1000);
+        if (spoken) {
+          // A short breath, then the next step (the scroll to it runs at the same time).
+          breath = wait(NARRATION.breath * 1000);
+        } else {
+          // No recording, or the sound is off: the step stays for about as long as it takes to read.
+          await wait((readingSeconds(unit.element.textContent ?? '') + NARRATION.beat) * 1000);
+        }
       }
       if (alive()) {
-        await goTo(stopRef.current());
+        await Promise.all([goTo(stopRef.current(), breath !== null), breath]);
         if (alive()) {
           pause(true);
           endRef.current();
