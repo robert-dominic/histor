@@ -2,9 +2,9 @@
 // src/__tests__/music-start.test.tsx
 // The app music starts on its own on every music page: the first gesture anywhere unlocks the sound, and on a music
 // page (the landing, the story, the legends, the report, /credits, /sources) a sound that is on and has no track
-// playing starts the app playlist. The story starts it once the reader has chosen a mode, in both modes; a direct
-// arrival starts it with the first gesture; the switch turned on starts it if it never started. The desk and the
-// verdict stay quiet.
+// playing starts the app playlist. The story starts it as its hook ends (or is skipped), in both modes: the hook has
+// sounds of its own and no music plays under it. A refresh mid-story skips the hook and starts it with the first
+// gesture; the switch turned on starts it if it never started. The desk and the verdict stay quiet.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import maryCeleste from '@/cases/mary-celeste/case';
@@ -48,6 +48,7 @@ let App: (typeof import('@/App'))['default'];
 let gsap: (typeof import('gsap'))['default'];
 let music: (typeof import('@/lib/sound'))['music'];
 let sound: (typeof import('@/lib/sound'))['sound'];
+let narrator: (typeof import('@/lib/sound'))['narrator'];
 
 // Every test is a fresh app: new modules, so a new engine that no gesture has started and a music player that has
 // never played.
@@ -61,7 +62,7 @@ beforeEach(async () => {
   ({ default: gsap } = await import('gsap'));
   // The loaders are off under test (src/test/setup.ts): off again in the fresh modules.
   (await import('@/lib/preloader')).setLoadersEnabled(false);
-  ({ music, sound } = await import('@/lib/sound'));
+  ({ music, narrator, sound } = await import('@/lib/sound'));
   const { SAMPLE_NAMES, samples } = await import('@/lib/sound/samples');
   loadFakeSamples(samples, SAMPLE_NAMES);
   expect(sound.isOn('effects')).toBe(true);
@@ -110,32 +111,111 @@ function pressSwitch() {
   act(() => button!.click());
 }
 
-describe('the music starts on its own on every music page', () => {
-  test('fresh app: the landing, a frame, the story, "Read at my own pace": the music plays', () => {
-    renderAt('/');
-    openFromLanding();
+/**
+ * The hook's own timeline, run to its end as if every line had been shown and every clip heard: the dissolve into the
+ * story begins. Each narrated line holds the timeline until its clip ends; here each clip ends at once.
+ */
+async function endHook() {
+  expect(screen.getByRole('region', { name: 'The hook' })).toBeTruthy();
+  vi.spyOn(narrator, 'play').mockResolvedValue(undefined);
+  const hookTimeline = () => gsap.globalTimeline.getChildren(false, false, true).filter(child => child.data === 'hook');
+  for (let pass = 0; pass < 40 && hookTimeline().length > 0; pass += 1) {
+    await act(async () => {
+      hookTimeline().forEach(child => child.resume().progress(1));
+    });
+  }
+  // The end kills the hook's timeline as the dissolve begins.
+  expect(hookTimeline()).toHaveLength(0);
+}
+
+/** The hook's Skip, pressed: the dissolve into the story begins at once. */
+function skipHook() {
+  fireEvent.click(screen.getByRole('button', { name: 'Skip' }));
+}
+
+/** The music fades out over about 1.5s under the hook, then pauses. */
+const MUSIC_OUT_MS = 1500 + 150;
+
+const MODES = ['Read at my own pace', 'Play the story'] as const;
+
+describe('no music under the hook', () => {
+  for (const mode of MODES) {
+    test(`fresh app, a direct URL, "${mode}": no music while the hook plays; it starts as the hook ends`, async () => {
+      renderAt(`/case/${maryCeleste.id}`);
+      choose(mode);
+      expect(sound.running).toBe(true);
+      expect(playing()).toHaveLength(0);
+      expect(music.playing).toBe(false);
+      await endHook();
+      expect(playing()).toHaveLength(1);
+      expect(music.playing).toBe(true);
+    });
+
+    test(`fresh app, the landing, a frame, "${mode}": the landing's music fades out under the hook and comes back with the story`, async () => {
+      renderAt('/');
+      openFromLanding();
+      expect(playing()).toHaveLength(1);
+      const first = playing()[0];
+      choose(mode);
+      expect(music.playing).toBe(false);
+      await wait(MUSIC_OUT_MS);
+      expect(playing()).toHaveLength(0);
+      first.currentTime = 21;
+      skipHook();
+      expect(playing()).toEqual([first]);
+      expect(first.currentTime).toBe(21);
+      expect(music.playing).toBe(true);
+    });
+  }
+
+  test('fresh app: skipping the hook starts the music', () => {
+    renderAt(`/case/${maryCeleste.id}`);
     choose('Read at my own pace');
+    expect(playing()).toHaveLength(0);
+    skipHook();
     expect(playing()).toHaveLength(1);
-    // Past the hook, into the story proper: still the one track.
+    expect(music.playing).toBe(true);
+    // The dissolve finished, into the story proper: still the one track.
     flushTweens();
+    expect(playing()).toHaveLength(1);
+  });
+
+  test('fresh app: the hook that never signals its end, the music starts on the fallback timer', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      renderAt(`/case/${maryCeleste.id}`);
+      choose('Read at my own pace');
+      expect(playing()).toHaveLength(0);
+      act(() => vi.advanceTimersByTime(10_000));
+      expect(playing()).toHaveLength(0);
+      act(() => vi.advanceTimersByTime(120_000));
+      expect(playing()).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('fresh app, a refresh in the middle of the story: no hook, and the first gesture starts the music', () => {
+    cleanup();
+    sessionStorage.setItem(`histor:story-live:${maryCeleste.id}`, '1');
+    vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type: 'reload' } as unknown as PerformanceEntry]);
+    renderAt(`/case/${maryCeleste.id}`);
+    expect(screen.queryByRole('region', { name: 'The hook' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Read at my own pace' })).toBeNull();
+    expect(playing()).toHaveLength(0);
+    fireEvent.keyDown(window, { key: 'Shift' });
     expect(playing()).toHaveLength(1);
     expect(music.playing).toBe(true);
   });
+});
 
-  test('fresh app: the landing, a frame, the story, "Play the story": the music plays', () => {
-    renderAt('/');
-    openFromLanding();
-    choose('Play the story');
-    expect(playing()).toHaveLength(1);
-    flushTweens();
-    expect(playing()).toHaveLength(1);
-    expect(music.playing).toBe(true);
-  });
-
-  test('fresh app, a direct URL to the story: the first gesture, the mode choice, starts the music', () => {
+describe('the music starts on its own on every music page', () => {
+  test('fresh app, a direct URL to the story: the mode choice unlocks the sound; the music waits for the story', () => {
     renderAt(`/case/${maryCeleste.id}`);
     expect(playing()).toHaveLength(0);
     choose('Read at my own pace');
+    expect(playing()).toHaveLength(0);
+    skipHook();
     expect(playing()).toHaveLength(1);
     expect(music.playing).toBe(true);
   });
@@ -146,6 +226,7 @@ describe('the music starts on its own on every music page', () => {
     act(() => screen.getByRole('switch', { name: 'Sound' }).click());
     expect(sound.isOn('effects')).toBe(false);
     choose('Read at my own pace');
+    skipHook();
     expect(playing()).toHaveLength(0);
     // The header's Sound switch on: the music starts, though it never had.
     pressSwitch();
@@ -202,6 +283,7 @@ describe('the music starts on its own on every music page', () => {
   test('the story, then the desk: paused; the desk, then the legends: the same track resumes where it paused', async () => {
     renderAt(`/case/${maryCeleste.id}`);
     choose('Read at my own pace');
+    skipHook();
     expect(playing()).toHaveLength(1);
     const first = playing()[0];
     go(`/case/${maryCeleste.id}/files`);

@@ -17,7 +17,8 @@ import HookScreen from '@/features/hook/HookScreen';
 import PlayChoice, { type PlayMode } from '@/features/story/PlayChoice';
 import ScrollStory from '@/features/story/ScrollStory';
 import { clearCaseLive, isCaseReload, loadPosition, markCaseLive } from '@/lib/story-position';
-import { useMusic } from '@/lib/sound';
+import { narrator, useMusic, useQuietMusic } from '@/lib/sound';
+import { hookFallbackSeconds } from '@/lib/story-pages';
 import { formatCaseYears } from '@/lib/case-years';
 import { emitStoryEvent } from '@/lib/story-events';
 import { VOICE_LIBRARY } from '@/lib/voice-library';
@@ -80,10 +81,36 @@ export default function Case() {
   const showHook = !loading && caseData !== undefined && !skipEntry && start !== null && hookOf !== 'gone';
   /** "Play the story": the page scrolls by itself once the hook has gone. */
   const autoplay = start?.mode === 'play' && hookOf === 'gone' ? { token: start.token } : null;
-  // A music page: the app's music starts once the reader has chosen a mode (either one; the choice is the gesture that
-  // unlocks the sound), or at once on a reload, which skips the choice and starts with the first gesture. Already
-  // playing, it carries on from the page before; the header's sound switch silences it with everything else.
-  useMusic(caseData !== undefined && (start !== null || skipEntry));
+  // The hook has sounds of its own (its narration, its tones): no music under it, in either mode. The music starts the
+  // moment the story begins, on the same signal that shows the story (`hookOf` leaves null as the dissolve begins, from
+  // the hook's end or its Skip), with a timer as the fallback in case that signal never comes. On a reload the hook is
+  // skipped and the music asks at once, to start with the first gesture.
+  const hookLines = caseData?.hook.lines.length ?? 0;
+  const hookVoiced = (VOICE_LIBRARY[caseData?.id ?? '']?.hook?.length ?? 0) === hookLines && hookLines > 0;
+  const hookPlaying = showHook && hookOf === null;
+  const [hookOverdue, setHookOverdue] = useState<string | null>(null);
+  useEffect(() => {
+    if (!hookPlaying) {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout>;
+    const check = () => {
+      // The voice is still speaking: the hook is running long, not stuck. Look again shortly.
+      if (narrator.playing !== null) {
+        timer = setTimeout(check, 1000);
+        return;
+      }
+      setHookOverdue(visitKey);
+    };
+    timer = setTimeout(check, hookFallbackSeconds(hookLines, hookVoiced) * 1000);
+    return () => clearTimeout(timer);
+  }, [hookPlaying, hookLines, hookVoiced, visitKey]);
+  const storyBegun = hookOf !== null || hookOverdue === visitKey;
+  // A music page once the story has begun. Already playing (from the landing), the music fades out under the hook and
+  // the same track fades back in with the story; the header's sound switch silences it with everything else. The quiet
+  // hold comes first, so the story's request lands after it has been let go.
+  useQuietMusic(caseData !== undefined && hookPlaying && !storyBegun);
+  useMusic(caseData !== undefined && storyBegun);
 
   // The hook is always the first screen, on every visit and from every path. The page always opens at its top, with
   // the browser's own scroll restoration off while it is here.

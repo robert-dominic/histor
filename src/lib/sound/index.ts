@@ -40,7 +40,7 @@ export function startMusic(player: AppMusic = music): () => void {
 }
 
 /**
- * A music page (the landing, /credits, /sources, the story once a mode is chosen, the legends, the report): while
+ * A music page (the landing, /credits, /sources, the story once its hook has ended, the legends, the report): while
  * `active`, it asks for the music, which then starts with the first gesture or the switch turned on. Leaving the page does not stop it: the music carries on to the next page; only the switch silences it, and a
  * thinking page holds it quiet (useQuietMusic).
  */

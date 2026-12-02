@@ -32,11 +32,11 @@ The home page is a night gallery of six historical mysteries. The Mary Celeste i
 
 The landing opening docks the Histor wordmark while the first frame settles. A wheel gesture, swipe, key, or rail choice commits one exhibit move. The active frame opens an available case; a sealed frame raises its plaque. The hash follows the active case, and the page continues to the footer after the final exhibit.
 
-The app's one playlist starts with the reader's first gesture on a music page: a click, tap or key on the landing (a frame included), or the play choice on a direct arrival at the story. It then carries on through the story, the legends volume, the report, `/credits` and `/sources`. The desk and the verdict are quiet thinking pages: the music pauses there and resumes on the next music page. The button is the same master Sound switch as the case header's, so pressing it while music plays turns all sound off.
+The app's one playlist starts with the reader's first gesture on a music page: a click, tap or key on the landing (a frame included), or the hook's end (or Skip) on a direct arrival at the story. The hook itself has no music under it: it has its own sounds. The music then carries on through the story, the legends volume, the report, `/credits` and `/sources`. The desk and the verdict are quiet thinking pages: the music pauses there and resumes on the next music page. The button is the same master Sound switch as the case header's, so pressing it while music plays turns all sound off.
 
 ### 2. The hook
 
-An entry to an open case starts with a choice card: Play the story or Read at my own pace. The choice unlocks sound, then the hook shows the case image, its short lines, and dateline before dissolving into the story. Skip is always available.
+An entry to an open case starts with a choice card: Play the story or Read at my own pace. The choice unlocks sound, then the hook shows the case image, its short lines, and dateline before dissolving into the story. No music plays under the hook; it starts as the story begins. Skip is always available.
 
 A reload of the same live case skips the card and hook and restores its saved story position. Leaving the case makes the next arrival a new entry.
 

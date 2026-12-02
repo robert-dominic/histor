@@ -1,6 +1,7 @@
 // src/lib/story-pages.ts
 // The story in steps (story-steps brief): one gesture, one step; each chapter's page is written by the pen. The pace
 // of the story, in one place, to be tuned by feel. Every value is in real seconds unless it says otherwise.
+import { MOTION } from '@/lib/motion';
 import { parseRefs } from '@/lib/parse-refs';
 
 /** The story's pace: every timing to tune by feel, in one place. */
@@ -90,7 +91,22 @@ export const HOOK_PACE = {
   /** The dissolve into chapter 1; Skip's is quicker. */
   dissolve: 1.6,
   skipDissolve: 0.5,
+  /** The longest a narrated line's clip is allowed for, when the music's fallback reckons the hook's length. */
+  voicedLineAllowance: 12,
+  /** Added to the hook's reckoned length before the music's fallback gives up waiting for its end. */
+  fallbackMargin: 3,
 } as const;
+
+/**
+ * The longest the hook should run, in seconds, from the play choice to its dissolve: every line in and out, the
+ * dateline, and, when the lines are narrated, a generous allowance for each clip. The case page's music fallback waits
+ * this long for the hook's own end before starting the music anyway (pages/Case.tsx).
+ */
+export function hookFallbackSeconds(lines: number, voiced: boolean): number {
+  const hold = voiced ? HOOK_PACE.voicedLineAllowance : HOOK_PACE.lineHold;
+  const line = MOTION['ink.in'].duration + hold + MOTION['ink.out'].duration + HOOK_PACE.lineGap;
+  return HOOK_PACE.before + lines * line + HOOK_PACE.datelineIn + HOOK_PACE.datelineHold + HOOK_PACE.fallbackMargin;
+}
 
 /** Seconds a reader needs for `text` (markup read as its label): its words at reading pace, and at least the least. */
 export function readingSeconds(text: string): number {
