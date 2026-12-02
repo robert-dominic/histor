@@ -64,10 +64,12 @@ Room tone belongs to the desk. Murmur reduces it while ghost lines are visible. 
 
 The app has one playlist, `APP_PLAYLIST` in `src/lib/sound/app-music.ts`: every track in `src/lib/music-library.ts`, from the landing and story folders alike, each with its credit. No case has music of its own, and a new case needs none. One `AppMusic` player, `music` in `src/lib/sound/index.ts`, plays it for the whole app. `App.tsx` connects it once with `startMusic()`.
 
-- It plays while three things hold: the switch is on, a gesture has started the sound, and the reader has asked for music.
-- The reader asks for music by pressing the landing music button, or by arriving in a case: the story once its hook has gone, the legends volume, the desk, the verdict, or the report (`useMusic()`). The landing and the plain pages never ask by themselves; they keep playing what is already playing.
+- Music pages: the landing, the story (with its hook), the legends volume, the report, `/credits` and `/sources`. Quiet pages: the desk (`/case/:id/files`, an open file included) and the verdict (`/case/:id/verdict`). These are the thinking pages, where only their own sounds play: the desk's room tone and its other loops, and the verdict's sounds.
+- It plays while four things hold: the switch is on, a gesture has started the sound, the reader has asked for music, and no quiet page holds it (`useQuietMusic()`, `music.quiet()`).
+- The reader asks for music by pressing the landing music button, or by arriving in a case: the story once its hook has gone, the legends volume, or the report (`useMusic()`). The landing and the plain pages never ask by themselves; they keep playing what is already playing. A direct arrival at a quiet page does not ask.
+- On arrival at a quiet page the music fades out over about 1.5s, on its own timer, and pauses where it is. Back on a music page, the same track fades back in from that position: it does not restart or skip. With the switch off, nothing fades in.
 - It is shuffled: every track once in a random order, then a new order that never starts with the track just played. It fades in over about 3s and crossfades as a track nears its end. That crossfade is the only time two elements sound together.
-- It carries on across page changes without restarting. Leaving a page never stops it; only the switch does.
+- It carries on across page changes without restarting. Leaving a page never stops it; only the switch and the quiet pages do.
 - The level is `MUSIC_VOLUME`, 0.15. The report has no track of its own: `useCalmMusic()` glides the same playlist to `CALM_MUSIC_VOLUME`, 0.1, while the report is open and back afterwards.
 - It ducks under narration. A stop always ends in a pause on its own timer, so a track cannot outlive its stop when no animation frame runs.
 - An empty playlist remains silent without errors.
@@ -90,4 +92,4 @@ The app has one playlist, `APP_PLAYLIST` in `src/lib/sound/app-music.ts`: every 
 
 ## Testing
 
-Sound tests use the fake AudioContext in `src/test/fake-audio.ts`. `src/__tests__/sound-switch.test.tsx` renders the landing, story, desk, legends, verdict, and report and checks that the switch silences every audio element and effect there and that music returns when it is on again. Run the suite after changing samples, mappings, levels, loops, narration, or playlist behavior.
+Sound tests use the fake AudioContext in `src/test/fake-audio.ts`. `src/__tests__/sound-switch.test.tsx` renders the landing, story, desk, legends, verdict, and report and checks that the switch silences every audio element and effect there and that music returns when it is on again. On the desk and the verdict it checks that no music plays while the desk's room tone does, and that leaving for the legends or the report resumes the same track at the same position. Run the suite after changing samples, mappings, levels, loops, narration, or playlist behavior.

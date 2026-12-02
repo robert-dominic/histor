@@ -2,10 +2,12 @@
 // The app's music: one playlist (every track in src/lib/music-library.ts), one player, for the whole app. It belongs
 // to the sound system, not to a page, so it carries on across page changes without restarting, and there is never a
 // second player to overlap it. No case has music of its own.
-// It plays while three things hold: the header's sound switch is on, the sound has started (a gesture unlocked it), and
-// the reader has asked for music: the landing's music button, or arriving in a case (the story once its hook has gone,
-// the legends, the desk, the verdict, the report). The landing page and the plain pages never ask by themselves; they
-// only keep it playing. Off at the switch, it fades out quickly and pauses; on again, it comes back at the master level.
+// It plays while four things hold: the header's sound switch is on, the sound has started (a gesture unlocked it), the
+// reader has asked for music (the landing's music button, or arriving in the story once its hook has gone, the legends
+// or the report), and no thinking page holds it quiet. The landing page and the plain pages never ask by themselves;
+// they only keep it playing. The desk and the verdict are the thinking pages: there it fades out over about 1.5s and
+// pauses where it is, and back on a music page the same track fades in from there. Off at the switch, it fades out
+// quickly and pauses; on again, it comes back at the master level (unless a thinking page holds it quiet).
 // It dips under the narrator's voice, and the report asks for a calmer level while it is open.
 import type { SoundEngine } from '@/lib/sound/engine';
 import { SOUND } from '@/lib/sound/levels';
@@ -35,6 +37,7 @@ export class AppMusic {
   private wanted = false;
   private connected = false;
   private calmHolds = 0;
+  private quietHolds = 0;
 
   constructor(engine: SoundEngine, narrator: Narrator, options: AppMusicOptions = {}) {
     this.engine = engine;
@@ -115,6 +118,29 @@ export class AppMusic {
     };
   }
 
+  /**
+   * A thinking page (the desk, the verdict) while it is open: the music fades out over about 1.5s and pauses where it
+   * is. Once every hold has been let go, the same track fades back in from there, if the switch is on. Returns the
+   * function that lets go.
+   */
+  quiet(): () => void {
+    this.quietHolds += 1;
+    this.follow();
+    let held = true;
+    return () => {
+      if (held) {
+        held = false;
+        this.quietHolds -= 1;
+        this.follow();
+      }
+    };
+  }
+
+  /** True while a thinking page holds the music quiet. */
+  get quieted(): boolean {
+    return this.quietHolds > 0;
+  }
+
   private applyLevel(): void {
     const level = this.calmHolds > 0 ? CALM_MUSIC_VOLUME : MUSIC_VOLUME;
     if (level !== this.player.level) {
@@ -122,15 +148,18 @@ export class AppMusic {
     }
   }
 
-  /** Plays while it is wanted, the switch is on and the sound has started; otherwise it fades out and pauses. */
+  /**
+   * Plays while it is wanted, the switch is on, the sound has started and no thinking page holds it quiet; otherwise
+   * it fades out and pauses.
+   */
   private follow(): void {
     if (!this.connected) {
       return;
     }
-    if (this.wanted && this.engine.running) {
+    if (this.wanted && this.engine.running && this.quietHolds === 0) {
       this.player.start();
     } else {
-      // Turned off at the switch: out as quickly as the effects go.
+      // A thinking page: out over the usual 1.5s. Turned off at the switch: out as quickly as the effects go.
       this.player.stop(this.engine.isOn('effects') ? undefined : SOUND.toggleFade);
     }
   }

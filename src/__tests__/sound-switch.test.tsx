@@ -3,6 +3,8 @@
 // One playlist, one switch. On every page (the landing, the story, the desk, the legends, the verdict, the report) the
 // header's switch is the master: off, no audio element is playing and no effect fires; on again, the music comes back
 // at the master level. The music is the app's: it carries on from page to page without restarting, one track at a time.
+// The desk and the verdict are thinking pages: the music fades out and pauses there, their own sounds play alone, and
+// back on a music page the same track fades in from where it paused.
 // Every element and context made here is checked to come from the sound system (src/lib/sound).
 import { act, cleanup, render } from '@testing-library/react';
 import gsap from 'gsap';
@@ -67,6 +69,12 @@ class CheckedContext extends FakeAudioContext {
 const playing = () => made.filter(element => !element.paused);
 const ctx = () => sound.context as unknown as FakeAudioContext | null;
 const effectsFired = () => FakeAudioContext.made.reduce((sum, each) => sum + each.started.length, 0);
+/** The desk's room tone (the clock), started in the current context and not stopped. */
+const roomTonePlaying = () => {
+  const room = samples.get('room-tone');
+  const now = ctx()?.currentTime ?? 0;
+  return (ctx()?.started ?? []).some(source => source.buffer === room && (source.stoppedAt === null || source.stoppedAt > now));
+};
 const flushTweens = () => act(() => gsap.globalTimeline.getChildren(true, true, true).forEach(child => child.progress(1)));
 const wait = (ms: number) => act(() => new Promise(resolve => setTimeout(resolve, ms)));
 
@@ -174,6 +182,51 @@ async function checkSwitch(level = MUSIC_VOLUME) {
   expect(effectsFired()).toBeGreaterThan(back);
 }
 
+/** The music fades out over about 1.5s on arrival at a thinking page, then pauses. */
+const MUSIC_OUT_MS = 1500 + 150;
+
+/**
+ * A thinking page: no music plays, the page's own effects fire; off, nothing fires; on again, still no music, and the
+ * effects fire again.
+ */
+async function checkQuietSwitch() {
+  expect(playing()).toHaveLength(0);
+  expect(music.playing).toBe(false);
+  const before = effectsFired();
+  tryEffects();
+  expect(effectsFired()).toBeGreaterThan(before);
+
+  pressSwitch();
+  expect(sound.isOn('effects')).toBe(false);
+  await wait(SOUND.toggleFade * 1000 + 150);
+  expect(playing()).toHaveLength(0);
+  const silent = effectsFired();
+  tryEffects();
+  expect(effectsFired()).toBe(silent);
+
+  pressSwitch();
+  expect(sound.isOn('effects')).toBe(true);
+  flushTweens();
+  expect(playing()).toHaveLength(0);
+  expect(music.playing).toBe(false);
+  const back = effectsFired();
+  tryEffects();
+  expect(effectsFired()).toBeGreaterThan(back);
+}
+
+/** Into the case through the story, so the music is playing before the thinking page. */
+async function fromStory(path: string) {
+  renderAt(`/case/${maryCeleste.id}`);
+  gesture();
+  expect(playing()).toHaveLength(1);
+  go(path);
+  expect(window.location.pathname).toBe(path);
+  // Out over about 1.5s on its own timer (no frame is flushed here), then paused.
+  await wait(MUSIC_OUT_MS);
+  // The samples are in: the loops of the place have begun.
+  await act(async () => undefined);
+}
+
 describe('the one switch, on every page', () => {
   test('the landing: the music button starts the app playlist; off silences everything; on brings it back', async () => {
     renderAt('/');
@@ -190,10 +243,20 @@ describe('the one switch, on every page', () => {
     await checkSwitch();
   });
 
-  test('the desk', async () => {
+  test('the desk: no music, the desk ambience alone', async () => {
+    await fromStory(`/case/${maryCeleste.id}/files`);
+    expect(playing()).toHaveLength(0);
+    expect(roomTonePlaying()).toBe(true);
+    await checkQuietSwitch();
+  });
+
+  test('the desk on a direct arrival: no music starts, the desk ambience plays', async () => {
     renderAt(`/case/${maryCeleste.id}/files`);
     gesture();
-    await checkSwitch();
+    await act(async () => undefined);
+    expect(playing()).toHaveLength(0);
+    expect(roomTonePlaying()).toBe(true);
+    await checkQuietSwitch();
   });
 
   test('the legends volume', async () => {
@@ -202,12 +265,11 @@ describe('the one switch, on every page', () => {
     await checkSwitch();
   });
 
-  test('the verdict', async () => {
+  test('the verdict: no music, its own sounds alone', async () => {
     seed(null);
-    renderAt(`/case/${maryCeleste.id}/verdict`);
-    gesture();
-    expect(window.location.pathname).toBe(`/case/${maryCeleste.id}/verdict`);
-    await checkSwitch();
+    await fromStory(`/case/${maryCeleste.id}/verdict`);
+    expect(playing()).toHaveLength(0);
+    await checkQuietSwitch();
   });
 
   test('the report: the same playlist at its calmer level (it has no track of its own)', async () => {
@@ -222,25 +284,68 @@ describe('the one switch, on every page', () => {
 });
 
 describe('one playlist across the app', () => {
-  test('the music carries on from page to page without restarting, one track at a time, and the switch reaches it on each', async () => {
+  test('the music carries on across the music pages without restarting, one track at a time, quiet on the thinking pages', async () => {
     seed('t-sinking');
     renderAt('/');
     gesture();
     pressSwitch();
     expect(playing()).toHaveLength(1);
     const first = playing()[0];
-    for (const path of [`/case/${maryCeleste.id}`, `/case/${maryCeleste.id}/files`, `/case/${maryCeleste.id}/legends`, `/case/${maryCeleste.id}/verdict`, `/case/${maryCeleste.id}/report`, '/credits', '/']) {
+    const elements = made.length;
+    const quiet = [`/case/${maryCeleste.id}/files`, `/case/${maryCeleste.id}/verdict`];
+    for (const path of [`/case/${maryCeleste.id}`, ...quiet, `/case/${maryCeleste.id}/legends`, `/case/${maryCeleste.id}/report`, '/credits', '/sources', '/']) {
       go(path);
-      flushTweens();
-      expect(playing(), path).toEqual([first]);
-      expect(music.playing, path).toBe(true);
+      if (quiet.includes(path)) {
+        await wait(MUSIC_OUT_MS);
+        expect(playing(), path).toEqual([]);
+        expect(music.playing, path).toBe(false);
+      } else {
+        flushTweens();
+        expect(playing(), path).toEqual([first]);
+        expect(music.playing, path).toBe(true);
+      }
     }
-    // The desk again, after all that: the switch still silences the music it did not start.
+    expect(made.length).toBe(elements);
+  });
+
+  test('from the desk to the legends, and to the report: the same track fades back in from where it paused', async () => {
+    seed('t-sinking');
+    await fromStory(`/case/${maryCeleste.id}/files`);
+    const first = made.find(element => APP_PLAYLIST.some(track => track.src === element.src))!;
+    expect(first.paused).toBe(true);
+    first.currentTime = 37.5;
+    const elements = made.length;
+
+    go(`/case/${maryCeleste.id}/legends`);
+    expect(playing()).toEqual([first]);
+    expect(first.currentTime).toBe(37.5);
+    expect(made.length).toBe(elements);
+    flushTweens();
+    expect(first.volume).toBeCloseTo(MUSIC_VOLUME * sound.musicScale(), 5);
+
     go(`/case/${maryCeleste.id}/files`);
+    await wait(MUSIC_OUT_MS);
+    expect(playing()).toEqual([]);
+    first.currentTime = 61;
+
+    go(`/case/${maryCeleste.id}/report`);
+    expect(playing()).toEqual([first]);
+    expect(first.currentTime).toBe(61);
+    expect(made.length).toBe(elements);
+    flushTweens();
+    expect(first.volume).toBeCloseTo(CALM_MUSIC_VOLUME * sound.musicScale(), 5);
+  });
+
+  test('with the sound off, leaving a thinking page fades nothing in', async () => {
+    await fromStory(`/case/${maryCeleste.id}/files`);
     pressSwitch();
     await wait(SOUND.toggleFade * 1000 + 150);
+    go(`/case/${maryCeleste.id}/legends`);
+    flushTweens();
     expect(playing()).toHaveLength(0);
+    expect(music.playing).toBe(false);
+    // On again in the legends: the same track comes back.
     pressSwitch();
-    expect(playing()).toEqual([first]);
+    expect(playing()).toHaveLength(1);
   });
 });

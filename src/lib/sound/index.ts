@@ -40,9 +40,9 @@ export function startMusic(player: AppMusic = music): () => void {
 }
 
 /**
- * A page that wants the music (the story once its hook has gone, the legends, the desk, the verdict, the report):
- * while `active`, it asks for it. Leaving the page does not stop it: the music carries on to the next page, and only
- * the switch silences it.
+ * A page that wants the music (the story once its hook has gone, the legends, the report): while `active`, it asks for
+ * it. Leaving the page does not stop it: the music carries on to the next page; only the switch silences it, and a
+ * thinking page holds it quiet (useQuietMusic).
  */
 export function useMusic(active = true, player: AppMusic = music): void {
   useEffect(() => {
@@ -50,6 +50,14 @@ export function useMusic(active = true, player: AppMusic = music): void {
       player.request();
     }
   }, [active, player]);
+}
+
+/**
+ * A thinking page (the desk, the verdict): while `active`, the music fades out and pauses; leaving for a music page,
+ * the same track fades back in from where it paused.
+ */
+export function useQuietMusic(active = true, player: AppMusic = music): void {
+  useEffect(() => (active ? player.quiet() : undefined), [active, player]);
 }
 
 /** The report: the same playlist at its calmer level while the page is open. */

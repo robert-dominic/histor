@@ -14,7 +14,7 @@ import { getCaseById } from '@/cases';
 import PortalProvider from '@/features/portals/PortalProvider';
 import { formatCaseYears } from '@/lib/case-years';
 import { emitStoryEvent } from '@/lib/story-events';
-import { useMusic } from '@/lib/sound';
+import { useMusic, useQuietMusic } from '@/lib/sound';
 import { continuePastGate, hasContinuedPastGate } from '@/lib/phone-gate';
 import { DESKTOP_QUERY, useMediaQuery } from '@/lib/use-media-query';
 import MaterialsScope from '@/app/MaterialsScope';
@@ -35,8 +35,12 @@ export default function CaseInvestigation() {
   useEffect(() => {
     emitStoryEvent({ type: 'place', place, ambience });
   }, [place, ambience]);
-  // The app's music plays on at the desk, the verdict and the report (and starts here on a direct arrival).
-  useMusic(theme !== undefined);
+  // The desk and the verdict are thinking pages: the app's music fades out and pauses there, and only their own sounds
+  // play. The report is a music page: the same track fades back in from where it paused (and starts here on a direct
+  // arrival). The quiet hold comes first, so a direct arrival at the desk never starts a track only to fade it.
+  const thinking = !/\/report\/?$/.test(pathname);
+  useQuietMusic(theme !== undefined && thinking);
+  useMusic(theme !== undefined && !thinking);
   useEffect(() => () => emitStoryEvent({ type: 'place', place: 'away' }), []);
 
   if (entry === undefined) {

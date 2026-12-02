@@ -32,7 +32,7 @@ The home page is a night gallery of six historical mysteries. The Mary Celeste i
 
 The landing opening docks the Histor wordmark while the first frame settles. A wheel gesture, swipe, key, or rail choice commits one exhibit move. The active frame opens an available case; a sealed frame raises its plaque. The hash follows the active case, and the page continues to the footer after the final exhibit.
 
-The landing music button starts the app's one playlist only after the reader presses it. That playlist then carries on through every page, including the story, the desk, the legends volume, the verdict, and the report. The button is the same master Sound switch as the case header's, so pressing it while music plays turns all sound off.
+The landing music button starts the app's one playlist only after the reader presses it. That playlist then carries on through the story, the legends volume, and the report. The desk and the verdict are quiet thinking pages: the music pauses there and resumes on the next music page. The button is the same master Sound switch as the case header's, so pressing it while music plays turns all sound off.
 
 ### 2. The hook
 

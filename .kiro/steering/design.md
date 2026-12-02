@@ -116,7 +116,7 @@ The result screen lets the reader sign, save, share, or copy the certificate lin
 
 ## Music and the one switch
 
-The app has one playlist for every page: the landing, the story, the desk, the legends volume, the verdict, the report, and the plain pages. It is shuffled, and it carries on across page changes without restarting. No case has its own music. The report plays the same playlist at its calmer level. The header Sound switch (the music button on the landing header) is the only control, and it silences music, effects, narration, and page turns everywhere. See `sound.md`.
+The app has one playlist for the music pages: the landing, the story, the legends volume, the report, and the plain pages. It is shuffled, and it carries on across page changes without restarting. The desk and the verdict are quiet: the music fades out and pauses there, and the same track fades back in on the next music page. No case has its own music. The report plays the same playlist at its calmer level. The header Sound switch (the music button on the landing header) is the only control, and it silences music, effects, narration, and page turns everywhere. See `sound.md`.
 
 ## Interaction and assets
 

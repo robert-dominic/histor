@@ -2,7 +2,7 @@
 // src/lib/sound/__tests__/playlist.test.ts
 // The one app playlist and its player: every track of the library, shuffled, a quiet bed fading in over about 3s and
 // out over 1.5s, crossfading between tracks; a stop always ends in a pause, even with no animation frame; and the app's
-// music, which follows the header's sound switch.
+// music, which follows the header's sound switch and goes quiet on the thinking pages (the desk, the verdict).
 import gsap from 'gsap';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { MUSIC_LIBRARY } from '@/lib/music-library';
@@ -267,6 +267,51 @@ describe('the app music follows the one switch', () => {
     release();
     gsap.getTweensOf(made[0]).forEach(each => each.progress(1));
     expect(made[0].volume).toBeCloseTo(MUSIC_VOLUME * engine.musicScale(), 5);
+    expect(made).toHaveLength(1);
+    disconnect();
+  });
+
+  test('a thinking page holds it quiet: out over 1.5s on its own timer, paused; let go, the same track fades in from where it paused', () => {
+    vi.useFakeTimers();
+    const { engine, music, disconnect } = setup();
+    engine.unlock();
+    music.request();
+    gsap.getTweensOf(made[0]).forEach(each => each.progress(1));
+    made[0].currentTime = 42;
+    const release = music.quiet();
+    expect(music.playing).toBe(false);
+    expect(gsap.getTweensOf(made[0])[0].duration()).toBe(1.5);
+    // No animation frame runs: the pause still comes, on the timer.
+    vi.advanceTimersByTime(1500 + 100);
+    expect(sounding()).toHaveLength(0);
+    // Asked for again on the thinking page: still quiet.
+    music.request();
+    expect(sounding()).toHaveLength(0);
+    release();
+    release();
+    expect(made).toHaveLength(1);
+    expect(sounding()).toEqual([made[0]]);
+    expect(made[0].currentTime).toBe(42);
+    expect(gsap.getTweensOf(made[0])[0].vars.volume).toBeCloseTo(MUSIC_VOLUME * engine.musicScale(), 5);
+    disconnect();
+  });
+
+  test('quiet and the switch: off while quiet, nothing fades in on leaving; on again, it plays only once no page holds it quiet', () => {
+    vi.useFakeTimers();
+    const { engine, music, disconnect } = setup();
+    engine.unlock();
+    music.request();
+    const release = music.quiet();
+    vi.advanceTimersByTime(1500 + 100);
+    engine.setOn('effects', false);
+    release();
+    expect(sounding()).toHaveLength(0);
+    expect(music.playing).toBe(false);
+    const again = music.quiet();
+    engine.setOn('effects', true);
+    expect(sounding()).toHaveLength(0);
+    again();
+    expect(sounding()).toEqual([made[0]]);
     expect(made).toHaveLength(1);
     disconnect();
   });
