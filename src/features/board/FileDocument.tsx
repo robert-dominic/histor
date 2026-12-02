@@ -1,6 +1,6 @@
 // src/features/board/FileDocument.tsx
 // The left page of the open file (the reader): one fixed sheet of old paper that never paginates: the file's number,
-// its title, its status stamp, "Could support" (the theories it points to), the pin (passed in as children), the
+// its title, its status stamp, the pin (passed in as children), the
 // sources' index card, and at its foot Back to the board and Next file (the footer). The related files are on the right page. The content lives on the right-hand sheets (ReaderPage.tsx). It starts as plain paper. When the stamp lands (OpenFile sets data-revealed on the
 // sheet), the paper becomes its status (effects.css):
 //   Record: crisp official paper, a letterhead in record ink, and an embossed seal beside the stamp.
@@ -8,6 +8,8 @@
 //   Legend: the paper yellows and turns faintly see-through, the ink fades to ghost ink (CSS), and
 //   "You almost believed this." is there at the foot.
 // Whatever follows (the question, the links) is passed in as children. Motion is applied from outside.
+// The file's "Could support" (the theories it points to) is never shown: the reader thinks for themselves. The data
+// stays, for the verdict and the report.
 
 import type { ReactNode, Ref } from 'react';
 import InnerCover from '@/features/board/InnerCover';
@@ -123,13 +125,6 @@ export default function FileDocument({ evidence, number, headingRef, revealed, s
             )}
           </div>
         </div>
-
-        <section data-file="could-support" aria-labelledby="file-could-support" className="mt-6">
-          <h3 id="file-could-support" className="font-voice text-xs tracking-[0.18em] text-record uppercase">
-            Could support
-          </h3>
-          <p className="mt-1.5 font-record text-[1.0625rem] leading-[1.6] lg:text-[1.125rem]">{evidence.couldSupport ?? evidence.reading.note}</p>
-        </section>
 
         {/* Legend: the app's word at the foot of the page, there once the stamp has landed. */}
         {evidence.status === 'legend' && (

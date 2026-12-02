@@ -70,7 +70,8 @@ describe('the reader: a folder with two pages', () => {
       // The left page never paginates: stamp, title, could support, the pin, related files, sources.
       expect(left.querySelector('[data-file="stamp"]')).not.toBeNull();
       expect(left.querySelector('#file-title')?.textContent).toBe(long.title);
-      expect(left.querySelector('[data-file="could-support"]')).not.toBeNull();
+      // No "Could support": the reader thinks for themselves.
+      expect(left.querySelector('[data-file="could-support"]')).toBeNull();
       expect(left.querySelector('#pin-question')).not.toBeNull();
       expect(left.querySelector('[data-file="index-card"]')).not.toBeNull();
       // The right page holds only the content.

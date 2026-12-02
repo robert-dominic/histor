@@ -474,13 +474,17 @@ describe('An opened file', () => {
     expect(saved().pins).toStrictEqual({ 'e-lifeboat': CASE.theories[CASE.theories.length - 1].id });
   });
 
-  test('a file reads as a book: the left page has its tag, title, "Could support" and related files; the right page its content', () => {
+  test('a file reads as a book: the left page has its tag and title, and no "Could support" (the reader thinks for themselves); the right page its content', () => {
     renderAt(`${BASE}/files/e-sword`);
     const sword = evidence('e-sword');
     const left = document.querySelector<HTMLElement>('[data-page-side="left"]')!;
     expect(within(left).getByRole('heading', { name: sword.title })).toBeDefined();
     expect(left.querySelector('[data-stamp="disputed"]')?.textContent).toBe(STATUS_LABEL.disputed);
-    expect(within(left).getByRole('region', { name: 'Could support' }).textContent).toContain(sword.couldSupport!);
+    expect(within(left).queryByRole('region', { name: 'Could support' })).toBeNull();
+    expect(document.body.textContent).not.toContain('Could support');
+    expect(document.body.textContent).not.toContain(sword.couldSupport!);
+    // The data stays: the verdict and the report still read it.
+    expect(sword.reading.supports.length).toBeGreaterThan(0);
     const right = document.querySelector<HTMLElement>('[data-page-side="right"]')!;
     expect(right.querySelector('[data-file="related"]')).not.toBeNull();
     for (const heading of ['What it is', 'Who said it, and when', 'How solid it is']) {

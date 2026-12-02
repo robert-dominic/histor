@@ -1,6 +1,6 @@
 // src/features/board/OpenFile.tsx
 // One case file, open over the desk: the reader. An open old folder holding two fixed pages of old paper. The left
-// page is always the same and never paginates: the stamp, the file's number and title, "Could support", the Pin
+// page is always the same and never paginates: the stamp, the file's number and title, the Pin
 // button and its menu, the related files and the sources' index card. The right page holds only the content (What it
 // is, Who said it and when, How solid it is). What does not fit goes on more sheets, stacked like a small pile of
 // papers with the edges of the sheets underneath just showing. "Next" lifts the top sheet up and a little to the
@@ -784,7 +784,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
     finishPin(choice);
   };
 
-  /** The pin question, on the left page, under "Could support". */
+  /** The pin question, on the left page, under the stamp. */
   const pinSection = (
     <section
       aria-labelledby="pin-question"
