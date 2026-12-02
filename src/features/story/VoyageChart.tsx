@@ -2,7 +2,7 @@
 // The case's chart, drawn in code from its `voyage` data. Either the voyage on an old sea chart (run C, 6): aged paper underneath (paper-old), the coasts and land in
 // brown ink with a hand-drawn wobble, a compass rose, the route as a dotted ink line, and handwritten labels. Labels
 // never overlap (each stands off its point on a thin leader line when it must), only the active point's is at full
-// size, and a crowded area (the case's `inset`, for the Mary Celeste the Azores) is magnified in a small box of its
+// size, and a crowded area (the case's `inset`) is magnified in a small box of its
 // own with its own labels. Or (`style: 'streets'`) an old street map in the same hand: the same aged paper and brown
 // ink, the built-up blocks hatched, the streets drawn as double ink lines with their names written along them, and the
 // case's points marked one by one as the story reaches them (a filled dot, or a cross for a trace), each named with a

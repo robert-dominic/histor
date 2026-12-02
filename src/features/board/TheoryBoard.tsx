@@ -26,7 +26,7 @@ export interface DeskSlips {
 interface TheoryBoardProps {
   caseData: Case;
   layout: DeskLayout;
-  /** e.g. "/case/mary-celeste/files". */
+  /** e.g. "/case/<case-id>/files". */
   filesHref: string;
   slips: DeskSlips;
   /** The one-screen desk: the board fills the row it is given, and the files pinned to a theory lie in a tidy pile

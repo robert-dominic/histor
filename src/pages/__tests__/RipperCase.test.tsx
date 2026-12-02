@@ -78,6 +78,13 @@ describe('Jack the Ripper, on the case page', () => {
     expect(steps).toHaveLength(jackTheRipper.story[4].body.length);
   });
 
+  test('the question screen: "So who was Jack the Ripper?"', () => {
+    renderCase();
+    enterCase();
+    const question = document.querySelector('[data-story="question-screen"]')!;
+    expect(question.textContent).toContain('So who was Jack the Ripper?');
+  });
+
   test('a later picture must start at a step of its chapter, after the one before', () => {
     const [first, ...rest] = jackTheRipper.story;
     const broken = { ...jackTheRipper, story: [{ ...first, laterImages: [{ fromStep: 9, image: first.image! }] }, ...rest] };

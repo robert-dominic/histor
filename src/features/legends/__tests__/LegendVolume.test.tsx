@@ -12,6 +12,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import gsap from 'gsap';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import maryCeleste from '@/cases/mary-celeste/case';
+import jackTheRipper from '@/cases/jack-the-ripper/case';
 import LegendVolume from '@/features/legends/LegendVolume';
 import { VOLUME_FRAME } from '@/lib/legend-volume';
 import { MOTION } from '@/lib/motion';
@@ -437,4 +438,20 @@ test('a case without legends returns to its case', () => {
     </MemoryRouter>
   );
   expect(screen.getByTestId('where').textContent).toBe('/case/no-legends');
+});
+
+describe('the Ripper\'s volume', () => {
+  test('"The Legends of Jack the Ripper": its title page and its seven legends in the contents', () => {
+    renderVolume({ at: `/case/${jackTheRipper.id}/legends` });
+    const [titlePage, contents] = shownLeaves();
+    expect(titlePage.textContent).toContain('The Legends of Jack the Ripper');
+    expect(titlePage.textContent).not.toContain('Mary Celeste');
+    for (const legend of jackTheRipper.legends!.slice(0, 3)) {
+      expect(contents.textContent).toContain(legend.title);
+    }
+    expect(jackTheRipper.legends).toHaveLength(7);
+    for (const legend of jackTheRipper.legends!) {
+      expect(entryFor(legend.title), legend.id).toBeDefined();
+    }
+  });
 });

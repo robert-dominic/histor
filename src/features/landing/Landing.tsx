@@ -4,7 +4,7 @@
 // Then one full-screen section per case, each a frame. On a laptop at full motion the cases are a sticky stage on a
 // tall track, moved by free, silky scrolling (landing-stage.ts), and after the last the page scrolls on into the
 // footer; on a phone, or under reduced motion, the same sections are a plain stack. The address carries the case
-// (/#mary-celeste).
+// (/#<case-id>).
 import {
   useCallback,
   useEffect,
