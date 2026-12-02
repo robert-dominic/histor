@@ -228,12 +228,10 @@ async function fromStory(path: string) {
 }
 
 describe('the one switch, on every page', () => {
-  test('the landing: the music button starts the app playlist; off silences everything; on brings it back', async () => {
+  test('the landing: the first gesture starts the app playlist; off silences everything; on brings it back', async () => {
     renderAt('/');
-    gesture();
-    // The landing never starts the music by itself.
     expect(playing()).toHaveLength(0);
-    pressSwitch();
+    gesture();
     await checkSwitch();
   });
 
@@ -288,7 +286,6 @@ describe('one playlist across the app', () => {
     seed('t-sinking');
     renderAt('/');
     gesture();
-    pressSwitch();
     expect(playing()).toHaveLength(1);
     const first = playing()[0];
     const elements = made.length;

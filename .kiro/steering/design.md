@@ -40,7 +40,7 @@ The landing is a night gallery in `src/features/landing`.
 - Frames use the landing textures, paper mounts, torn edges, tape, and a stable per-case variation. The active frame is the only frame that opens or raises a sealed plaque.
 - The opening docks the cream wordmark into the header while a blurred detail of the first picture settles into its frame. The words arrive after the frame.
 - The stage commits one case move per gesture, key press, or rail selection. The current case is reflected in the hash. Reduced motion presents the exhibits as a stack with fades.
-- The header wordmark returns to the first exhibit. The landing music button is the landing's face of the one Sound switch. Pressed while silent, it turns sound on and starts the app playlist (`APP_PLAYLIST` in `src/lib/sound/app-music.ts`, shuffled, at `MUSIC_VOLUME`). Pressed while music plays, it turns all sound off. The landing never starts music by itself, but music already playing carries on. The plain header on `/credits` and `/sources` has the same button.
+- The header wordmark returns to the first exhibit. The landing music button is the landing's face of the one Sound switch. Pressed while silent, it turns sound on and starts the app playlist (`APP_PLAYLIST` in `src/lib/sound/app-music.ts`, shuffled, at `MUSIC_VOLUME`). Pressed while music plays, it turns all sound off. The landing is a music page: the first gesture anywhere on it (a frame included) starts the playlist, and music already playing carries on. The plain header on `/credits` and `/sources` has the same button.
 - The footer is shared by the landing, credits, and sources pages. It contains the animated HISTOR wordmark, archive links, and about links.
 
 ## The entry gate and hook

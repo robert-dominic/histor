@@ -2,7 +2,8 @@
 // The landing header's music button: the landing's face of the one sound switch. It shows whether the app's music
 // (src/lib/sound/app-music.ts) is playing, and says what in its tooltip. Pressed while the music plays, it turns the
 // sound off, everything with it; pressed while it is silent, it turns the sound on, starts it, and asks for the music.
-// The music is the app's, so it carries on from the page before and to the next one.
+// The music is the app's, so it carries on from the page before and to the next one. The button unlocks the sound
+// with its own press (data-sound-unlock="own" in LandingHeader), so a first press starts the music, never stops it.
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import gsap from 'gsap';
 import { RING } from '@/features/landing/music-ring';

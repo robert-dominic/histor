@@ -5,8 +5,11 @@ import { Link } from 'react-router-dom';
 import SiteFooter from '@/components/SiteFooter';
 import LandingHeader from '@/features/landing/LandingHeader';
 import { registry } from '@/cases';
+import { useMusic } from '@/lib/sound';
 
 export default function Sources() {
+  // A music page: the app's music starts with the first gesture, or carries on.
+  useMusic();
   const cases = registry.flatMap(entry => (entry.sealed || entry.data === undefined ? [] : [entry.data]));
   return (
     <>

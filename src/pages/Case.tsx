@@ -80,9 +80,10 @@ export default function Case() {
   const showHook = !loading && caseData !== undefined && !skipEntry && start !== null && hookOf !== 'gone';
   /** "Play the story": the page scrolls by itself once the hook has gone. */
   const autoplay = start?.mode === 'play' && hookOf === 'gone' ? { token: start.token } : null;
-  // The app's music fades in once the hook has gone, if it is not playing already (it carries on from the page before;
-  // the header's sound switch silences it with everything else).
-  useMusic(caseData !== undefined && hookOf === 'gone');
+  // A music page: the app's music starts once the reader has chosen a mode (either one; the choice is the gesture that
+  // unlocks the sound), or at once on a reload, which skips the choice and starts with the first gesture. Already
+  // playing, it carries on from the page before; the header's sound switch silences it with everything else.
+  useMusic(caseData !== undefined && (start !== null || skipEntry));
 
   // The hook is always the first screen, on every visit and from every path. The page always opens at its top, with
   // the browser's own scroll restoration off while it is here.

@@ -51,6 +51,7 @@ export default function LandingHeader({ onHome, markRef, docked, plain = false }
       >
         <IconButton
           data-landing="music"
+          data-sound-unlock="own"
           label="Sound"
           tip={music.tip}
           aria-pressed={music.playing}

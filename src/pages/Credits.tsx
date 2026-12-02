@@ -7,6 +7,7 @@ import SiteFooter from '@/components/SiteFooter';
 import LandingHeader from '@/features/landing/LandingHeader';
 import { registry } from '@/cases';
 import { APP_CREDITS, caseCredits, type CreditLine } from '@/lib/credits';
+import { useMusic } from '@/lib/sound';
 
 function Lines({ heading, lines }: { heading: string; lines: CreditLine[] }) {
   if (lines.length === 0) {
@@ -29,6 +30,8 @@ function Lines({ heading, lines }: { heading: string; lines: CreditLine[] }) {
 
 export default function Credits() {
   const { hash } = useLocation();
+  // A music page: the app's music starts with the first gesture, or carries on.
+  useMusic();
   // To a case's credits when the link names one.
   useEffect(() => {
     if (hash !== '') {

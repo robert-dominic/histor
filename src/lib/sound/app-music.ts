@@ -3,10 +3,10 @@
 // to the sound system, not to a page, so it carries on across page changes without restarting, and there is never a
 // second player to overlap it. No case has music of its own.
 // It plays while four things hold: the header's sound switch is on, the sound has started (a gesture unlocked it), the
-// reader has asked for music (the landing's music button, or arriving in the story once its hook has gone, the legends
-// or the report), and no thinking page holds it quiet. The landing page and the plain pages never ask by themselves;
-// they only keep it playing. The desk and the verdict are the thinking pages: there it fades out over about 1.5s and
-// pauses where it is, and back on a music page the same track fades in from there. Off at the switch, it fades out
+// reader has asked for music (every music page asks: the landing, /credits, /sources, the story once a mode is chosen,
+// the legends, the report), and no thinking page holds it quiet. So it starts on the first gesture, or when the switch
+// is turned on, if no track has started yet. The desk and the verdict are the thinking pages: there it fades out over
+// about 1.5s and pauses where it is, and back on a music page the same track fades in from there. Off at the switch, it fades out
 // quickly and pauses; on again, it comes back at the master level (unless a thinking page holds it quiet).
 // It dips under the narrator's voice, and the report asks for a calmer level while it is open.
 import type { SoundEngine } from '@/lib/sound/engine';

@@ -40,8 +40,8 @@ export function startMusic(player: AppMusic = music): () => void {
 }
 
 /**
- * A page that wants the music (the story once its hook has gone, the legends, the report): while `active`, it asks for
- * it. Leaving the page does not stop it: the music carries on to the next page; only the switch silences it, and a
+ * A music page (the landing, /credits, /sources, the story once a mode is chosen, the legends, the report): while
+ * `active`, it asks for the music, which then starts with the first gesture or the switch turned on. Leaving the page does not stop it: the music carries on to the next page; only the switch silences it, and a
  * thinking page holds it quiet (useQuietMusic).
  */
 export function useMusic(active = true, player: AppMusic = music): void {
@@ -166,6 +166,11 @@ export function startSound(engine: SoundEngine = sound): () => void {
   // player's own choice does (the header's toggle, or the play modal's switch).
   const gesture = (event: Event) => {
     if (typeof window.matchMedia === 'function' && window.matchMedia(MOTION_QUERIES.reduced).matches) {
+      return;
+    }
+    // A control that starts the sound itself (the landing's music button): its own press decides. Unlocked here, the
+    // music would start on its pointerdown and its click would then read "playing" and turn everything off.
+    if (event.target instanceof Element && event.target.closest('[data-sound-unlock="own"]') !== null) {
       return;
     }
     const locked = engine.enabled && !engine.running;
