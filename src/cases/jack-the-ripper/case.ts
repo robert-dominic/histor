@@ -12,6 +12,10 @@ import goulstonWritingImage from './assets/images/s-goulston-writing.webp';
 import macnaghtenMemoImage from './assets/images/s-macnaghten-memo.webp';
 import streetLifeImage from './assets/images/s-street-life.webp';
 import vigilanceImage from './assets/images/s-vigilance.webp';
+import refDruittImage from './assets/images/ref-druitt.webp';
+import refMacnaghtenImage from './assets/images/ref-macnaghten.webp';
+import refSickertImage from './assets/images/ref-sickert.webp';
+import refWarrenImage from './assets/images/ref-warren.webp';
 
 /**
  * The pictures (credits: ~/histor-media/cases/jack-the-ripper/images/credits.txt; imported by scripts/case-images.mjs).
@@ -108,8 +112,8 @@ export const jackTheRipper: Case = {
       laterImages: [{ fromStep: 1, image: IMAGES.streetLife }],
       emphasis: ['more famous than any of them'],
       body: [
-        "In 1888, Whitechapel was one of the poorest corners of London.\nThousands of people crowded into its narrow streets.\nA bed in a lodging house cost a few pennies a night.\nThose who couldn't pay slept in doorways, stairwells and yards.",
-        'Five of them were women whose lives had fallen apart:\n**Mary Ann "Polly" Nichols**, 43, a mother of five, separated from her husband.\n**Annie Chapman**, 47, once married to a coachman, until drink cost her her family.\n**Elizabeth Stride**, 44, born in Sweden, who came to London as a young woman.\n**Catherine Eddowes**, 46, a mother of three.\n**Mary Jane Kelly**, about 25, whose past is still a mystery.',
+        "In 1888, {{ref:whitechapel|Whitechapel}} was one of the poorest corners of London.\nThousands of people crowded into its narrow streets.\nA bed in a {{ref:lodging-house|lodging house}} cost a few pennies a night.\nThose who couldn't pay slept in doorways, stairwells and yards.",
+        'Five of them were women whose lives had fallen apart:\n**{{ref:polly-nichols|Mary Ann "Polly" Nichols}}**, 43, a mother of five, separated from her husband.\n**{{ref:annie-chapman|Annie Chapman}}**, 47, once married to a coachman, until drink cost her her family.\n**{{ref:elizabeth-stride|Elizabeth Stride}}**, 44, born in Sweden, who came to London as a young woman.\n**{{ref:catherine-eddowes|Catherine Eddowes}}**, 46, a mother of three.\n**{{ref:mary-jane-kelly|Mary Jane Kelly}}**, about 25, whose past is still a mystery.',
         'They never met.\nBy the end of that autumn, all five would be dead.',
         'And the man who killed them would become more famous than any of them.',
       ],
@@ -121,8 +125,8 @@ export const jackTheRipper: Case = {
       image: IMAGES.vigilance,
       emphasis: ['Then one of them received a letter.'],
       body: [
-        "On 31 August 1888, Polly Nichols was found dead in a street called Buck's Row.\nA week later, on 8 September, Annie Chapman was found in a backyard on Hanbury Street.",
-        'The police had no suspect.\nWhitechapel was terrified.\nLocal businessmen formed a vigilance committee to patrol the streets themselves.\nIts chairman was a builder named George Lusk.',
+        "On 31 August 1888, Polly Nichols was found dead in a street called {{ref:bucks-row|Buck's Row}}.\nA week later, on 8 September, Annie Chapman was found in a backyard on {{ref:hanbury-street|Hanbury Street}}.",
+        'The police had no suspect.\nWhitechapel was terrified.\nLocal businessmen formed a {{ref:vigilance-committee|vigilance committee}} to patrol the streets themselves.\nIts chairman was a builder named {{ref:george-lusk|George Lusk}}.',
         'Newspapers sold out every edition.\nThen one of them received a letter.',
       ],
     },
@@ -134,9 +138,9 @@ export const jackTheRipper: Case = {
       laterImages: [{ fromStep: 2, image: IMAGES.fromHell }],
       emphasis: ['Jack the Ripper.'],
       body: [
-        'On 27 September, a news agency in London received a letter written in red ink.\nIt was addressed "Dear Boss", and its writer claimed to be the killer.\nIt was signed with a name no one had heard before: Jack the Ripper.',
-        'Three nights later, two more women were killed, less than an hour apart.\nElizabeth Stride, in a yard off Berner Street.\nCatherine Eddowes, in Mitre Square.',
-        'Two weeks after that, George Lusk received a small parcel.\nInside was a letter that began "From hell".\nAnd half of a human kidney.',
+        'On 27 September, a news agency in London received a letter written in red ink.\nIt was addressed "{{ref:dear-boss|Dear Boss}}", and its writer claimed to be the killer.\nIt was signed with a name no one had heard before: Jack the Ripper.',
+        'Three nights later, two more women were killed, less than an hour apart.\nElizabeth Stride, in a yard off {{ref:berner-street|Berner Street}}.\nCatherine Eddowes, in {{ref:mitre-square|Mitre Square}}.',
+        'Two weeks after that, George Lusk received a small parcel.\nInside was a letter that began "{{ref:from-hell|From hell}}".\nAnd half of a human kidney.',
       ],
     },
     {
@@ -146,7 +150,7 @@ export const jackTheRipper: Case = {
       image: IMAGES.goulstonWriting,
       emphasis: ['And who was he?'],
       body: [
-        'On 9 November, Mary Jane Kelly was killed in her own room, the only one of the five killed indoors.\nAfter that, the killings stopped.',
+        'On 9 November, Mary Jane Kelly was killed in {{ref:dorset-street|her own room}}, the only one of the five killed indoors.\nAfter that, the killings stopped.',
         'The police went from house to house.\nThey handed out eighty thousand leaflets.\nThey investigated three hundred people and held eighty.\nNo one was ever charged.',
         'But the bigger questions remain.',
         'Were the letters really from the killer, or from someone selling a story?',
@@ -165,8 +169,8 @@ export const jackTheRipper: Case = {
       body: [
         'In 1892, the police closed the file. The legend never closed at all.',
         'Years later, senior detectives said they believed the "Dear Boss" letter had been written by a journalist, to sell newspapers.\nIf so, the most famous name in crime was invented by the press.',
-        "Since then, people have accused almost everyone:\na doctor, a barber, a painter, a poet, even a member of the royal family.\nIn 2014, a businessman claimed a shawl's DNA had finally solved the case.\nScientists are still arguing about it.",
-        "Meanwhile, the five women were remembered with a single word: prostitutes.\nIn 2019, the historian Hallie Rubenhold argued that there's no evidence three of them ever were.\nOther researchers disagree, and the argument goes on.\nWhat no one disputes is that they were poor, often homeless, and alone in the streets at night.",
+        "Since then, people have accused almost everyone:\n{{ref:francis-tumblety|a doctor}}, {{ref:aaron-kosminski|a barber}}, {{ref:walter-sickert|a painter}}, a poet, even {{ref:albert-victor|a member of the royal family}}.\nIn 2014, a businessman claimed {{ref:shawl|a shawl's DNA}} had finally solved the case.\nScientists are still arguing about it.",
+        "Meanwhile, the five women were remembered with a single word: prostitutes.\nIn 2019, the historian {{ref:hallie-rubenhold|Hallie Rubenhold}} argued that there's no evidence three of them ever were.\nOther researchers disagree, and the argument goes on.\nWhat no one disputes is that they were poor, often homeless, and alone in the streets at night.",
         'For more than 130 years, people have asked who he was.',
         'Very few asked who they were.',
       ],
@@ -255,7 +259,95 @@ export const jackTheRipper: Case = {
     { id: 'src-paperspast', kind: 'secondary', title: 'The Press, 20 June 1978', url: 'https://paperspast.natlib.govt.nz/newspapers/CHP19780620.2.64.16', citation: 'The Press (Christchurch), 20 June 1978, via Papers Past: Joseph Gorman tells the Sunday Times the royal story was a hoax' },
   ],
 
-  references: [],
+  // The portals: short and factual, consistent with files.md. Portraits only where a real one exists; none is known
+  // for Aaron Kosminski, and the five women are named, not pictured.
+  references: [
+    // The five women
+    { id: 'polly-nichols', kind: 'person', label: 'Mary Ann "Polly" Nichols', sources: ['src-wiki-whitechapel', 'src-wiki-the-five'],
+      profile: ['Mary Ann "Polly" Nichols, 43, a mother of five, separated from her husband.', "She was found dead in Buck's Row, Whitechapel, on 31 August 1888."] },
+    { id: 'annie-chapman', kind: 'person', label: 'Annie Chapman', sources: ['src-wiki-whitechapel', 'src-wiki-the-five'],
+      profile: ['Annie Chapman, 47. She was once married to a coachman, until drink cost her her family.', 'She was found in a backyard on Hanbury Street on 8 September 1888.'] },
+    { id: 'elizabeth-stride', kind: 'person', label: 'Elizabeth Stride', sources: ['src-wiki-stride', 'src-wiki-the-five'],
+      profile: ['Elizabeth Stride, 44, born in Sweden. She came to London as a young woman.', 'She was killed in a yard off Berner Street in the early hours of 30 September 1888.'] },
+    { id: 'catherine-eddowes', kind: 'person', label: 'Catherine Eddowes', sources: ['src-wiki-eddowes', 'src-wiki-the-five'],
+      profile: ['Catherine Eddowes, 46, a mother of three.', 'She was killed in Mitre Square, inside the City of London, less than an hour after Elizabeth Stride, on 30 September 1888.'] },
+    { id: 'mary-jane-kelly', kind: 'person', label: 'Mary Jane Kelly', sources: ['src-wiki-whitechapel', 'src-wiki-the-five'],
+      profile: ['Mary Jane Kelly, about 25. Her past is still a mystery.', "She was killed in her own room in Miller's Court, off Dorset Street, on 9 November 1888: the only one of the five killed indoors."] },
+    // The people around the case
+    { id: 'george-lusk', kind: 'person', label: 'George Lusk', sources: ['src-wiki-lusk', 'src-wiki-from-hell'],
+      profile: ['A builder, and the chairman of the vigilance committee that local businessmen formed in September 1888.', 'On 16 October he received a small box holding the "From hell" letter.'] },
+    { id: 'charles-warren', kind: 'person', label: 'Sir Charles Warren', sources: ['src-wiki-warren', 'src-wiki-graffito'],
+      image: {
+        src: refWarrenImage,
+        alt: 'Engraved portrait of a man with a heavy moustache and side-whiskers, in a uniform with a star on his chest.',
+        credit: 'Engraved portrait of Sir Charles Warren, The Graphic, 3 September 1887. Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Sir_Charles_Warren_(engraved_portrait).png',
+        isIllustration: false,
+      },
+      profile: ['Commissioner of the Metropolitan Police in 1888.', 'He ordered the chalked line in Goulston Street rubbed out before dawn, before it could be photographed, fearing riots against the Jewish families who lived there.'] },
+    { id: 'melville-macnaghten', kind: 'person', label: 'Sir Melville Macnaghten', sources: ['src-wiki-macnaghten', 'src-casebook-memo'],
+      image: {
+        src: refMacnaghtenImage,
+        alt: 'Old photograph of a seated man with a moustache, in an embroidered court uniform with medals, a sword across his knees.',
+        credit: 'Sir Melville Macnaghten (1853–1921). Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Sir_Melville_Leslie_Macnaghten_(1853-1921).jpg',
+        isIllustration: false,
+      },
+      profile: ['A senior detective at Scotland Yard.', 'In a private note of February 1894 he listed three men he thought more likely than the one a newspaper had named: Druitt, Kosminski and Ostrog. He did not say any of them did it, and he got basic facts about Druitt wrong.'] },
+    { id: 'montague-druitt', kind: 'person', label: 'Montague Druitt', sources: ['src-wiki-druitt', 'src-jtr-org-druitt'],
+      image: {
+        src: refDruittImage,
+        alt: 'Faded old photograph of a young man with a small moustache and neatly parted hair, in a jacket and tie.',
+        credit: 'Montague John Druitt, c. 1875–76. Photograph by William Savage. Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Druitt2.jpg',
+        isIllustration: false,
+      },
+      profile: ['A 31-year-old barrister and part-time schoolmaster.', 'He disappeared in early December 1888, and his body was found in the Thames at Chiswick on 31 December. The inquest found that he had taken his own life. The timing made him a suspect; where he was on 1 September, and where he lived, argue against it.'] },
+    { id: 'aaron-kosminski', kind: 'person', label: 'Aaron Kosminski', sources: ['src-wiki-kosminski', 'src-wiki-swanson'],
+      profile: ['A Polish-born barber in Whitechapel, committed to an asylum in 1891. He lived until 1919.', 'Senior police named a "Kosminski" in private, on evidence never made public. Whether they meant him is disputed.', 'No photograph or portrait of him is known.'] },
+    { id: 'walter-sickert', kind: 'person', label: 'Walter Sickert', sources: ['src-wiki-sickert', 'src-spectator'],
+      image: {
+        src: refSickertImage,
+        alt: 'Old black-and-white photograph of a young man with tousled hair, in a dark jacket and a cravat.',
+        credit: 'Walter Sickert, 1884. Unknown photographer. Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Walter_Sickert_1884.jpg',
+        isIllustration: false,
+      },
+      profile: ['A painter, living in London in 1888.', 'Modern writers have accused him, leaning on the letters. Family letters place him in France for much of September 1888.'] },
+    { id: 'francis-tumblety', kind: 'person', label: 'Francis Tumblety', sources: ['src-wiki-tumblety', 'src-casebook-littlechild', 'src-jtr-org-tumblety'],
+      profile: ['An American quack doctor.', 'In a private letter of 1913, a retired chief inspector, John Littlechild, named him "a very likely" suspect among those the police had considered, while noting that he was not known to be violent.'] },
+    { id: 'albert-victor', kind: 'person', label: 'Prince Albert Victor', sources: ['src-wiki-final-solution', 'src-paperspast'],
+      profile: ["Queen Victoria's grandson, second in line to the throne in 1888.", 'A book of 1976 claimed the killings were ordered to hide his secret marriage. Its main source told the Sunday Times in 1978 that he had made it all up.'] },
+    { id: 'hallie-rubenhold', kind: 'person', label: 'Hallie Rubenhold', sources: ['src-wiki-the-five', 'src-history-today'],
+      profile: ['A historian. Her book The Five (2019) tells the lives of the five women.', 'She argued that there is no evidence three of them ever sold sex. Other researchers disagree.'] },
+    // The places
+    { id: 'whitechapel', kind: 'place', label: 'Whitechapel', sources: ['src-wiki-whitechapel'],
+      profile: ["A district of London's East End, just outside the City.", 'In 1888 it was one of the poorest corners of the capital, its narrow streets crowded with cheap lodging houses.'] },
+    { id: 'bucks-row', kind: 'place', label: "Buck's Row", sources: ['src-wiki-whitechapel'],
+      profile: ['A narrow street in Whitechapel, behind Whitechapel Road.', 'Polly Nichols was found there on 31 August 1888.'] },
+    { id: 'hanbury-street', kind: 'place', label: 'Hanbury Street', sources: ['src-wiki-whitechapel'],
+      profile: ['A street in Spitalfields, just north of Whitechapel.', 'Annie Chapman was found in a backyard there on 8 September 1888.'] },
+    { id: 'berner-street', kind: 'place', label: 'Berner Street', sources: ['src-wiki-stride', 'src-wiki-schwartz'],
+      profile: ['A street running south from Commercial Road.', 'Elizabeth Stride was killed in a yard off it in the early hours of 30 September 1888.'] },
+    { id: 'mitre-square', kind: 'place', label: 'Mitre Square', sources: ['src-wiki-eddowes'],
+      profile: ['A small square inside the City of London, which had its own police force.', 'Catherine Eddowes was killed there on 30 September 1888, so two forces were now hunting one man.'] },
+    { id: 'dorset-street', kind: 'place', label: 'Dorset Street', sources: ['src-wiki-whitechapel'],
+      profile: ['A short street in Spitalfields, lined with lodging houses.', "Mary Jane Kelly lived in a room in Miller's Court, off it, and was killed there on 9 November 1888."] },
+    { id: 'goulston-street', kind: 'place', label: 'Goulston Street', sources: ['src-wiki-graffito'],
+      profile: ['A street back towards Whitechapel from Mitre Square.', "A piece of Catherine Eddowes's apron was found in a doorway there on 30 September 1888, under a line written in chalk."] },
+    // The terms
+    { id: 'lodging-house', kind: 'term', label: 'lodging house', sources: ['src-wiki-whitechapel'],
+      profile: ['A house that let beds by the night, for a few pennies each, in shared rooms.', "Those who couldn't pay slept in doorways, stairwells and yards."] },
+    { id: 'vigilance-committee', kind: 'term', label: 'vigilance committee', sources: ['src-wiki-lusk'],
+      profile: ['A group of local men who patrolled the streets themselves.', 'In Whitechapel, businessmen formed one in September 1888, with the builder George Lusk as its chairman.'] },
+    { id: 'dear-boss', kind: 'term', label: '"Dear Boss"', sources: ['src-wiki-dear-boss', 'src-national-archives'],
+      profile: ['A letter in red ink, dated 25 September 1888, that reached the Central News Agency on 27 September. It was the first to be signed "Jack the Ripper".', 'Senior police later said they believed a journalist wrote it.'] },
+    { id: 'from-hell', kind: 'term', label: '"From hell"', sources: ['src-wiki-from-hell', 'src-wiki-lusk'],
+      profile: ['The letter George Lusk received in a small box on 16 October 1888. It began "From hell".', 'Whether it came from the killer is far less certain.'] },
+    { id: 'shawl', kind: 'term', label: 'the shawl', sources: ['src-livescience', 'src-txst', 'src-smithsonian-shawl'],
+      profile: [
+        'A family story says a policeman took a silk shawl from beside Catherine Eddowes in 1888.',
+        'It was sold at auction in 2007.',
+        'Two stains on it were compared with living people: one with a relative of Catherine Eddowes, the other with a relative of Aaron Kosminski. Both seemed to match.',
+        "But that type of DNA is shared by many people in the same family line, so it can't point to one man.",
+      ] },
+  ],
 
   historiansSummary: [
     'No one knows who killed the five women. No one was ever charged.',

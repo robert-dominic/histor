@@ -60,5 +60,27 @@ export const LEGENDS: { id: string; sources: NonEmptyArray<string> }[] = [
   { id: 'l-shawl', sources: ['src-livescience', 'src-txst'] },
 ];
 
-/** Names in the files that open a portal (filled in with the portals). */
-export const FILE_LINKS: [string, string][] = [];
+/** Names in the files that open a portal: the first time each appears in a section of a file. */
+export const FILE_LINKS: [string, string][] = [
+  ['Whitechapel', 'whitechapel'],
+  ['lodging houses', 'lodging-house'],
+  ['Annie Chapman', 'annie-chapman'],
+  ['Elizabeth Stride', 'elizabeth-stride'],
+  ['Catherine Eddowes', 'catherine-eddowes'],
+  ['Mary Jane Kelly', 'mary-jane-kelly'],
+  ['Berner Street', 'berner-street'],
+  ['Mitre Square', 'mitre-square'],
+  ['Goulston Street', 'goulston-street'],
+  ['Dorset Street', 'dorset-street'],
+  ['George Lusk', 'george-lusk'],
+  ['vigilance committee', 'vigilance-committee'],
+  ['Sir Charles Warren', 'charles-warren'],
+  ['Sir Melville Macnaghten', 'melville-macnaghten'],
+  ['Montague Druitt', 'montague-druitt'],
+  ['Aaron Kosminski', 'aaron-kosminski'],
+  ['Walter Sickert', 'walter-sickert'],
+  ['Francis Tumblety', 'francis-tumblety'],
+  ['Hallie Rubenhold', 'hallie-rubenhold'],
+  ['Dear Boss', 'dear-boss'],
+  ['From hell', 'from-hell'],
+];
