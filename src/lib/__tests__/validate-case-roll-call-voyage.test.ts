@@ -150,7 +150,7 @@ describe('validateCase: voyage', () => {
 
   test('reports an unknown kind, and an unreached flag that is not a boolean', () => {
     expect(validateCase(withPoints([point({ kind: 'harbour' as VoyagePoint['kind'] })]))).toEqual([
-      'Field voyage.points[0].kind: Must be one of: start, last-written, found, taken-to, never-reached',
+      'Field voyage.points[0].kind: Must be one of: start, last-written, found, taken-to, never-reached, killed, trace',
     ]);
     expect(validateCase(withPoints([point({ unreached: 'yes' as unknown as boolean })]))).toEqual([
       'Field voyage.points[0].unreached: Must be a boolean',
@@ -164,7 +164,7 @@ describe('validateCase: voyage', () => {
       'Field voyage.points[0].lat: Must be a number from -90 to 90',
       'Field voyage.points[0].lon: Must be a number from -180 to 180',
       "Field voyage.points[0].chapter: reference ID 'undefined' not found in story",
-      'Field voyage.points[0].kind: Must be one of: start, last-written, found, taken-to, never-reached',
+      'Field voyage.points[0].kind: Must be one of: start, last-written, found, taken-to, never-reached, killed, trace',
     ]);
   });
 

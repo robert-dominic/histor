@@ -11,7 +11,7 @@ import { isRefId, parseRefs } from '@/lib/parse-refs';
  * @param caseData The Case object to validate
  * @returns Array of error strings, empty if valid
  */
-const VOYAGE_KINDS: readonly string[] = ['start', 'last-written', 'found', 'taken-to', 'never-reached'];
+const VOYAGE_KINDS: readonly string[] = ['start', 'last-written', 'found', 'taken-to', 'never-reached', 'killed', 'trace'];
 
 export function validateCase(caseData: Case): string[] {
   const errors: string[] = [];
@@ -616,7 +616,7 @@ export function validateCase(caseData: Case): string[] {
 
   // Validate the optional voyage (3.15): unique non-empty ids, non-empty labels, latitudes from -90 to 90,
   // longitudes from -180 to 180, a chapter that is in the story, and a known kind
-  const voyage: { points?: unknown; view?: unknown; inset?: unknown; compass?: unknown } | undefined | null = caseData.voyage;
+  const voyage: { points?: unknown; view?: unknown; inset?: unknown; compass?: unknown; style?: unknown; title?: unknown; streets?: unknown } | undefined | null = caseData.voyage;
   if (voyage !== undefined && voyage !== null) {
     // The chart's own parts: its view and the inset's area are degrees, west before east, south before north; the
     // inset's box and the compass sit at fractions of the chart.
@@ -644,6 +644,26 @@ export function validateCase(caseData: Case): string[] {
     if (voyage.compass !== undefined && !isFraction(voyage.compass)) {
       errors.push('Field voyage.compass: x and y must be fractions from 0 to 1');
     }
+    if (voyage.style !== undefined && voyage.style !== 'sea' && voyage.style !== 'streets') {
+      errors.push("Field voyage.style: Must be 'sea' or 'streets'");
+    }
+    if (voyage.title !== undefined && (typeof voyage.title !== 'string' || voyage.title.trim() === '')) {
+      errors.push('Field voyage.title: Must be a non-empty string when present');
+    }
+    if (voyage.style === 'streets' && (!Array.isArray(voyage.streets) || voyage.streets.length === 0)) {
+      errors.push('Field voyage.streets: A street map must have at least one street');
+    }
+    (Array.isArray(voyage.streets) ? voyage.streets : []).forEach((street: { name?: unknown; path?: unknown }, i) => {
+      const path = street?.path;
+      const pair = (value: unknown) =>
+        Array.isArray(value) && value.length === 2 && value.every(n => typeof n === 'number' && Number.isFinite(n)) && Math.abs(value[0]) <= 90 && Math.abs(value[1]) <= 180;
+      if (!Array.isArray(path) || path.length < 2 || !path.every(pair)) {
+        errors.push(`Field voyage.streets[${i}].path: Must be at least two [lat, lon] pairs`);
+      }
+      if (street?.name !== undefined && (typeof street.name !== 'string' || street.name.trim() === '')) {
+        errors.push(`Field voyage.streets[${i}].name: Must be a non-empty string when present`);
+      }
+    });
     if (!Array.isArray(voyage.points) || voyage.points.length === 0) {
       errors.push('Field voyage.points: Must contain at least one point');
     } else {

@@ -422,6 +422,15 @@ export default function ScrollStory({
               shipAt = segment.to;
             }
           });
+          // A street map has no route: each point is marked once the story reaches its chapter.
+          if (route.style === 'streets') {
+            route.points.forEach(point => {
+              const dot = dots.get(point.id);
+              if (dot !== undefined) {
+                gsap.to(dot, { opacity: point.chapterIndex <= chapter ? 1 : 0, ...tween('hover'), duration: reduced ? 0 : tween('hover').duration, overwrite: 'auto' });
+              }
+            });
+          }
           const at = shipAt as { x: number; y: number } | null;
           if (at !== null) {
             ship?.setAttribute('transform', `translate(${at.x} ${at.y})`);

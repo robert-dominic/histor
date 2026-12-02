@@ -265,6 +265,51 @@ export const jackTheRipper: Case = {
 
   closeThreshold: 6,
 
+  // The story's chart is an old street map of Whitechapel, drawn in the sea chart's hand. The streets were traced on the
+  // Ordnance Survey map of 1894 (~/histor-media, map-1894: a reference only, never shipped), anchored at Mitre Square
+  // at about 0.65 m to the pixel; Hanbury Street and Buck's Row lie off that sheet and are placed from their real
+  // distances to Dorset Street and Berner Street. Each place is marked as the story reaches it; there is no route
+  // between them. The apron in Goulston Street is a trace, marked with a cross.
+  voyage: {
+    style: 'streets',
+    title: 'Map of Whitechapel, 1888',
+    view: { west: -0.0805, east: -0.058, south: 51.5118, north: 51.5212 },
+    compass: { x: 0.92, y: 0.86 },
+    points: [
+      { id: 'bucks-row', label: "Buck's Row", note: 'Polly Nichols, 31 Aug', lat: 51.52006, lon: -0.0614, chapter: 's-terror', kind: 'killed' },
+      { id: 'hanbury-street', label: 'Hanbury Street', note: 'Annie Chapman, 8 Sep', lat: 51.51957, lon: -0.07313, chapter: 's-terror', kind: 'killed' },
+      { id: 'berner-street', label: 'Berner Street', note: 'Elizabeth Stride, 30 Sep', lat: 51.51346, lon: -0.0662, chapter: 's-name', kind: 'killed' },
+      { id: 'mitre-square', label: 'Mitre Square', note: 'Catherine Eddowes, 30 Sep', lat: 51.5134, lon: -0.0777, chapter: 's-name', kind: 'killed' },
+      { id: 'goulston-street', label: 'Goulston Street', note: 'The apron, 30 Sep', lat: 51.51601, lon: -0.07489, chapter: 's-name', kind: 'trace' },
+      { id: 'dorset-street', label: "Dorset Street, Miller's Court", note: 'Mary Jane Kelly, 9 Nov', lat: 51.51807, lon: -0.075, chapter: 's-last', kind: 'killed' },
+    ],
+    streets: [
+      { name: 'Aldgate High Street', main: true, path: [[51.51308, -0.0774], [51.51372, -0.07573], [51.51424, -0.07396]] },
+      { name: 'Whitechapel High Street', main: true, path: [[51.51424, -0.07396], [51.51488, -0.07182], [51.51592, -0.06903]] },
+      { name: 'Whitechapel Road', main: true, path: [[51.51592, -0.06903], [51.51719, -0.06578], [51.51829, -0.06252], [51.51945, -0.0588]] },
+      { name: 'Commercial Street', main: true, path: [[51.51488, -0.07182], [51.51638, -0.07322], [51.51795, -0.07443], [51.51962, -0.07573], [51.52072, -0.07657]] },
+      { name: 'Commercial Road', main: true, path: [[51.51482, -0.07145], [51.51464, -0.06857], [51.51453, -0.06531], [51.51424, -0.06113]] },
+      // Berner Street (named by its point)
+      { path: [[51.51456, -0.06629], [51.51346, -0.0662], [51.5125, -0.06615]] },
+      { name: 'Brick Lane', path: [[51.51569, -0.07024], [51.51656, -0.07071], [51.51748, -0.07108], [51.51916, -0.07154], [51.52072, -0.07187]] },
+      // Hanbury Street (named by its point)
+      { path: [[51.51958, -0.07601], [51.51969, -0.07154], [51.51997, -0.06764]] },
+      // Buck's Row (named by its point)
+      { path: [[51.51993, -0.06345], [51.52016, -0.05964]] },
+      { name: 'Brady Street', path: [[51.51928, -0.0601], [51.52096, -0.05973]] },
+      // Dorset Street (named by its point)
+      { path: [[51.51801, -0.07601], [51.51796, -0.07445]] },
+      // Goulston Street (named by its point)
+      { path: [[51.5143, -0.07387], [51.51528, -0.07443], [51.51615, -0.07503]] },
+      { name: 'Wentworth Street', path: [[51.51592, -0.07657], [51.51615, -0.07503], [51.51638, -0.07322], [51.51661, -0.07071]] },
+      { name: 'Middlesex Street', path: [[51.51418, -0.07396], [51.5154, -0.07573], [51.51725, -0.07731]] },
+      // Mitre Street, beside the square (named by its point)
+      { path: [[51.5132, -0.0768], [51.51383, -0.07824]] },
+      { name: 'Leman Street', path: [[51.51482, -0.07173], [51.51378, -0.07099], [51.5125, -0.07043]] },
+      { name: 'Houndsditch', path: [[51.51331, -0.07647], [51.5147, -0.07843]] },
+    ],
+  },
+
   theme: {
     id: 'jack-the-ripper-theme',
   },

@@ -1,28 +1,38 @@
 // src/lib/voyage-chart.ts
-// Geometry for the story's voyage chart: an old-chart projection of the North Atlantic, the coastlines,
-// a latitude and longitude grid, and the route through a case's voyage points. Pure: no DOM.
+// Geometry for the story's chart: an old-chart projection of the North Atlantic, the coastlines,
+// a latitude and longitude grid, and the route through a case's voyage points; or, for a case whose chart is a street
+// map (`Voyage.style: 'streets'`), its streets and its marked points, with no route between them. Pure: no DOM.
 
 import { COASTLINE } from '@/lib/chart-coastline';
-import type { ChartArea, StorySection, Voyage, VoyagePoint } from '@/types/case';
+import type { ChartArea, MapStreet, StorySection, Voyage, VoyagePoint } from '@/types/case';
 
 /** The part of the world the chart shows by default, in degrees: the North Atlantic. A case can set its own (`Voyage.view`). */
 export const CHART_VIEW: ChartArea = { west: -82, east: 16, south: 24, north: 54 };
 
-/** Units per degree of latitude, in the chart's viewBox. */
+/** Units per degree of latitude, in the chart's viewBox (a sea chart). */
 const SCALE = 4;
+/** A street map's width in viewBox units: its scale is set so the few streets it shows fill it. */
+export const STREET_MAP_WIDTH = 400;
+
+const lonFactorOf = (view: ChartArea) => Math.cos((((view.south + view.north) / 2) * Math.PI) / 180);
+
+/** The scale of a chart of `view`: a sea chart's fixed one, or a street map's, which fills its width. */
+function scaleOf(view: ChartArea, style: Voyage['style']): number {
+  return style === 'streets' ? STREET_MAP_WIDTH / ((view.east - view.west) * lonFactorOf(view)) : SCALE;
+}
 
 /** The size of a chart of `view`: longitude is narrowed by the cosine of the middle latitude, so nothing is stretched sideways. */
-function chartSize(view: ChartArea): { width: number; height: number; lonFactor: number } {
-  const lonFactor = Math.cos((((view.south + view.north) / 2) * Math.PI) / 180);
-  return { width: Math.round((view.east - view.west) * lonFactor * SCALE), height: (view.north - view.south) * SCALE, lonFactor };
+function chartSize(view: ChartArea, scale = SCALE): { width: number; height: number; lonFactor: number } {
+  const lonFactor = lonFactorOf(view);
+  return { width: Math.round((view.east - view.west) * lonFactor * scale), height: Math.round((view.north - view.south) * scale * 10) / 10, lonFactor };
 }
 
 /** A projection from degrees (east and north positive) to the chart's viewBox units, for `view`. */
-export function projector(view: ChartArea): (lon: number, lat: number) => { x: number; y: number } {
-  const { lonFactor } = chartSize(view);
+export function projector(view: ChartArea, scale = SCALE): (lon: number, lat: number) => { x: number; y: number } {
+  const lonFactor = lonFactorOf(view);
   return (lon, lat) => ({
-    x: Math.round((lon - view.west) * lonFactor * SCALE * 10) / 10,
-    y: Math.round((view.north - lat) * SCALE * 10) / 10,
+    x: Math.round((lon - view.west) * lonFactor * scale * 10) / 10,
+    y: Math.round((view.north - lat) * scale * 10) / 10,
   });
 }
 
@@ -93,8 +103,10 @@ export const KEY_TEXT: Record<VoyagePoint['kind'], string> = {
   found: 'Found adrift',
   'taken-to': 'Taken to',
   'never-reached': 'Never reached',
+  killed: 'Where a woman was killed',
+  trace: 'Where a trace was found',
 };
-const KEY_ORDER: VoyagePoint['kind'][] = ['start', 'last-written', 'found', 'taken-to', 'never-reached'];
+const KEY_ORDER: VoyagePoint['kind'][] = ['start', 'last-written', 'found', 'taken-to', 'never-reached', 'killed', 'trace'];
 export const KEY_TYPE = 6;
 export const KEY_ROW = 9;
 
@@ -116,7 +128,20 @@ function buildKey(points: ChartPoint[], height: number): ChartKey | null {
   return { box, rows: kinds.map((kind, row) => ({ kind, text: KEY_TEXT[kind], x: box.x + 17, y: box.y + 3 + row * KEY_ROW + KEY_ROW / 2 })) };
 }
 
+/** A street of a street map, drawn: its line, and where its name is written (along its longest stretch). */
+export interface ChartStreet {
+  d: string;
+  main: boolean;
+  name: { text: string; x: number; y: number; angle: number } | null;
+}
+
 export interface ChartRoute {
+  /** A sea chart (coasts, grid, route and ship) or a street map (streets and marked points). */
+  style: 'sea' | 'streets';
+  /** The chart's name, for its button and screen readers. */
+  title: string;
+  /** A street map's streets (none on a sea chart). */
+  streets: ChartStreet[];
   /** The chart's size in viewBox units, and the part of the world it shows. */
   width: number;
   height: number;
@@ -136,17 +161,51 @@ export interface ChartRoute {
   key: ChartKey | null;
 }
 
+/** The chart's name when a case gives none. */
+export const DEFAULT_CHART_TITLE = 'Chart of the voyage';
+
+/** A street drawn in `at`'s space, its name laid along its longest stretch, never upside down. */
+function drawStreet(street: MapStreet, at: (lon: number, lat: number) => { x: number; y: number }): ChartStreet {
+  const points = street.path.map(([lat, lon]) => at(lon, lat));
+  let best = 0;
+  let longest = -1;
+  points.slice(1).forEach((point, index) => {
+    const length = Math.hypot(point.x - points[index].x, point.y - points[index].y);
+    if (length > longest) {
+      longest = length;
+      best = index;
+    }
+  });
+  const a = points[best];
+  const b = points[best + 1];
+  let angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+  if (angle > 90) {
+    angle -= 180;
+  } else if (angle < -90) {
+    angle += 180;
+  }
+  const round = (value: number) => Math.round(value * 10) / 10;
+  return {
+    d: `M${points.map(point => `${point.x} ${point.y}`).join('L')}`,
+    main: street.main === true,
+    name: street.name === undefined ? null : { text: street.name, x: round((a.x + b.x) / 2), y: round((a.y + b.y) / 2), angle: round(angle) },
+  };
+}
+
 /** The route through a voyage. Points whose chapter is not in the story are left out. */
 export function buildRoute(voyage: Voyage | undefined, story: StorySection[]): ChartRoute {
   const view = voyage?.view ?? CHART_VIEW;
-  const { width, height } = chartSize(view);
-  const at = projector(view);
+  const style = voyage?.style ?? 'sea';
+  const scale = scaleOf(view, style);
+  const { width, height } = chartSize(view, scale);
+  const at = projector(view, scale);
   const chapterIndex = new Map(story.map((section, index) => [section.id, index]));
   const points: ChartPoint[] = (voyage?.points ?? []).flatMap(point => {
     const index = chapterIndex.get(point.chapter);
     return index === undefined ? [] : [{ ...point, ...at(point.lon, point.lat), chapterIndex: index }];
   });
-  const reached = points.filter(point => point.unreached !== true);
+  // A street map's points are marked one by one, with no route between them.
+  const reached = style === 'streets' ? [] : points.filter(point => point.unreached !== true);
 
   const segments: ChartSegment[] = reached.slice(1).map((to, index) => {
     const from = reached[index];
@@ -167,12 +226,16 @@ export function buildRoute(voyage: Voyage | undefined, story: StorySection[]): C
   }
 
   const compassAt = voyage?.compass ?? { x: 0.9, y: 0.85 };
+  const streets = style === 'streets';
   return {
+    style,
+    title: voyage?.title ?? DEFAULT_CHART_TITLE,
+    streets: streets ? (voyage?.streets ?? []).map(street => drawStreet(street, at)) : [],
     width,
     height,
     view,
-    coast: voyage?.view === undefined ? COAST_PATHS : coastPaths(view),
-    grid: voyage?.view === undefined ? GRID : gridOf(view),
+    coast: streets ? [] : voyage?.view === undefined ? COAST_PATHS : coastPaths(view),
+    grid: streets ? { meridians: [], parallels: [] } : voyage?.view === undefined ? GRID : gridOf(view),
     inset: voyage?.inset === undefined ? null : buildInset(voyage.inset, view, width, height),
     compass: { x: Math.round(compassAt.x * width * 10) / 10, y: Math.round(compassAt.y * height * 10) / 10, r: Math.round(width * 0.045 * 10) / 10 },
     points,
@@ -254,6 +317,8 @@ export interface LabelItem {
   y: number;
   /** Font size in viewBox units. */
   size: number;
+  /** A second, smaller line under the text. */
+  sub?: string;
 }
 
 export interface PlacedLabel extends LabelItem {
@@ -269,6 +334,13 @@ export interface PlacedLabel extends LabelItem {
 
 /** How wide a label is, in viewBox units: an estimate for a handwritten face. */
 export const labelWidth = (text: string, size: number) => text.length * size * 0.46;
+/** A label's second line, as a share of its size. */
+export const SUB_TYPE = 0.82;
+/** A label's box: one line, or two with its note. */
+function labelBox(item: LabelItem): { w: number; h: number } {
+  const w = Math.max(labelWidth(item.text, item.size), item.sub === undefined ? 0 : labelWidth(item.sub, item.size * SUB_TYPE));
+  return { w, h: item.size * 1.15 + (item.sub === undefined ? 0 : item.size * SUB_TYPE * 1.15) };
+}
 const LABEL_PAD = 1.2;
 const POINT_CLEAR = 3.6;
 
@@ -321,8 +393,8 @@ export function placeLabels(items: LabelItem[], space: LabelSpace): PlacedLabel[
   const placed: PlacedLabel[] = [];
   const points: Rect[] = items.map(item => ({ x: item.x - POINT_CLEAR, y: item.y - POINT_CLEAR, w: POINT_CLEAR * 2, h: POINT_CLEAR * 2 }));
   for (const item of items) {
-    const w = labelWidth(item.text, item.size);
-    const h = item.size * 1.15;
+    const { w, h } = labelBox(item);
+    const line = item.size * 1.15;
     let best: PlacedLabel | null = null;
     search: for (const distance of DISTANCES) {
       for (const angle of ANGLES) {
@@ -357,7 +429,7 @@ export function placeLabels(items: LabelItem[], space: LabelSpace): PlacedLabel[
         best = {
           ...item,
           tx,
-          ty: box.y + h * 0.78,
+          ty: box.y + line * 0.78,
           anchor: side,
           box,
           leader: stands ? { x1: item.x, y1: item.y, x2: near.x, y2: near.y } : null,
@@ -368,7 +440,7 @@ export function placeLabels(items: LabelItem[], space: LabelSpace): PlacedLabel[
     if (best === null) {
       // Nothing fits: stand it off at the far end, above the point, rather than lose it.
       const box: Rect = { x: clamp(item.x - w / 2, space.bounds.x, space.bounds.x + space.bounds.w - w), y: clamp(item.y - 48, space.bounds.y, space.bounds.y + space.bounds.h - h), w, h };
-      best = { ...item, tx: box.x + w / 2, ty: box.y + h * 0.78, anchor: 'middle', box, leader: { x1: item.x, y1: item.y, x2: clamp(item.x, box.x, box.x + w), y2: box.y + h } };
+      best = { ...item, tx: box.x + w / 2, ty: box.y + line * 0.78, anchor: 'middle', box, leader: { x1: item.x, y1: item.y, x2: clamp(item.x, box.x, box.x + w), y2: box.y + h } };
     }
     placed.push(best);
   }
@@ -407,7 +479,7 @@ export function layoutLabels(route: ChartRoute, activeId: string | undefined): C
   const reached = route.segments.map(segment => ({ x1: segment.from.x, y1: segment.from.y, x2: segment.to.x, y2: segment.to.y }));
   // Points that are named in the inset still sit on the chart: keep the chart's labels off them.
   const main = placeLabels(
-    outside.map(point => ({ id: point.id, text: point.label, x: point.x, y: point.y, size: sizeOf(point) })),
+    outside.map(point => ({ id: point.id, text: point.label, ...(point.note === undefined ? {} : { sub: point.note }), x: point.x, y: point.y, size: sizeOf(point) })),
     { bounds: { x: 2, y: 2, w: route.width - 4, h: route.height - 4 }, blocks: [...furniture, ...inside.map(point => ({ x: point.x - 3, y: point.y - 3, w: 6, h: 6 }))], lines: reached }
   );
   let insetLabels: PlacedLabel[] = [];
@@ -420,7 +492,7 @@ export function layoutLabels(route: ChartRoute, activeId: string | undefined): C
       .map(line => ({ x1: line.from.x, y1: line.from.y, x2: line.to.x, y2: line.to.y }));
     insetLabels = placeLabels(
       // Inside the magnified box the type is a little smaller, so the three close points each find room.
-      local.map(point => ({ id: point.id, text: point.label, x: point.x, y: point.y, size: sizeOf(point) * INSET_TYPE })),
+      local.map(point => ({ id: point.id, text: point.label, ...(point.note === undefined ? {} : { sub: point.note }), x: point.x, y: point.y, size: sizeOf(point) * INSET_TYPE })),
       { bounds: { x: box.x + 1, y: box.y + 1, w: box.w - 2, h: box.h - 2 }, blocks: [], lines }
     );
   }

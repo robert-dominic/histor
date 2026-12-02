@@ -224,12 +224,14 @@ export interface RollCallEntry {
  * last written position (amber), where she was found (red), the port she was taken to (dark green), and a destination
  * never reached (a dashed circle).
  */
-export type VoyagePointKind = 'start' | 'last-written' | 'found' | 'taken-to' | 'never-reached';
+export type VoyagePointKind = 'start' | 'last-written' | 'found' | 'taken-to' | 'never-reached' | 'killed' | 'trace';
 
 export interface VoyagePoint {
   id: string;
   /** Shown on the expanded chart, e.g. "Found adrift". */
   label: string;
+  /** A second, smaller line under the label, e.g. a name and a date. Optional. */
+  note?: string;
   /** Degrees, north positive. */
   lat: number;
   /** Degrees, east positive. */
@@ -269,6 +271,25 @@ export interface Voyage {
   inset?: VoyageInset;
   /** Where the compass rose sits, as fractions of the chart's width and height (its centre). Default bottom right. */
   compass?: { x: number; y: number };
+  /**
+   * What the chart is drawn as: an old sea chart, its coasts and the route between the points (the default), or an
+   * old street map of `streets`, its points marked one by one as the story reaches them, with no route between them.
+   */
+  style?: 'sea' | 'streets';
+  /** The streets of a street map, in degrees. */
+  streets?: MapStreet[];
+  /** The chart's name, for its button and screen readers. Default "Chart of the voyage". */
+  title?: string;
+}
+
+/** One street of an old street map. */
+export interface MapStreet {
+  /** Written along the street on the larger view. Optional: a street with a marked point is named by the point. */
+  name?: string;
+  /** The street's line, as [lat, lon] pairs (north and east positive), at least two. */
+  path: [number, number][];
+  /** A main road, drawn wider. */
+  main?: boolean;
 }
 
 /** The closing modal at the end of the story: a line in bold, a few plain lines, and the way into the case files. */

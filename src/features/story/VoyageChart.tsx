@@ -1,17 +1,20 @@
 // src/features/story/VoyageChart.tsx
-// The voyage on an old sea chart, drawn in code (run C, 6): aged paper underneath (paper-old), the coasts and land in
+// The case's chart, drawn in code from its `voyage` data. Either the voyage on an old sea chart (run C, 6): aged paper underneath (paper-old), the coasts and land in
 // brown ink with a hand-drawn wobble, a compass rose, the route as a dotted ink line, and handwritten labels. Labels
 // never overlap (each stands off its point on a thin leader line when it must), only the active point's is at full
 // size, and a crowded area (the case's `inset`, for the Mary Celeste the Azores) is magnified in a small box of its
-// own with its own labels. Everything comes from the case's voyage data; nothing here names a case.
+// own with its own labels. Or (`style: 'streets'`) an old street map in the same hand: the same aged paper and brown
+// ink, the built-up blocks hatched, the streets drawn as double ink lines with their names written along them, and the
+// case's points marked one by one as the story reaches them (a filled dot, or a cross for a trace), each named with a
+// smaller second line; no route and no ship. Everything comes from the case's voyage data; nothing here names a case.
 // Live (the cinematic story): a small chart in the bottom-right corner. ScrollStory draws the route and moves the
 // ship as the reader scrolls, by the `data-chart` attributes; nothing here is animated through React state.
 // Tapping it opens a larger view with labels; tapping again, the backdrop or Escape closes it.
 // Still (reduced motion): drawn as far as a chapter, inline in that chapter's text, with labels.
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import paperOld from '@/landing/textures/paper-old.webp';
-import { KEY_TYPE, inInsetArea, layoutLabels, routeUpTo, toInset, type ChartPoint, type ChartRoute, type PlacedLabel } from '@/lib/voyage-chart';
+import { KEY_TYPE, SUB_TYPE, inInsetArea, layoutLabels, routeUpTo, toInset, type ChartPoint, type ChartRoute, type PlacedLabel } from '@/lib/voyage-chart';
 
 interface VoyageChartProps {
   route: ChartRoute;
@@ -31,10 +34,34 @@ const POINT_FILL: Record<ChartPoint['kind'], string> = {
   found: 'var(--color-rust)',
   'taken-to': 'var(--color-chart-green)',
   'never-reached': 'none',
+  killed: 'var(--color-rust)',
+  trace: 'none',
 };
 
-/** One label: handwritten, with its thin leader line when it stands off. */
-function ChartLabel({ label, dim }: { label: PlacedLabel; dim: boolean }) {
+/** A trace on a street map: a small ink cross, not a dot. */
+function TraceMark({ x, y, r, id, style }: { x: number; y: number; r: number; id?: string; style?: CSSProperties }) {
+  return (
+    <path
+      data-chart={id === undefined ? undefined : 'point'}
+      data-id={id}
+      data-kind="trace"
+      d={`M${x - r} ${y - r}L${x + r} ${y + r}M${x - r} ${y + r}L${x + r} ${y - r}`}
+      fill="none"
+      stroke={INK}
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      vectorEffect="non-scaling-stroke"
+      style={style}
+    />
+  );
+}
+
+/**
+ * One label: handwritten, with its thin leader line when it stands off, and its note as a smaller second line. On a
+ * street map each line has a thin halo of paper, so the streets under it never cross the writing.
+ */
+function ChartLabel({ label, dim, halo = false }: { label: PlacedLabel; dim: boolean; halo?: boolean }) {
+  const haloProps = halo ? { stroke: 'var(--color-paper)', strokeWidth: 2.2, strokeOpacity: 0.85, paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const } : {};
   return (
     <g data-chart="label-group" data-id={label.id}>
       {label.leader !== null && (
@@ -52,9 +79,27 @@ function ChartLabel({ label, dim }: { label: PlacedLabel; dim: boolean }) {
         fontWeight={500}
         fill={INK}
         fillOpacity={dim ? 0.85 : 1}
+        {...haloProps}
       >
         {label.text}
       </text>
+      {label.sub !== undefined && (
+        <text
+          data-chart="label-note"
+          data-id={label.id}
+          x={label.tx}
+          y={label.ty + label.size * SUB_TYPE * 1.12}
+          textAnchor={label.anchor}
+          fontFamily="var(--font-hand)"
+          fontSize={label.size * SUB_TYPE}
+          fontWeight={500}
+          fill={INK}
+          fillOpacity={dim ? 0.75 : 0.9}
+          {...haloProps}
+        >
+          {label.sub}
+        </text>
+      )}
     </g>
   );
 }
@@ -130,14 +175,21 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
   };
 
   const isDrawn = (index: number) => !live && still.drawn.includes(route.segments[index]);
+  const streets = route.style === 'streets';
+  // A street map marks a point once the story has reached its chapter (live: ScrollStory shows the rest).
   const isShown = (point: ChartPoint) =>
-    point.unreached === true || point === start || (!live && still.drawn.some(segment => segment.to === point));
-  const ship = live ? start : still.ship;
+    streets
+      ? point.chapterIndex <= (live ? 0 : upTo)
+      : point.unreached === true || point === start || (!live && still.drawn.some(segment => segment.to === point));
+  const ship = streets ? undefined : live ? start : still.ship;
   const showLabels = !live || expanded;
 
   const { width, height } = route;
   const inset = route.inset;
-  const activeId = routeUpTo(route, upTo).ship?.id;
+  // The active label: the ship's point on a sea chart; on a street map, the last point marked so far.
+  const activeId = streets
+    ? [...route.points].reverse().find(point => point.chapterIndex <= upTo)?.id
+    : routeUpTo(route, upTo).ship?.id;
   const labels = layoutLabels(route, activeId);
   const insetShown = showLabels && inset !== null;
   // The inset's own point markers, in its own space.
@@ -206,6 +258,39 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
           ))}
         </g>
       </g>
+      {streets && (
+        <g data-chart="streets">
+          {/* The built-up blocks: fine hatching everywhere, which the streets then cut through. */}
+          <rect width={width} height={height} fill={`url(#${ids}-hatch)`} opacity="0.55" />
+          <g filter={`url(#${ids}-hand)`} fill="none" strokeLinecap="round" strokeLinejoin="round">
+            {route.streets.map((street, index) => (
+              <path key={`ink${index}`} data-chart="street" d={street.d} stroke={INK} strokeOpacity="0.85" strokeWidth={street.main ? 9 : 6} />
+            ))}
+            {route.streets.map((street, index) => (
+              <path key={`paper${index}`} d={street.d} stroke="var(--color-paper)" strokeWidth={street.main ? 7 : 4.2} />
+            ))}
+          </g>
+          {showLabels &&
+            route.streets.map(street =>
+              street.name === null ? null : (
+                <text
+                  key={street.name.text}
+                  data-chart="street-name"
+                  transform={`translate(${street.name.x} ${street.name.y}) rotate(${street.name.angle})`}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontFamily="var(--font-hand)"
+                  fontSize={street.main ? 5.4 : 4.6}
+                  fontWeight={500}
+                  fill={INK}
+                  fillOpacity="0.8"
+                >
+                  {street.name.text}
+                </text>
+              )
+            )}
+        </g>
+      )}
       <rect x="1.5" y="1.5" width={width - 3} height={height - 3} fill="none" stroke={INK} strokeOpacity="0.7" strokeWidth="0.8" vectorEffect="non-scaling-stroke" />
 
       <Compass x={route.compass.x} y={route.compass.y} r={route.compass.r} />
@@ -249,7 +334,10 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
       ))}
       {route.points
         .filter(point => point.unreached !== true)
-        .map(point => (
+        .map(point =>
+          point.kind === 'trace' ? (
+            <TraceMark key={point.id} id={point.id} x={point.x} y={point.y} r={3} style={{ opacity: isShown(point) ? 1 : 0 }} />
+          ) : (
           <circle
             key={point.id}
             data-chart="point"
@@ -263,15 +351,20 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
             vectorEffect="non-scaling-stroke"
             style={{ opacity: isShown(point) ? 1 : 0 }}
           />
-        ))}
+          )
+        )}
 
-      {showLabels && labels.main.map(label => <ChartLabel key={label.id} label={label} dim={label.id !== activeId} />)}
+      {showLabels &&
+        labels.main.map(label => <ChartLabel key={label.id} label={label} dim={label.id !== activeId} halo={streets} />)}
 
       {showLabels && route.key !== null && (
         <g data-chart="key">
           <rect x={route.key.box.x} y={route.key.box.y} width={route.key.box.w} height={route.key.box.h} fill="var(--color-paper)" fillOpacity="0.92" stroke={INK} strokeWidth="0.7" vectorEffect="non-scaling-stroke" />
           {route.key.rows.map(row => (
             <g key={row.kind} data-chart="key-row" data-kind={row.kind}>
+              {row.kind === 'trace' ? (
+                <TraceMark x={route.key!.box.x + 9} y={row.y} r={2.6} />
+              ) : (
               <circle
                 cx={route.key!.box.x + 9}
                 cy={row.y}
@@ -282,6 +375,7 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
                 strokeDasharray={row.kind === 'never-reached' ? '1.5 2' : undefined}
                 vectorEffect="non-scaling-stroke"
               />
+              )}
               <text x={row.x} y={row.y} dominantBaseline="central" fill={INK} style={{ fontFamily: 'var(--font-hand)', fontWeight: 500, fontSize: KEY_TYPE }}>
                 {row.text}
               </text>
@@ -341,10 +435,10 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
       {route.points
         .filter(point => point.unreached !== true)
         .map(point => (
-          <li key={point.id}>{point.label}</li>
+          <li key={point.id}>{point.note === undefined ? point.label : `${point.label}: ${point.note}`}</li>
         ))}
       {route.unreached.map(point => (
-        <li key={point.id}>{point.label}</li>
+        <li key={point.id}>{point.note === undefined ? point.label : `${point.label}: ${point.note}`}</li>
       ))}
     </ul>
   );
@@ -353,7 +447,7 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
     return (
       <figure data-chart="frame" data-variant="still" className="mt-8 w-full max-w-[26rem] overflow-hidden rounded-sm border border-chart-ink/70">
         {chart}
-        <figcaption className="sr-only">Chart of the voyage</figcaption>
+        <figcaption className="sr-only">{route.title}</figcaption>
         {description}
       </figure>
     );
@@ -371,7 +465,7 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
         data-visible="false"
         role={expanded ? 'dialog' : undefined}
         aria-modal={expanded ? true : undefined}
-        aria-label={expanded ? 'Chart of the voyage' : undefined}
+        aria-label={expanded ? route.title : undefined}
         onKeyDown={handleKeyDown}
         className={
           expanded
@@ -382,7 +476,7 @@ export default function VoyageChart({ route, variant, upTo = 0, onExpand }: Voya
         <button
           ref={buttonRef}
           type="button"
-          aria-label={expanded ? 'Close the chart' : 'Chart of the voyage'}
+          aria-label={expanded ? 'Close the chart' : route.title}
           aria-expanded={expanded}
           aria-describedby={listId}
           onClick={toggle}
