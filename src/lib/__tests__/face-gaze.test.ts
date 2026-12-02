@@ -1,69 +1,72 @@
+// src/lib/__tests__/face-gaze.test.ts
+// The ghost's eyes: points of light over the sheet picture's two eye holes (measured on the picture), turning toward
+// the cursor and drifting on touch, and never, halo and all, leaving the holes.
 import { describe, expect, test } from 'vitest';
-import { FACE_EYES, FACE_MOUTH, FACE_SOCKETS, FACE_VIEW, GAZE_POINT, GAZE_RANGE, clampGaze, driftDelay, driftTarget, gazeOffset } from '@/lib/face-gaze';
+import { EYES_AT, EYES_MIDDLE, GAZE_POINT, GAZE_RANGE, driftDelay, driftTarget, gazeOffset } from '@/lib/face-gaze';
+import { GHOST_SHEET } from '@/lib/ghost-images';
+import { eyesInHoles } from '@/test/ghost-holes';
 
 describe('the ghost\'s eyes', () => {
-  test('they look toward the cursor, and never past the holes', () => {
+  test('they look toward the cursor, and never further than their range', () => {
     const centre = { x: 500, y: 500 };
     expect(gazeOffset({ x: 900, y: 500 }, centre).x).toBeCloseTo(GAZE_RANGE.x);
     expect(gazeOffset({ x: 100, y: 500 }, centre).x).toBeCloseTo(-GAZE_RANGE.x);
     expect(gazeOffset({ x: 500, y: 900 }, centre).y).toBeCloseTo(GAZE_RANGE.y);
     const far = gazeOffset({ x: 5000, y: 5000 }, centre);
-    expect(Math.abs(far.x)).toBeLessThanOrEqual(GAZE_RANGE.x);
-    expect(Math.abs(far.y)).toBeLessThanOrEqual(GAZE_RANGE.y);
+    expect((far.x / GAZE_RANGE.x) ** 2 + (far.y / GAZE_RANGE.y) ** 2).toBeCloseTo(1);
   });
 
-  test('a near cursor turns them a little; one on the face turns them not at all', () => {
+  test('a near cursor turns them a little; one on the eyes turns them not at all', () => {
     const centre = { x: 500, y: 500 };
     expect(gazeOffset({ x: 560, y: 500 }, centre).x).toBeGreaterThan(0);
     expect(gazeOffset({ x: 560, y: 500 }, centre).x).toBeLessThan(GAZE_RANGE.x);
     expect(gazeOffset(centre, centre)).toEqual({ x: 0, y: 0 });
   });
 
-  test('on touch they drift inside the holes, every second or two', () => {
-    for (const random of [() => 0, () => 0.5, () => 1]) {
+  test('at the edge of their range, in every direction and mirrored, the points stay inside the holes', () => {
+    for (let step = 0; step < 144; step += 1) {
+      const angle = (2 * Math.PI * step) / 144;
+      const edge = { x: Math.cos(angle) * GAZE_RANGE.x, y: Math.sin(angle) * GAZE_RANGE.y };
+      expect(eyesInHoles(edge), `at ${step * 2.5} degrees`).toBe(true);
+      expect(eyesInHoles({ x: -edge.x, y: edge.y }), `mirrored, at ${step * 2.5} degrees`).toBe(true);
+    }
+    // At rest too; and a range much wider would not fit.
+    expect(eyesInHoles({ x: 0, y: 0 })).toBe(true);
+    expect(eyesInHoles({ x: GAZE_RANGE.x * 1.6, y: 0 })).toBe(false);
+  });
+
+  test('on touch they drift inside their range, every second or two', () => {
+    for (const random of [() => 0, () => 0.25, () => 0.5, () => 0.999]) {
       const to = driftTarget(random);
-      expect(Math.abs(to.x)).toBeLessThanOrEqual(GAZE_RANGE.x);
-      expect(Math.abs(to.y)).toBeLessThanOrEqual(GAZE_RANGE.y);
+      expect((to.x / GAZE_RANGE.x) ** 2 + (to.y / GAZE_RANGE.y) ** 2).toBeLessThanOrEqual(1 + 1e-9);
+      expect(eyesInHoles(to)).toBe(true);
       expect(driftDelay(random)).toBeGreaterThanOrEqual(1.2);
       expect(driftDelay(random)).toBeLessThanOrEqual(2.8);
     }
-  });
-
-  test('the eyes sit side by side inside the drawing', () => {
-    expect(FACE_EYES[0].x).toBeLessThan(FACE_EYES[1].x);
-    for (const eye of FACE_EYES) {
-      expect(eye.x).toBeGreaterThan(0);
-      expect(eye.x).toBeLessThan(FACE_VIEW.width);
-      expect(eye.y).toBeLessThan(FACE_VIEW.height / 2);
+    for (let i = 0; i < 300; i += 1) {
+      expect(eyesInHoles(driftTarget())).toBe(true);
     }
   });
 
-  test('a point of light at its farthest, halo and all, stays inside its socket', () => {
-    for (const socket of FACE_SOCKETS) {
-      // The ellipse test, at the four extremes and the diagonals of the range.
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
-        // The point's centre stays inside the socket shrunk by the halo's radius, so the whole halo stays in the hole.
-        const edge = (dx * GAZE_RANGE.x) ** 2 / (socket.rx - GAZE_POINT.halo) ** 2 + (dy * GAZE_RANGE.y) ** 2 / (socket.ry - GAZE_POINT.halo) ** 2;
-        expect(edge).toBeLessThanOrEqual(1);
+  test('the points rest at the holes\' centres, side by side near the top of both pictures', () => {
+    expect(EYES_AT).toEqual(GHOST_SHEET.holes.map(hole => ({ x: hole.x, y: hole.y })));
+    expect(EYES_AT[0].x).toBeLessThan(EYES_AT[1].x);
+    expect(EYES_MIDDLE.x).toBeCloseTo((EYES_AT[0].x + EYES_AT[1].x) / 2);
+    for (const version of ['peek', 'full'] as const) {
+      const { crop } = GHOST_SHEET[version];
+      for (const eye of EYES_AT) {
+        expect(eye.x).toBeGreaterThan(crop.x);
+        expect(eye.x).toBeLessThan(crop.x + crop.width);
+        expect(eye.y - crop.y).toBeGreaterThan(0);
+        expect(eye.y - crop.y).toBeLessThan(crop.height / 2);
       }
     }
   });
 
-  test('the sockets are uneven, like holes cut by hand', () => {
-    const [left, right] = FACE_SOCKETS;
-    expect(left.rx).not.toBe(right.rx);
-    expect(left.y).not.toBe(right.y);
-    expect(FACE_EYES).toEqual(FACE_SOCKETS.map(socket => ({ x: socket.x, y: socket.y })));
-  });
-
-  test('a held eye position is clamped to the sockets', () => {
-    expect(clampGaze({ x: 9, y: -9 })).toEqual({ x: GAZE_RANGE.x, y: -GAZE_RANGE.y });
-    expect(clampGaze({ x: 0.5, y: 0.2 })).toEqual({ x: 0.5, y: 0.2 });
-  });
-
-  test('the "o" sits below the sockets, inside the drawing', () => {
-    expect(FACE_MOUTH.y - FACE_MOUTH.ry).toBeGreaterThan(Math.max(...FACE_SOCKETS.map(socket => socket.y + socket.ry)));
-    expect(FACE_MOUTH.x).toBeGreaterThan(FACE_SOCKETS[0].x);
-    expect(FACE_MOUTH.x).toBeLessThan(FACE_SOCKETS[1].x);
+  test('a point of light is tiny: much smaller than its hole', () => {
+    for (const hole of GHOST_SHEET.holes) {
+      expect(GAZE_POINT.halo).toBeLessThan(hole.rx / 2);
+      expect(GAZE_POINT.r).toBeLessThan(GAZE_POINT.halo);
+    }
   });
 });

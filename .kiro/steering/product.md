@@ -128,7 +128,7 @@ The voice is dry, a little mischievous, and never flippant about the people in a
 
 ## Atmosphere
 
-The shared system uses type, paper, files, stamps, portals, and the report. Each open case provides its own typed content, images, references, voyage data, and optional material settings. Music is the app's one playlist; no case has its own. The dread has one figure: a ghost drawn in code, an old tattered sheet over a head with two hand-cut sockets and points of light that watch the reader. It peeks in rarely on the story, the desk and the legends room, and it leads the one jump scare. Modern effects and narration are credited as modern work; they are never presented as period recordings.
+The shared system uses type, paper, files, stamps, portals, and the report. Each open case provides its own typed content, images, references, voyage data, and optional material settings. Music is the app's one playlist; no case has its own. The dread has one figure: a ghost in an old, tattered sheet, a real picture shown only in grey, with points of light in its two eye holes that watch the reader. It peeks in rarely on the story, the desk and the legends room, and it leads the one jump scare, which opens with a ghostly grey face flashing in at the sting. Modern effects and narration are credited as modern work; they are never presented as period recordings.
 
 Avoid storybook and page-flip interfaces anywhere, with one exception: the legends' bound volume (a bound newspaper volume, not a storybook). Also avoid owls, wolves, séance, medium, ancestor framing, gore, and generic Halloween decoration.
 

@@ -89,13 +89,26 @@ export const APP_CREDITS: { heading: string; lines: CreditLine[] }[] = [
     ],
   },
   {
-    // Made for Histor: the logo and the H mark (public/brand, the favicons, the touch and preview images), the ghost
-    // (src/features/dread/GhostFace.tsx) and the certificate's paper (scripts/certificate-paper.mjs, from the old-paper
-    // texture above).
+    // The ghost's two pictures (public/ghost, `npm run costume:import`; credits.txt in the source folder), both shown
+    // only in grey.
+    heading: 'The ghost',
+    lines: [
+      {
+        what: 'The ghost in a tattered sheet (sheet-peek, sheet-full)',
+        credit: 'Image by Wolfgang Eckert (anaterate) from Pixabay, image 4528350 (Pixabay Content License), shown in grey: https://pixabay.com/illustrations/ghost-gruesome-halloween-surreal-4528350/',
+      },
+      {
+        what: 'The face in the jump scare (face-flash)',
+        credit: 'Image by Pete Linforth (TheDigitalArtist) from Pixabay, image 2581018 (Pixabay Content License), shown in grey: https://pixabay.com/photos/horror-vampire-halloween-fear-evil-2581018/',
+      },
+    ],
+  },
+  {
+    // Made for Histor: the logo and the H mark (public/brand, the favicons, the touch and preview images) and the
+    // certificate's paper (scripts/certificate-paper.mjs, from the old-paper texture above).
     heading: 'Made for Histor',
     lines: [
       { what: 'The Histor logo and H mark (brand, favicon, icon-192, icon-512, apple-touch-icon, og-default)', credit: 'Designed for Histor by Robert' },
-      { what: 'The ghost (drawn in code, GhostFace)', credit: 'Drawn for Histor in code (an inline SVG, no picture)' },
       { what: 'Certificate paper (certificate-paper)', credit: 'Made for Histor by script, from the old paper texture (Image by Gerd Altmann from Pixabay, Pixabay Content License)' },
     ],
   },

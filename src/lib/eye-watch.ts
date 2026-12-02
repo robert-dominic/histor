@@ -18,9 +18,9 @@ export const EYE = {
   activeWithin: 15,
   /** How long it stays, from the start of its fade-in to the start of its fade-out (s). */
   showFor: [3, 5],
-  /** Its size: this tall (px), and this wide (the drawing's own proportions, 61 by 100). */
+  /** Its size: this tall (px), and this wide (the peek picture's own proportions, 2 by 3: GHOST_SHEET.peek). */
   height: 120,
-  width: 73,
+  width: 80,
   /** How far from the screen's edge it sits (px), and how far it slides in from it. */
   margin: 8,
   slide: 28,

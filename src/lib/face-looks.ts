@@ -1,38 +1,28 @@
 // src/lib/face-looks.ts
-// The ghost's looks: each appearance (and each hanging ghost of the legend swarm) picks one at random. Some ghostly
-// (pale, faint, semi-transparent), some tinted (a sickly green, a dim rust, a cold blue, each only a breath of colour
-// in the old bone-grey sheet), one clearly visible, but never at full strength, so it is noticed without taking the
-// spotlight from the content. Size, tilt and a mirror vary too.
-// A look's tone is the sheet's own paint (GhostFace.tsx draws with it): no CSS filter, so nothing but transforms and
-// opacity is ever worked out as it moves. Pure, tested.
-
-/** The colours the ghost is drawn in: the cloth, its cold shadows, the sockets, and the points of light. */
-export interface GhostTone {
-  cloth: string;
-  shade: string;
-  socket: string;
-  light: string;
-}
+// The ghost's looks: each appearance (and each hanging ghost of the legend swarm) picks one at random. Two ghostly
+// (grey and pale, or translucent), three faintly tinted (a sickly green, a frost, a cold blue: each only a breath of
+// cold colour over the grey sheet, never a warm one, so its old stains never read as blood), and one clear, but never
+// at full strength, so it is noticed without taking the spotlight from the content. Size, tilt and a mirror vary too.
+// A look is applied to the grey picture (GhostSheet.tsx): its opacity, and its tint multiplied over the sheet as a
+// still layer of paint, never a CSS filter, so nothing but transforms and opacity is ever worked out as it moves.
+// Pure, tested.
 
 export interface FaceLook {
   id: string;
   kind: 'ghost' | 'tinted' | 'clear';
   /** Opacity at its fullest. */
   opacity: number;
-  /** The sheet's paint for this look. */
-  tone: GhostTone;
+  /** A faint, cold colour multiplied over the grey sheet; null leaves the sheet its own grey. */
+  tint: string | null;
 }
 
-/** The ghost's own colours: an aged, pale bone, cold grey in the folds, near-black sockets. */
-export const GHOST_TONE: GhostTone = { cloth: '#d9d4c7', shade: '#9fa3a3', socket: '#0d0c0b', light: '#eee9db' };
-
 export const FACE_LOOKS: readonly FaceLook[] = [
-  { id: 'ghost-pale', kind: 'ghost', opacity: 0.4, tone: { ...GHOST_TONE, cloth: '#dcd9d1', shade: '#a6aaab' } },
-  { id: 'ghost-faint', kind: 'ghost', opacity: 0.28, tone: { ...GHOST_TONE, cloth: '#d2cfc7', shade: '#9a9fa1' } },
-  { id: 'sickly-green', kind: 'tinted', opacity: 0.7, tone: { ...GHOST_TONE, cloth: '#cdd0bd', shade: '#8f9886' } },
-  { id: 'dim-rust', kind: 'tinted', opacity: 0.7, tone: { ...GHOST_TONE, cloth: '#c9bcab', shade: '#8f7f72' } },
-  { id: 'cold-blue', kind: 'tinted', opacity: 0.7, tone: { ...GHOST_TONE, cloth: '#c9cfd1', shade: '#8b979d' } },
-  { id: 'clear', kind: 'clear', opacity: 0.85, tone: GHOST_TONE },
+  { id: 'ghost-pale', kind: 'ghost', opacity: 0.4, tint: null },
+  { id: 'ghost-faint', kind: 'ghost', opacity: 0.28, tint: null },
+  { id: 'sickly-green', kind: 'tinted', opacity: 0.7, tint: '#d6e8da' },
+  { id: 'frost', kind: 'tinted', opacity: 0.7, tint: '#dcebeb' },
+  { id: 'cold-blue', kind: 'tinted', opacity: 0.7, tint: '#dfe6ef' },
+  { id: 'clear', kind: 'clear', opacity: 0.85, tint: null },
 ];
 
 /** The looks the swarm draws from (tinted only). */
@@ -67,11 +57,14 @@ export function variantStyle(variant: FaceVariant): { transform: string } {
   };
 }
 
-/** The legend swarm: 6 to 10 ghosts hanging from the top of the screen on threads. */
-export const SWARM = { count: [6, 10], height: [64, 150], thread: [30, 260], tilt: 8, stagger: 0.22, swayDegrees: [2, 4] } as const;
+/**
+ * The legend swarm: 6 to 10 full-length sheet ghosts hanging from the top of the screen on threads. Taller than they
+ * are wide (about 1 by 3), and never reaching further down than 430px, clear of the line under them on most screens.
+ */
+export const SWARM = { count: [6, 10], height: [100, 220], thread: [30, 210], tilt: 8, stagger: 0.22, swayDegrees: [2, 4] } as const;
 
 export interface SwarmItem {
-  /** Where it hangs across the screen (0 to 1), the thread's length and the face's height (px). */
+  /** Where it hangs across the screen (0 to 1), the thread's length and the ghost's height (px). */
   at: number;
   thread: number;
   height: number;

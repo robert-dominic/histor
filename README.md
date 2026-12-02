@@ -79,7 +79,7 @@ Sign your certificate and share the link. Whoever opens it sees your verdict, an
 
 ## The costume
 
-Kiroween asked for a costume, so every part of Histor wears one. The case files are aged paper with tape and coffee rings. The board is old cork. The map is a hand-inked sea chart. Every modal is a stamped case card, and every main button is a rubber stamp. An old, tattered sheet of a ghost, drawn in code, peeks in from the edges now and then, with points of light in its eyes that follow you.
+Kiroween asked for a costume, so every part of Histor wears one. The case files are aged paper with tape and coffee rings. The board is old cork. The map is a hand-inked sea chart. Every modal is a stamped case card, and every main button is a rubber stamp. An old, tattered sheet of a ghost, always in grey, peeks in from the edges now and then, with points of light in its eyes that follow you.
 
 ---
 

@@ -17,7 +17,7 @@ src/
   costume/textures/   desk textures
   features/
     board/            desk, files, reader, pins, theories, threads and dragging
-    dread/            preloader, the ghost (GhostFace, drawn in code), ghost lines, legend twitch and jump scare
+    dread/            preloader, the ghost (GhostSheet, the grey sheet picture), ghost lines, legend twitch and the jump scare with its face
     fork/             closing card at the story question
     hook/             case hook screen
     landing/          gallery landing page, frames, opening and music button

@@ -4,9 +4,9 @@
 // navigation (`location.key`) for the tab's session, so a reload of the report does not play it again.
 
 export const JUMP_SCARE = {
-  /** The line the pen writes under the eye. */
+  /** The line the pen writes under the swarm. */
   line: 'You trusted a legend.',
-  /** The black beat before the eye, and how long the eye and the line hold before the reveal goes on (s). */
+  /** The black beat before the sting and the face's flash, and how long the swarm and the line hold before the reveal goes on (s). */
   beat: 0.35,
   hold: 1.6,
   /** Reduced motion: how long the line simply shows (s). */

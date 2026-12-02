@@ -11,7 +11,8 @@ import EyeWatcher from '@/features/dread/EyeWatcher';
 import gsap from 'gsap';
 import { setStoryReading } from '@/lib/story-reading';
 import { EYE, LEGENDS_EYE, boxIsClear, eyeDue, faceForced, eyePlacement, legendsPlacement, nextEyeAt, slideFrom, type ScreenBox } from '@/lib/eye-watch';
-import { FACE_VARIANT } from '@/lib/face-looks';
+import { FACE_LOOKS, FACE_VARIANT } from '@/lib/face-looks';
+import { GHOST_SHEET, SCARE_FACE } from '@/lib/ghost-images';
 import { MIX, SAMPLES } from '@/lib/sound/levels';
 import { freshMemory, soundFor } from '@/lib/sound/sound-map';
 import { onStoryEvent, type StoryEvent } from '@/lib/story-events';
@@ -109,7 +110,7 @@ describe('where', () => {
 });
 
 describe('the ghost', () => {
-  test('drawn in code, 3 to 5 seconds, with its sound, its sockets and points of light, and no mouth', () => {
+  test('the grey sheet picture, 3 to 5 seconds, with its sound, in one of the six looks, its points of light over the holes', () => {
     stubMatchMedia();
     clearScreen();
     const heard: StoryEvent['type'][] = [];
@@ -124,14 +125,20 @@ describe('the ghost', () => {
     expect(eye!.getAttribute('aria-hidden')).toBe('true');
     expect(eye!.className).toContain('pointer-events-none');
     expect(['left', 'right', 'top', 'bottom']).toContain(eye!.dataset.eyeEdge);
-    const face = eye!.querySelector('[data-face="svg"]')!;
-    // The ghost, drawn in code in one of the six looks: no picture, no filter, no mouth outside the jump scare.
-    expect(face.querySelector('image')).toBeNull();
-    expect(eye!.querySelector<HTMLElement>('[data-eye-look]')!.style.filter).toBe('');
-    expect(face.getAttribute('data-ghost-look')).toBe(eye!.querySelector<HTMLElement>('[data-eye-look]')!.dataset.eyeLook);
-    expect(face.querySelector('[data-face="mouth"]')).toBeNull();
-    expect(face.querySelectorAll('[data-face="socket"]')).toHaveLength(2);
-    expect(face.querySelectorAll('[data-face="gaze"] [data-face="point"]')).toHaveLength(2);
+    // Its box has the peek picture's own proportions.
+    expect(eye!.style.width).toBe(`${EYE.width}px`);
+    expect(eye!.style.height).toBe(`${EYE.height}px`);
+    expect(EYE.width / EYE.height).toBeCloseTo(GHOST_SHEET.peek.crop.width / GHOST_SHEET.peek.crop.height, 6);
+    // The sheet's head and shoulders, in one of the six looks, with no CSS filter; never the jump scare's face.
+    const ghost = eye!.querySelector<HTMLElement>('[data-ghost="sheet"]')!;
+    const look = eye!.querySelector<HTMLElement>('[data-eye-look]')!;
+    expect(ghost.dataset.ghostVersion).toBe('peek');
+    expect(ghost.querySelector('img')!.getAttribute('src')).toBe(GHOST_SHEET.peek.src);
+    expect(FACE_LOOKS.map(each => each.id)).toContain(look.dataset.eyeLook);
+    expect(ghost.dataset.ghostLook).toBe(look.dataset.eyeLook);
+    expect(look.style.filter).toBe('');
+    expect(ghost.querySelectorAll('[data-ghost="gaze"] [data-ghost="point"]')).toHaveLength(2);
+    expect(document.querySelector(`img[src="${SCARE_FACE.flash.src}"]`)).toBeNull();
     // In, a stay of 3 to 5 seconds, then out.
     const tweens = gsap.getTweensOf(eye);
     const fadeIn = tweens.find(tween => typeof tween.vars.opacity === 'number' && tween.vars.opacity > 0)!;
@@ -303,8 +310,10 @@ describe('the legends room', () => {
     expect(ghost.dataset.eyeRoom).toBe('legends');
     expect(['left', 'right']).toContain(ghost.dataset.eyeEdge);
     expect(overBook({ left: parseFloat(ghost.style.left), top: parseFloat(ghost.style.top) }, BOOK)).toBe(false);
-    expect(ghost.querySelector('[data-face="svg"]')).not.toBeNull();
-    expect(ghost.querySelector('[data-face="mouth"]')).toBeNull();
+    // The same grey sheet, peeking; never the jump scare's face.
+    expect(ghost.querySelector('[data-ghost="sheet"]')?.getAttribute('data-ghost-version')).toBe('peek');
+    expect(ghost.querySelector('img')!.getAttribute('src')).toBe(GHOST_SHEET.peek.src);
+    expect(document.querySelector(`img[src="${SCARE_FACE.flash.src}"]`)).toBeNull();
     expect(heard).toContainEqual({ type: 'eye', room: 'legends' });
     stop();
   });

@@ -18,7 +18,7 @@ npm run build    # the finished site, in dist/
 ## The top-level folders
 
 - **`src/`**: the app itself. Every page, every piece of the screen, every rule.
-- **`public/`**: files the browser loads as they are: the logo and icons, the certificate's paper, the sound effects, the music and the narration.
+- **`public/`**: files the browser loads as they are: the logo and icons, the certificate's paper, the ghost's two pictures, the sound effects, the music and the narration.
 - **`docs/content/`**: the case text, written as plain documents first (see "How a case is built").
 - **`scripts/`**: helper programs run by hand with `npm run` (see "The scripts").
 - **`api/`**: one small serverless function that draws the preview picture for a shared result link.
@@ -36,7 +36,7 @@ npm run build    # the finished site, in dist/
 | The verdict, certificate and report | `src/features/verdict/`, at `/case/<case>/verdict` and `/report` |
 | A shared result | `src/pages/SharedResult.tsx` |
 | Credits and Sources | `src/pages/Credits.tsx`, `src/pages/Sources.tsx` |
-| The ghost (drawn in code, `GhostFace.tsx`), ghost lines and the one jump scare | `src/features/dread/` |
+| The ghost (a grey picture of a ghost in a tattered sheet, `GhostSheet.tsx`, peeking in at the edges), ghost lines and the one jump scare (a grey face flashes in, then sheet ghosts drop on threads) | `src/features/dread/`; the two pictures in `public/ghost/`, described in `src/lib/ghost-images.ts` |
 | Tappable names (portals) | `src/features/portals/` |
 | Shared pieces (stamps, the case card, buttons) | `src/components/` |
 | Rules and helpers (sound engine, motion, saving) | `src/lib/` |
@@ -65,7 +65,7 @@ Run with `npm run <name>`.
 - `content:check`: checks every case-files document and supplied legends document for its required structure and source-line shape.
 - `sfx:import`, `music:import`: turn the original recordings into small MP3s and write their credits.
 - `voice:generate <case>`: turns narration recordings into clips (or generates missing ones with Gemini TTS).
-- `landing:images`, `landing:textures`, `costume:import`: prepare pictures and paper textures as small WebP files.
+- `landing:images`, `landing:textures`, `costume:import`: prepare pictures and paper textures as small WebP files. `costume:import` also makes the ghost's two pictures, always in grey, in `public/ghost/`: the sheet ghost's head and shoulders for peeking (`sheet-peek`), the whole sheet for the jump-scare swarm (`sheet-full`), and the jump scare's face (`face-flash`).
 
 The original recordings and pictures are kept outside the repo, so only the small, finished files are committed.
 

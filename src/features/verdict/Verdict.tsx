@@ -4,13 +4,15 @@
 // The theories lie as notes on the desk, under a still lamp. When the hold completes, the chosen note is
 // stamped "Chosen" (a rubber ink stamp, `stamp.hit`), and then the case closes.
 // Reduced motion: a plain confirm button instead of the hold, and the stamp simply appears.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useInvestigation } from '@/app/InvestigationProvider';
 import DeskSurface from '@/features/board/DeskSurface';
 import Lamp from '@/features/board/Lamp';
 import HoldToClose from '@/features/verdict/HoldToClose';
+import { buildCaseReport } from '@/lib/case-report';
 import { saveClosedOn } from '@/lib/closed-on';
+import { preloadJumpScare } from '@/lib/ghost-preload';
 import { stampHit } from '@/lib/motion';
 import { emitStoryEvent } from '@/lib/story-events';
 import { useReducedMotion } from '@/lib/use-reduced-motion';
@@ -31,6 +33,14 @@ export default function Verdict() {
   useEffect(() => () => void pressRef.current?.kill(), []);
   // Leaving the verdict (choosing, or going away): the heartbeat stops.
   useEffect(() => () => emitStoryEvent({ type: 'heartbeat', on: false }), []);
+  // Relied on a legend: the jump scare may follow on the report, so its pictures are fetched now, and its face is
+  // there at the sting (the face only where it flashes: not under reduced motion).
+  const trustsLegend = useMemo(() => buildCaseReport(caseData, state).legendsTrusted.length > 0, [caseData, state]);
+  useEffect(() => {
+    if (trustsLegend) {
+      preloadJumpScare({ flash: !reducedMotion });
+    }
+  }, [trustsLegend, reducedMotion]);
 
   if (state.opened.length < caseData.closeThreshold) {
     return <Navigate to={`${base}/files`} replace />;

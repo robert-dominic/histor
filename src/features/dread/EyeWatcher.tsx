@@ -1,19 +1,21 @@
 // src/features/dread/EyeWatcher.tsx
-// The ghost (GhostFace). On a case's story or desk it peeks in from a random edge of the screen (left, right, top or
-// bottom, near a corner) after 30 seconds of activity, then every 60 to 90 seconds on the story and 30 to 60 on the
-// desk, doubled on a phone (eye-watch.ts), for 3 to 5 seconds, then fades away. It may lie over the floor, the board
-// or the story's picture; it never appears while a modal (an open file, a guide, a card) is up. Its points of light
-// follow the cursor. The eye sound comes with it.
+// The ghost (GhostSheet, the grey sheet picture's head and shoulders). On a case's story or desk it peeks in from a
+// random edge of the screen (left, right, top or bottom, near a corner) after 30 seconds of activity, then every 60 to
+// 90 seconds on the story and 30 to 60 on the desk, doubled on a phone (eye-watch.ts), for 3 to 5 seconds, then fades
+// away. It may lie over the floor, the board or the story's picture; it never appears while a modal (an open file, a
+// guide, a card) is up. The points of light in its eye holes follow the cursor. The eye sound comes with it.
 // The legends room has its own, rarer ghost: the first after about 45 seconds of activity there, then every 60 to 90
 // (doubled on a phone), peeking only from the room's left or right edge, never over the book's pages, with the same
 // breath of a sound, quieter. Never on the report. In development, ?face=now shows it at once.
-// Under reduced motion it never appears. A one-second timer counts activity; nothing runs between appearances.
+// Under reduced motion it never appears. A one-second timer counts activity; nothing runs between appearances. Its
+// picture is fetched once a case page is open, so it never fades in empty.
 import { isLoading } from '@/lib/loading';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import GhostFace from '@/features/dread/GhostFace';
+import GhostSheet from '@/features/dread/GhostSheet';
 import { pickFaceVariant, variantStyle, type FaceVariant } from '@/lib/face-looks';
 import { EYE, LEGENDS_EYE, eyePlacement, eyeDue, faceForced, legendsPlacement, nextEyeAt, slideFrom, type EyePlacement } from '@/lib/eye-watch';
+import { preloadGhostPeek } from '@/lib/ghost-preload';
 import { MOTION_QUERIES, tween } from '@/lib/motion';
 import { isStoryReading } from '@/lib/story-reading';
 import { narrator } from '@/lib/sound';
@@ -75,6 +77,9 @@ export default function EyeWatcher() {
     };
     const placeFor = (legends: boolean) => (legends ? legendsPlace() : eyePlacement({ width: window.innerWidth, height: window.innerHeight }));
     const tick = setInterval(() => {
+      if (onCasePage()) {
+        preloadGhostPeek();
+      }
       const legends = onLegends();
       const forced = faceForced(window.location.search, import.meta.env.DEV) && forcedFor !== window.location.href;
       if (forced && !open && onCasePage() && !isLoading() && document.querySelector('[aria-modal="true"]') === null) {
@@ -162,7 +167,7 @@ export default function EyeWatcher() {
       style={{ left: place.left, top: place.top, width: EYE.width, height: EYE.height }}
     >
       <div className="h-full w-full" data-eye-look={variant.look.id} style={variantStyle(variant)}>
-        <GhostFace className="block h-full w-full" look={variant.look} mirror={variant.mirror} />
+        <GhostSheet version="peek" className="block h-full w-full" look={variant.look} mirror={variant.mirror} />
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { exhibits } from '@/cases';
 import maryCeleste from '@/cases/mary-celeste/case';
 import { APP_CREDITS, SFX_FILES, caseCredits } from '@/lib/credits';
+import { GHOST_SHEET, SCARE_FACE } from '@/lib/ghost-images';
 import { APP_PLAYLIST } from '@/lib/sound/app-music';
 
 const ROOT = process.cwd();
@@ -23,6 +24,25 @@ describe('the credits cover every file', () => {
       expect(text, name).toContain(base);
     }
     expect(text).toContain('Caveat');
+  });
+
+  test('the ghost\'s two pictures: every file, with its author, Pixabay and the Pixabay Content License', () => {
+    const ghosts = files('public/ghost');
+    expect([...ghosts].sort()).toEqual([GHOST_SHEET.peek, GHOST_SHEET.full, SCARE_FACE.flash].map(picture => picture.src.replace('/ghost/', '')).sort());
+    for (const name of ghosts) {
+      expect(text, name).toContain(parse(name).name);
+    }
+    const sheet = lines.find(line => line.what.includes('sheet-peek'))!;
+    expect(sheet.what).toContain('sheet-full');
+    const face = lines.find(line => line.what.includes('face-flash'))!;
+    for (const [line, author] of [[sheet, 'Wolfgang Eckert'], [face, 'Pete Linforth']] as const) {
+      expect(line.credit).toContain(author);
+      expect(line.credit).toContain('from Pixabay');
+      expect(line.credit).toContain('Pixabay Content License');
+      expect(line.credit).toContain('shown in grey');
+    }
+    // The ghost is a picture now: no credit for one drawn in code.
+    expect(text).not.toMatch(/drawn in code|inline SVG/i);
   });
 
   test('every sound effect', () => {
