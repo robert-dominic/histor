@@ -86,7 +86,9 @@ export default function Case() {
   // the hook's end or its Skip), with a timer as the fallback in case that signal never comes. On a reload the hook is
   // skipped and the music asks at once, to start with the first gesture.
   const hookLines = caseData?.hook.lines.length ?? 0;
-  const hookVoiced = (VOICE_LIBRARY[caseData?.id ?? '']?.hook?.length ?? 0) === hookLines && hookLines > 0;
+  // A clip per line, and perhaps one more for the dateline.
+  const hookClips = VOICE_LIBRARY[caseData?.id ?? '']?.hook?.length ?? 0;
+  const hookVoiced = hookLines > 0 && (hookClips === hookLines || hookClips === hookLines + 1);
   const hookPlaying = showHook && hookOf === null;
   const [hookOverdue, setHookOverdue] = useState<string | null>(null);
   useEffect(() => {

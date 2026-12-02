@@ -1,5 +1,6 @@
 // scripts/voice-generate.mjs: `npm run voice:generate <case> [--force] [--no-api]`
 // One clip per hook line, per step of each chapter, per chapter title, and the question of docs/content/<case>/story.md.
+// The hook's dateline (its italic line) is read too when its recording is there: hook-<lines + 1>.
 // The WAVs live in ~/histor-media/voice/<case>/steps/ (HISTOR_MEDIA overrides; never committed), named hook-N, title-N,
 // chN-K (chapter N, step K) and question. A WAV already there (hand-recorded or generated before) is used as it is; only a
 // missing one is made with Gemini TTS (not with --no-api). Each is converted to MP3 (mono 64 kbps, loudness matched) in
@@ -29,6 +30,10 @@ const plain = text => text.replace(/\*\*|\*|\[|\]/g, '').replace(/\{\{ref:[^|}]*
 const story = readFileSync(join(root, 'docs', 'content', caseId, 'story.md'), 'utf8');
 const hookSection = /^## Hook[^\n]*\n([\s\S]*?)(?=^---\s*$|^## )/m.exec(story)?.[1] ?? '';
 const hook = hookSection.split('\n').filter(line => line.trim() !== '' && !/^\*.*\*$/.test(line.trim())).map(plain);
+const dateline = hookSection.split('\n').map(line => line.trim()).find(line => /^\*.*\*$/.test(line));
+const datelineName = `hook-${hook.length + 1}`;
+// Only when it has been recorded: a case without a dateline clip is not missing one.
+const datelineJob = dateline !== undefined && existsSync(join(media, `${datelineName}.wav`)) ? [{ name: datelineName, text: plain(dateline) }] : [];
 const chapters = [];
 let current = null;
 let inBlock = false;
@@ -57,6 +62,7 @@ const question = /centralQuestion:\s*'((?:[^'\\]|\\.)*)'/.exec(caseSource)?.[1].
 
 const jobs = [
   ...hook.map((text, i) => ({ name: `hook-${i + 1}`, text })),
+  ...datelineJob,
   ...chapters.flatMap((chapter, c) => chapter.steps.map((lines, k) => ({ name: `ch${c + 1}-${k + 1}`, text: lines.join(' ') }))),
   ...chapters.map((chapter, c) => ({ name: `title-${c + 1}`, text: chapter.title })),
   ...(question ? [{ name: 'question', text: question }] : []),
@@ -151,7 +157,11 @@ const library = {
   })(),
   title: chapters.map((_, c) => (has(`title-${c + 1}`) ? web(`title-${c + 1}`) : '')),
   steps: stepNames.map(names => (all(names) ? names.map(web) : [])),
-  hook: hook.length > 0 && all(hook.map((_, i) => `hook-${i + 1}`)) ? hook.map((_, i) => web(`hook-${i + 1}`)) : [],
+  // One clip per hook line, then the dateline's when it was recorded.
+  hook:
+    hook.length > 0 && all(hook.map((_, i) => `hook-${i + 1}`))
+      ? [...hook.map((_, i) => web(`hook-${i + 1}`)), ...(datelineJob.length > 0 && has(datelineName) ? [web(datelineName)] : [])]
+      : [],
   question: has('question') ? web('question') : null,
 };
 const libraryFile = join(root, 'src', 'lib', 'voice-library.ts');

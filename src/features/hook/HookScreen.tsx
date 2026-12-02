@@ -21,7 +21,10 @@ interface HookScreenProps {
   hook: CaseHook;
   /** The case's picture, shown very dark behind the lines. */
   image?: ImageAsset;
-  /** One narration clip per line (`VOICE_LIBRARY[case].hook`): each plays as its line appears, and the next line waits for it. */
+  /**
+   * One narration clip per line (`VOICE_LIBRARY[case].hook`): each plays as its line appears, and the next line waits for
+   * it. One more, when there is one, is the dateline's: it plays as the dateline appears, and the dissolve waits for it.
+   */
   clips?: string[];
   /** The dissolve begins: the story can mount under the screen. Called once. */
   onEnded: () => void;
@@ -74,6 +77,25 @@ export default function HookScreen({ hook, image, clips = [], onEnded, onDone }:
         };
         skipRef.current = () => end(HOOK_PACE.skipDissolve);
 
+        const voiced = clips.length === hook.lines.length || clips.length === hook.lines.length + 1;
+        const datelineClip = clips.length === hook.lines.length + 1 ? clips[hook.lines.length] : undefined;
+        /** The voice leads: the timeline waits at `at` until the clip ends (at once when the sound is off). */
+        const speak = (clip: string, at: number) =>
+          timeline.call(
+            () => {
+              if (!sound.isOn('effects')) {
+                return;
+              }
+              timeline.pause();
+              void narrator.play(clip).then(() => {
+                if (!finished) {
+                  timeline.resume();
+                }
+              });
+            },
+            undefined,
+            at
+          );
         // `data` marks it as the hook's own timeline (tests settle it with this).
         const timeline = gsap.timeline({ data: 'hook', onComplete: () => end(HOOK_PACE.dissolve) });
         let at: number = HOOK_PACE.before;
@@ -81,25 +103,11 @@ export default function HookScreen({ hook, image, clips = [], onEnded, onDone }:
           timeline.fromTo(line, { opacity: 0, y: rise }, { opacity: 1, y: 0, ...tween('ink.in') }, at);
           timeline.call(() => emitStoryEvent({ type: 'hook-line', index }), undefined, at);
           at += tween('ink.in').duration;
-          const clip = clips.length === hook.lines.length ? clips[index] : undefined;
+          const clip = voiced ? clips[index] : undefined;
           if (clip !== undefined) {
             // The voice leads: the timeline waits here until the clip ends (at once when the sound is off, so the
             // line then holds for its usual time). The question loop sits under the voice through the mix's focus dip.
-            timeline.call(
-              () => {
-                if (!sound.isOn('effects')) {
-                  return;
-                }
-                timeline.pause();
-                void narrator.play(clip).then(() => {
-                  if (!finished) {
-                    timeline.resume();
-                  }
-                });
-              },
-              undefined,
-              at
-            );
+            speak(clip, at);
           }
           at += clip !== undefined && sound.isOn('effects') ? NARRATION.beat : HOOK_PACE.lineHold;
           timeline.to(line, { opacity: 0, ...tween('ink.out') }, at);
@@ -107,6 +115,9 @@ export default function HookScreen({ hook, image, clips = [], onEnded, onDone }:
         });
         if (dateline !== null) {
           timeline.fromTo(dateline, { opacity: 0 }, { opacity: 1, duration: HOOK_PACE.datelineIn, ease: tween('ink.in').ease }, at);
+          if (datelineClip !== undefined) {
+            speak(datelineClip, at + HOOK_PACE.datelineIn);
+          }
           at += HOOK_PACE.datelineIn + HOOK_PACE.datelineHold;
         }
         // The timeline ends once the dateline has been held; the dissolve follows.

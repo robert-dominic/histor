@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import HookScreen from '@/features/hook/HookScreen';
 import { onStoryEvent, type StoryEvent } from '@/lib/story-events';
 import { stubMatchMedia } from '@/test/match-media';
-import { narrator } from '@/lib/sound';
+import { narrator, sound } from '@/lib/sound';
 import maryCeleste from '@/cases/mary-celeste/case';
 
 beforeEach(() => stubMatchMedia({ reducedMotion: false }));
@@ -110,5 +110,34 @@ describe('HookScreen', () => {
     expect(onEnded).toHaveBeenCalledTimes(1);
     play.mockRestore();
     stopVoice.mockRestore();
+  });
+
+  test('with one clip more than its lines, the last is the dateline\'s: it plays as the dateline appears', async () => {
+    const on = vi.spyOn(sound, 'isOn').mockReturnValue(true);
+    const play = vi.spyOn(narrator, 'play').mockResolvedValue(undefined);
+    const clips = [...maryCeleste.hook.lines.map((_, index) => `/clip-${index}.mp3`), '/dateline.mp3'];
+    render(<HookScreen hook={maryCeleste.hook} clips={clips} onEnded={vi.fn()} onDone={vi.fn()} />);
+    // Walk the hook's timeline forward step by step: each clip pauses it, so a single jump would stop at the first.
+    const timeline = gsap.globalTimeline.getChildren(true, false, true).find(child => child.data === 'hook')!;
+    for (let t = 0; t <= timeline.duration() + 0.1; t += 0.1) {
+      await act(async () => {
+        timeline.time(t, false);
+      });
+    }
+    expect(play.mock.calls.map(([src]) => src)).toEqual(clips);
+    play.mockRestore();
+    on.mockRestore();
+  });
+
+  test('with a clip count that matches neither, no clip plays', () => {
+    const on = vi.spyOn(sound, 'isOn').mockReturnValue(true);
+    const play = vi.spyOn(narrator, 'play').mockResolvedValue(undefined);
+    render(<HookScreen hook={maryCeleste.hook} clips={['/only-one.mp3']} onEnded={vi.fn()} onDone={vi.fn()} />);
+    act(() => {
+      gsap.globalTimeline.getChildren(true, false, true).filter(child => child.data === 'hook').forEach(child => child.progress(1, false));
+    });
+    expect(play).not.toHaveBeenCalled();
+    play.mockRestore();
+    on.mockRestore();
   });
 });
