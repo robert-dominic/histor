@@ -1,19 +1,20 @@
 // src/pages/NotFound.tsx
 // Shown for any address that is not a page of the app. A case card on the dark page, stamped CASE No. 404, with one
-// stamp button back to the archive. The face peeks in once from an edge, with the eye sound (never under reduced motion).
+// stamp button back to the archive. The ghost (GhostFace) peeks in once from an edge, with the eye sound (never under
+// reduced motion).
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import CaseCard from '@/components/CaseCard';
 import StampButton from '@/components/StampButton';
-import Face from '@/features/dread/Face';
+import GhostFace from '@/features/dread/GhostFace';
 import LandingHeader from '@/features/landing/LandingHeader';
 import { pickFaceVariant, variantStyle, type FaceVariant } from '@/lib/face-looks';
 import { EYE, eyePlacement, slideFrom, type EyePlacement } from '@/lib/eye-watch';
 import { MOTION_QUERIES, tween } from '@/lib/motion';
 import { emitStoryEvent } from '@/lib/story-events';
 
-/** How long the face waits before it peeks in (ms). */
+/** How long the ghost waits before it peeks in (ms). */
 const PEEK_AFTER = 1800;
 
 export default function NotFound() {
@@ -21,7 +22,7 @@ export default function NotFound() {
   const faceRef = useRef<HTMLDivElement>(null);
   const [peek, setPeek] = useState<{ place: EyePlacement; variant: FaceVariant } | null>(null);
 
-  // The face, once.
+  // The ghost, once.
   useEffect(() => {
     if (typeof window.matchMedia !== 'function' || window.matchMedia(MOTION_QUERIES.reduced).matches) {
       return;
@@ -76,7 +77,7 @@ export default function NotFound() {
           style={{ left: peek.place.left, top: peek.place.top, width: EYE.width, height: EYE.height }}
         >
           <div className="h-full w-full" data-eye-look={peek.variant.look.id} style={variantStyle(peek.variant)}>
-            <Face className="block h-full w-full" mirror={peek.variant.mirror} />
+            <GhostFace className="block h-full w-full" look={peek.variant.look} mirror={peek.variant.mirror} />
           </div>
         </div>
       )}

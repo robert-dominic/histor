@@ -36,7 +36,7 @@ npm run build    # the finished site, in dist/
 | The verdict, certificate and report | `src/features/verdict/`, at `/case/<case>/verdict` and `/report` |
 | A shared result | `src/pages/SharedResult.tsx` |
 | Credits and Sources | `src/pages/Credits.tsx`, `src/pages/Sources.tsx` |
-| The face, ghost lines and the one jump scare | `src/features/dread/` |
+| The ghost (drawn in code, `GhostFace.tsx`), ghost lines and the one jump scare | `src/features/dread/` |
 | Tappable names (portals) | `src/features/portals/` |
 | Shared pieces (stamps, the case card, buttons) | `src/components/` |
 | Rules and helpers (sound engine, motion, saving) | `src/lib/` |

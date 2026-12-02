@@ -1,15 +1,19 @@
 // @vitest-environment jsdom
 // src/features/dread/__tests__/Eye.test.tsx
-// The face: every 12 to 20s of activity, 3 to 5s, peeking from a random edge on the story pages and the desk, where
-// nothing is read or pressed and no modal is up; with its sound; never under reduced motion. The case data's
-// eyeZones are still validated.
+// The ghost: after 30s of activity, then every 60 to 90s on the story and 30 to 60s on the desk, for 3 to 5s, peeking
+// from a random edge where no modal is up; with its sound; never under reduced motion. The legends room's ghost: after
+// about 45s of activity there, then every 60 to 90s, only from the left or right edge and never over the book, with a
+// quieter sound. Never on the report. The case data's eyeZones are still validated.
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import maryCeleste from '@/cases/mary-celeste/case';
 import EyeWatcher from '@/features/dread/EyeWatcher';
 import gsap from 'gsap';
 import { setStoryReading } from '@/lib/story-reading';
-import { EYE, boxIsClear, eyeDue, faceForced, eyePlacement, nextEyeAt, slideFrom } from '@/lib/eye-watch';
+import { EYE, LEGENDS_EYE, boxIsClear, eyeDue, faceForced, eyePlacement, legendsPlacement, nextEyeAt, slideFrom, type ScreenBox } from '@/lib/eye-watch';
+import { FACE_VARIANT } from '@/lib/face-looks';
+import { MIX, SAMPLES } from '@/lib/sound/levels';
+import { freshMemory, soundFor } from '@/lib/sound/sound-map';
 import { onStoryEvent, type StoryEvent } from '@/lib/story-events';
 import { validateCase } from '@/lib/validate-case';
 import { stubMatchMedia } from '@/test/match-media';
@@ -104,8 +108,8 @@ describe('where', () => {
   });
 });
 
-describe('the face', () => {
-  test('whole and clear, 3 to 5 seconds, with its sound, glowing eyes and mouth', () => {
+describe('the ghost', () => {
+  test('drawn in code, 3 to 5 seconds, with its sound, its sockets and points of light, and no mouth', () => {
     stubMatchMedia();
     clearScreen();
     const heard: StoryEvent['type'][] = [];
@@ -121,11 +125,13 @@ describe('the face', () => {
     expect(eye!.className).toContain('pointer-events-none');
     expect(['left', 'right', 'top', 'bottom']).toContain(eye!.dataset.eyeEdge);
     const face = eye!.querySelector('[data-face="svg"]')!;
-    // The picture is shown whole: no darkening filter.
-    expect(face.querySelector('image')).not.toBeNull();
-    expect(face.querySelector('image')!.getAttribute('style')).toBeNull();
-    expect(face.querySelector('[data-face="mouth"]')).not.toBeNull();
-    expect(face.querySelectorAll('[data-face="gaze"] circle').length).toBeGreaterThanOrEqual(2);
+    // The ghost, drawn in code in one of the six looks: no picture, no filter, no mouth outside the jump scare.
+    expect(face.querySelector('image')).toBeNull();
+    expect(eye!.querySelector<HTMLElement>('[data-eye-look]')!.style.filter).toBe('');
+    expect(face.getAttribute('data-ghost-look')).toBe(eye!.querySelector<HTMLElement>('[data-eye-look]')!.dataset.eyeLook);
+    expect(face.querySelector('[data-face="mouth"]')).toBeNull();
+    expect(face.querySelectorAll('[data-face="socket"]')).toHaveLength(2);
+    expect(face.querySelectorAll('[data-face="gaze"] [data-face="point"]')).toHaveLength(2);
     // In, a stay of 3 to 5 seconds, then out.
     const tweens = gsap.getTweensOf(eye);
     const fadeIn = tweens.find(tween => typeof tween.vars.opacity === 'number' && tween.vars.opacity > 0)!;
@@ -222,6 +228,140 @@ describe('the face', () => {
     clearScreen();
     render(<EyeWatcher />);
     beActive(EYE.firstAfter + 130);
+    expect(document.querySelector('[data-eye-showing]')).toBeNull();
+  });
+});
+
+/** The legends room at 1440 by 900: the room under a 56px header, the book in the middle with 185px either side. */
+const ROOM: ScreenBox = { left: 0, top: 56, right: 1440, bottom: 900 };
+const BOOK: ScreenBox = { left: 185, top: 96, right: 1255, bottom: 860 };
+
+/** The ghost's box, at its largest (its biggest size and its tilt), overlaps the book. */
+function overBook(place: { left: number; top: number }, book: ScreenBox): boolean {
+  const grow = (EYE.width * (FACE_VARIANT.scale[1] - 1)) / 2;
+  return place.left - grow < book.right && place.left + EYE.width + grow > book.left && place.top - grow < book.bottom && place.top + EYE.height + grow > book.top;
+}
+
+/** The legends room on the screen: its section, the book's frame inside it, measured as `room` and `book`. */
+function legendsRoom(viewport: { width: number; height: number }, room: ScreenBox, book: ScreenBox) {
+  window.history.pushState({}, '', '/case/mary-celeste/legends');
+  vi.stubGlobal('innerWidth', viewport.width);
+  vi.stubGlobal('innerHeight', viewport.height);
+  const section = document.createElement('section');
+  const frame = document.createElement('div');
+  frame.dataset.volume = 'frame';
+  section.append(frame);
+  document.body.append(section);
+  const rect = (box: ScreenBox) => () => ({ ...box, width: box.right - box.left, height: box.bottom - box.top, x: box.left, y: box.top, toJSON: () => ({}) }) as DOMRect;
+  section.getBoundingClientRect = rect(room);
+  frame.getBoundingClientRect = rect(book);
+}
+
+describe('the legends room', () => {
+  test('placement: the left or the right edge only, never over the book', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 300; i += 1) {
+      const place = legendsPlacement({ width: 1440, height: 900 }, BOOK, ROOM)!;
+      expect(place).not.toBeNull();
+      seen.add(place.edge);
+      expect(overBook(place, BOOK)).toBe(false);
+      expect(place.top).toBeGreaterThanOrEqual(ROOM.top);
+      expect(place.top + EYE.height).toBeLessThanOrEqual(ROOM.bottom);
+    }
+    expect([...seen].sort()).toEqual(['left', 'right']);
+  });
+
+  test('placement: a narrow margin, it peeks from behind the screen\'s edge, half of it at least, still clear of the book', () => {
+    const book = { left: 60, top: 80, right: 964, bottom: 740 };
+    for (let i = 0; i < 100; i += 1) {
+      const place = legendsPlacement({ width: 1024, height: 768 }, book, { left: 0, top: 56, right: 1024, bottom: 768 })!;
+      expect(place).not.toBeNull();
+      expect(overBook(place, book)).toBe(false);
+      const shown = place.edge === 'left' ? place.left + EYE.width : 1024 - place.left;
+      expect(shown).toBeGreaterThanOrEqual(EYE.width * LEGENDS_EYE.minVisible);
+    }
+  });
+
+  test('placement: no room beside or around the book (a phone), no ghost', () => {
+    const phoneBook = { left: 16, top: 64, right: 359, bottom: 600 };
+    expect(legendsPlacement({ width: 375, height: 667 }, phoneBook, { left: 0, top: 56, right: 375, bottom: 667 })).toBeNull();
+  });
+
+  test('it appears after about 45 seconds of activity there, beside the book, with the quieter breath', () => {
+    stubMatchMedia();
+    legendsRoom({ width: 1440, height: 900 }, ROOM, BOOK);
+    const heard: StoryEvent[] = [];
+    const stop = onStoryEvent(event => heard.push(event));
+    render(<EyeWatcher />);
+    beActive(EYE.firstAfter + 2);
+    expect(document.querySelector('[data-eye-showing]')).toBeNull();
+    beActive(LEGENDS_EYE.firstAfter - EYE.firstAfter - 3);
+    expect(document.querySelector('[data-eye-showing]')).toBeNull();
+    beActive(2);
+    const ghost = document.querySelector<HTMLElement>('[data-eye-showing]')!;
+    expect(ghost).not.toBeNull();
+    expect(ghost.dataset.eyeRoom).toBe('legends');
+    expect(['left', 'right']).toContain(ghost.dataset.eyeEdge);
+    expect(overBook({ left: parseFloat(ghost.style.left), top: parseFloat(ghost.style.top) }, BOOK)).toBe(false);
+    expect(ghost.querySelector('[data-face="svg"]')).not.toBeNull();
+    expect(ghost.querySelector('[data-face="mouth"]')).toBeNull();
+    expect(heard).toContainEqual({ type: 'eye', room: 'legends' });
+    stop();
+  });
+
+  test('then every 60 to 90 seconds of activity', () => {
+    stubMatchMedia();
+    legendsRoom({ width: 1440, height: 900 }, ROOM, BOOK);
+    const heard: StoryEvent[] = [];
+    const stop = onStoryEvent(event => heard.push(event));
+    render(<EyeWatcher />);
+    beActive(LEGENDS_EYE.firstAfter + 1);
+    expect(heard.filter(event => event.type === 'eye')).toHaveLength(1);
+    act(() => {
+      window.dispatchEvent(new Event('histor:eye-closed'));
+    });
+    beActive(EYE.betweenStory[0] - 2);
+    expect(heard.filter(event => event.type === 'eye')).toHaveLength(1);
+    beActive(EYE.betweenStory[1] - EYE.betweenStory[0] + 4);
+    expect(heard.filter(event => event.type === 'eye')).toHaveLength(2);
+    stop();
+  });
+
+  test('a phone whose book fills the width: never over the pages, so no ghost', () => {
+    stubMatchMedia();
+    legendsRoom({ width: 375, height: 667 }, { left: 0, top: 56, right: 375, bottom: 667 }, { left: 16, top: 64, right: 359, bottom: 600 });
+    render(<EyeWatcher />);
+    beActive(LEGENDS_EYE.firstAfter + 200);
+    expect(document.querySelector('[data-eye-showing]')).toBeNull();
+  });
+
+  test('the gaps double on a phone', () => {
+    for (let i = 0; i < 50; i += 1) {
+      const next = nextEyeAt(100, Math.random, false, true);
+      expect(next).toBeGreaterThanOrEqual(100 + EYE.betweenStory[0] * 2);
+      expect(next).toBeLessThanOrEqual(100 + EYE.betweenStory[1] * 2);
+    }
+    expect(eyeDue(LEGENDS_EYE.firstAfter - 1, 0, LEGENDS_EYE.firstAfter)).toBe(false);
+    expect(eyeDue(LEGENDS_EYE.firstAfter, 0, LEGENDS_EYE.firstAfter)).toBe(true);
+  });
+
+  test('its sound is the softest dread sound in the library, through the event table (so the switch mutes it)', () => {
+    const row = soundFor({ type: 'eye', room: 'legends' }, freshMemory());
+    expect(row?.cues).toEqual([{ sound: 'eye', gain: MIX.legendsEye }]);
+    const dread = Object.entries(SAMPLES).filter(([, sample]) => sample.category === 'dread');
+    const softest = Math.min(...dread.map(([, sample]) => sample.level));
+    expect(SAMPLES.eye.level).toBe(softest);
+    expect(SAMPLES.eye.level * MIX.legendsEye).toBeLessThan(softest);
+    expect(soundFor({ type: 'eye' }, freshMemory())?.cues).toEqual([{ sound: 'eye' }]);
+  });
+
+  test('never on the report, even after a long time in the legends room', () => {
+    stubMatchMedia();
+    legendsRoom({ width: 1440, height: 900 }, ROOM, BOOK);
+    render(<EyeWatcher />);
+    beActive(LEGENDS_EYE.firstAfter - 5);
+    window.history.pushState({}, '', '/case/mary-celeste/report');
+    beActive(EYE.betweenStory[1] * 2 + LEGENDS_EYE.firstAfter);
     expect(document.querySelector('[data-eye-showing]')).toBeNull();
   });
 });

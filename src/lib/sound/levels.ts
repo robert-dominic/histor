@@ -77,6 +77,8 @@ export const MIX = {
   /** Too quiet for too long on the desk (dread pass, 7): after this long without input, a distant creak, at most once every `creakEveryMs`. */
   quietMs: 25000,
   creakEveryMs: 90000,
+  /** The legends room's ghost: the eye's breath at this share of its level (the quietest dread moment). */
+  legendsEye: 0.6,
   /** What a lower tier dips to while a higher one plays. */
   focusDuck: 0.4,
   /** How fast it dips, and comes back. */

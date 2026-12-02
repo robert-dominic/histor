@@ -86,15 +86,16 @@ export const APP_CREDITS: { heading: string; lines: CreditLine[] }[] = [
       { what: 'Coffee stain (coffee-stain)', credit: 'Image by ha11ok from Pixabay, image 4232615 (Pixabay Content License)' },
       { what: 'Cork board (cork-board)', credit: 'Image by Stefan Schweihofer from Pixabay, image 1072366 (Pixabay Content License)' },
       { what: 'Desk wood (desk-wood)', credit: 'Image by Leonhard Niederwimmer from Pixabay, image 6380185 (Pixabay Content License)' },
-      { what: 'The face (face)', credit: 'Image by Ralph from Pixabay, image 2805137 (Pixabay Content License)' },
     ],
   },
   {
-    // Made for Histor: the logo and the H mark (public/brand, the favicons, the touch and preview images) and the
-    // certificate's paper (scripts/certificate-paper.mjs, from the old-paper texture above).
+    // Made for Histor: the logo and the H mark (public/brand, the favicons, the touch and preview images), the ghost
+    // (src/features/dread/GhostFace.tsx) and the certificate's paper (scripts/certificate-paper.mjs, from the old-paper
+    // texture above).
     heading: 'Made for Histor',
     lines: [
       { what: 'The Histor logo and H mark (brand, favicon, icon-192, icon-512, apple-touch-icon, og-default)', credit: 'Designed for Histor by Robert' },
+      { what: 'The ghost (drawn in code, GhostFace)', credit: 'Drawn for Histor in code (an inline SVG, no picture)' },
       { what: 'Certificate paper (certificate-paper)', credit: 'Made for Histor by script, from the old paper texture (Image by Gerd Altmann from Pixabay, Pixabay Content License)' },
     ],
   },

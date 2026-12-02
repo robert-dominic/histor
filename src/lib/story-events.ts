@@ -40,8 +40,8 @@ export type StoryEvent =
   | { type: 'ghosts'; count: number }
   // A final choice hovered at the verdict (dread pass), or no longer: the heartbeat.
   | { type: 'heartbeat'; on: boolean }
-  // The eye opening (dread pass, 4).
-  | { type: 'eye' }
+  // The ghost peeking in (dread pass, 4), or the jump scare's swarm. `room: 'legends'`: the legends room's ghost, quieter.
+  | { type: 'eye'; room?: 'legends' }
   // Too quiet for too long on the desk (dread pass, 7): no input for a while.
   | { type: 'quiet' }
   // The one jump scare's sting (dread pass, 8).

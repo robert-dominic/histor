@@ -11,6 +11,9 @@ import LegendVolume from '@/features/legends/LegendVolume';
 import { volumeSize } from '@/lib/legend-volume';
 import { stubMatchMedia } from '@/test/match-media';
 
+// These tests turn the real book page by page: a few seconds each alone, more beside the rest of the suite.
+vi.setConfig({ testTimeout: 20_000 });
+
 vi.mock('@/features/story/use-story-music', () => ({ useStoryMusic: vi.fn() }));
 
 let frames: FrameRequestCallback[] = [];

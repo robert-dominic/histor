@@ -67,7 +67,7 @@ Use short exits and clear entrances. Use Flip with `layout` when the implementat
 
 ## 6b. Dread motion
 
-The face is activity-based. `EYE.firstAfter` is 30 seconds. Later appearances occur every 60–90 active seconds in the story and 30–60 on the desk, doubled on phones. Each stays 3–5 seconds. It uses timers rather than an idle frame loop, and it is absent under reduced motion.
+The ghost (`GhostFace`, drawn in code) is activity-based. `EYE.firstAfter` is 30 seconds. Later appearances occur every 60–90 active seconds in the story and 30–60 on the desk, doubled on phones. In the legends room, `LEGENDS_EYE.firstAfter` is 45 seconds of activity there, then the story's 60–90, doubled on phones, peeking only from the left or right edge beside the book (`legendsPlacement()` in `src/lib/eye-watch.ts`). Each stays 3–5 seconds. It slides and fades in with `dread.lid`; its points of light move with `face.follow` and `face.drift`; the jump scare's "o" mouth opens with `dread.lid`. Everything on it that moves is a transform or opacity, and its looks are paint, not CSS filters. It uses timers rather than an idle frame loop, and it is absent under reduced motion.
 
 Ghost lines, legend twitching, the shadow, and the jump scare stay rare. The jump scare is the one deliberate sharp moment and only follows a verdict that trusted a legend. Its reduced-motion path does not cut to black or play the sting.
 

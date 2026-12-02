@@ -83,7 +83,7 @@ A reload of a live case skips the choice and hook and restores the saved story p
 - **Phone (under 768px).** One page at a time, as wide as the screen less a clear 16px margin at each side, under the header and above the control bar, and as tall as fits. The book starts closed on its leather cover with the title in faded brass, and one quiet line under it in Special Elite, “Tap the cover to open.”, which goes once it is open. A tap on the cover turns it open (`book.cover`, about 1s). Swipe to turn; the same control bar and pages, the title page and contents first, the end page last.
 - **Reduced motion.** No curl, no riffle and no cover, on a phone too: the open book shows a spread (or a page) and a turn or a jump is a short fade (`FadeBook`); the stamp and the slip simply appear.
 
-The page has no face, ghost lines or jump scare. The app's music carries on here, and the case Sound switch silences everything, page turns included.
+The ghost may peek in rarely from the room's left or right edge, never over the book (see Dread). The page has no ghost lines or jump scare. The app's music carries on here, and the case Sound switch silences everything, page turns included.
 
 ## The desk
 
@@ -129,8 +129,10 @@ Every shipped image, texture, sound, music track, and font has a credit on `/cre
 Dread is rare, quiet, tied to evidence status, and disabled or reduced for reduced motion.
 
 - Ghost lines can rise from desk files. Legend files may twitch and a legend stamp can dip the lamp.
-- The current face is the whole carved `face.webp` texture: its stem, colour, mouth, eye-hole glow, and moving eyes are visible. It appears after 30 active seconds, then every 60–90 active seconds in the story or 30–60 on the desk. Phones double the gaps. It stays 3–5 seconds, avoids modals, loaders, autoplay, narration, and report pages, and never appears under reduced motion. It uses one of six looks, with a size, tilt, and mirror variation.
-- A trusted legend can trigger the single jump scare after a verdict. It uses the face, the jump sting, and a tinted face swarm. Reduced motion removes the cut and sting.
+- The ghost is a face only, drawn in code as an inline SVG by `GhostFace` (`src/features/dread/GhostFace.tsx`); there is no image file. It is an old sheet of cloth draped over a head: a rounded dome falling into a ragged, asymmetric hem of seven uneven tatters, with soft fold shadows and the fall of the cloth under the head. It is an aged, pale bone (`#d9d4c7`) with a faint cold grey in the shadows, never pure white and never bright colour, and its edges fade a little translucent. Its two hollow sockets are near black, uneven, like holes cut by hand. A tiny pale point of light in each socket follows the cursor on fine pointers, drifts on touch, and stays still under reduced motion. It has no mouth, except the small dark "o" that opens in the jump scare. It is worn and tattered like an old sheet left in an attic, never a rounded, cute mascot with big shiny eyes.
+- The ghost appears after 30 active seconds, then every 60–90 active seconds in the story or 30–60 on the desk, peeking from a random screen edge. Phones double the gaps. It stays 3–5 seconds, avoids modals, loaders, autoplay, narration, and report pages, and never appears under reduced motion. It uses one of six looks (two ghostly, three faintly tinted in its own paint, one clear, all from `src/lib/face-looks.ts`), with a size, tilt, and mirror variation. The 404 page has one peek.
+- In the legends room the ghost is rarer: first after about 45 active seconds there, then every 60–90 (doubled on phones). It peeks only from the room's left or right edge, beside the book and never over its pages, and where the book leaves no room (most phones) it does not appear. Its sound is the eye's breath, quieter. The legends room has no ghost lines and no jump scare.
+- A trusted legend can trigger the single jump scare after a verdict. It uses the ghost with its "o" mouth, the jump sting, and a swarm of faintly tinted ghosts hanging on threads. Reduced motion removes the cut and sting.
 
 ## Avoid
 
@@ -139,8 +141,6 @@ Dread is rare, quiet, tied to evidence status, and disabled or reduced for reduc
 - No generic Halloween decoration: pumpkins, bats, or orange-and-purple.
 - No gore. Dread comes from absence, not shock.
 
-The current carved-pumpkin face conflicts with the pumpkin rule above. It is an existing implementation that will be replaced by a ghost.
-
 ## Credits
 
-`/credits` lists the shipped images, textures, sound effects, music, narration, fonts, logo, and certificate paper. `src/lib/__tests__/credits-audit.test.ts` keeps the tracked asset lists aligned with those credits. Add a credit when adding an asset.
+`/credits` lists the shipped images, textures, sound effects, music, narration, fonts, logo, the code-drawn ghost, and certificate paper. `src/lib/__tests__/credits-audit.test.ts` keeps the tracked asset lists aligned with those credits. Add a credit when adding an asset.

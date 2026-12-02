@@ -14,10 +14,10 @@ src/
   cases/              case registry, case data and case-specific files
     mary-celeste/     the open case, its data, file mapping and images
   components/         shared controls, cards, header, footer and marks
-  costume/textures/   desk textures and the current face texture
+  costume/textures/   desk textures
   features/
     board/            desk, files, reader, pins, theories, threads and dragging
-    dread/            preloader, face, ghost lines, legend twitch and jump scare
+    dread/            preloader, the ghost (GhostFace, drawn in code), ghost lines, legend twitch and jump scare
     fork/             closing card at the story question
     hook/             case hook screen
     landing/          gallery landing page, frames, opening and music button

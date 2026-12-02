@@ -56,7 +56,7 @@ Every claim ever made about the case, as a case file on the floor. Open one to r
 </p>
 
 ### 5. The verdict
-Choose what you think happened. No one has proven what happened in these cases, so Histor never tells you you're wrong: it shows where most historians lean, and how many legends you trusted along the way. Trust a legend, and the faces come down on threads.
+Choose what you think happened. No one has proven what happened in these cases, so Histor never tells you you're wrong: it shows where most historians lean, and how many legends you trusted along the way. Trust a legend, and the ghosts come down on threads.
 
 <p>
   <img src="docs/readme/legend.png" alt="You trusted a legend" width="49%">
@@ -79,7 +79,7 @@ Sign your certificate and share the link. Whoever opens it sees your verdict, an
 
 ## The costume
 
-Kiroween asked for a costume, so every part of Histor wears one. The case files are aged paper with tape and coffee rings. The board is old cork. The map is a hand-inked sea chart. Every modal is a stamped case card, and every main button is a rubber stamp. A carved face peeks in from the edges now and then, with eyes that follow you.
+Kiroween asked for a costume, so every part of Histor wears one. The case files are aged paper with tape and coffee rings. The board is old cork. The map is a hand-inked sea chart. Every modal is a stamped case card, and every main button is a rubber stamp. An old, tattered sheet of a ghost, drawn in code, peeks in from the edges now and then, with points of light in its eyes that follow you.
 
 ---
 

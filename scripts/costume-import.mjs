@@ -1,5 +1,5 @@
 // scripts/costume-import.mjs
-// `npm run costume:import`. Converts the costume textures (folder-old, coffee-stain, cork-board, desk-wood, face) from
+// `npm run costume:import`. Converts the costume textures (folder-old, coffee-stain, cork-board, desk-wood) from
 // ~/histor-media/costume/ (outside the repo; HISTOR_MEDIA overrides the folder) into src/costume/textures/ as WebP
 // (keeping transparency), at most `long` px on the long side and under 250 KB each (the quality, then the size,
 // lowered until they fit). The originals are never committed. Prints each file's size before and after. Needs ffmpeg.
@@ -14,7 +14,6 @@ const PICTURES = [
   { from: 'coffee-stain.jpg', to: 'coffee-stain.webp', long: 700 },
   { from: 'cork-board.jpg', to: 'cork-board.webp', long: 1400 },
   { from: 'desk-wood.jpg', to: 'desk-wood.webp', long: 1400 },
-  { from: 'face.png', to: 'face.webp', long: 900 },
 ];
 const MAX_BYTES = 250 * 1024;
 

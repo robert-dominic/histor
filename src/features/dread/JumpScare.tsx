@@ -1,15 +1,17 @@
 // src/features/dread/JumpScare.tsx
 // The one jump scare (dread pass, 8). After the case is closed, if the player relied on a legend: the screen cuts to
-// black for a beat; a face without flesh (hollow eyes, a nose) is there in the centre, about 30% of the screen tall; a sharp, short sting plays (the loudest moment in the app, and
-// still capped: `SAMPLES['jump-sting']`); the pen writes under it, "You trusted a legend."; then it clears and the
-// reveal goes on as before (`onDone`). Under reduced motion there is no cut and no sting: the line simply appears, and
+// black for a beat; the ghost (GhostFace) is there in the centre, about 30% of the screen tall, and its small dark "o"
+// opens (the only time the ghost has a mouth); a sharp, short sting plays (the loudest moment in the app, and still
+// capped: `SAMPLES['jump-sting']`); a swarm of ghosts drops on threads; the pen writes under it, "You trusted a
+// legend."; then it clears and the reveal goes on as before (`onDone`). Under reduced motion there is no cut and no sting: the line simply appears, and
 // goes. It covers everything while it plays; the line is announced to screen readers.
 import { useEffect, useMemo, useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import Face from '@/features/dread/Face';
+import GhostFace from '@/features/dread/GhostFace';
 import Quill from '@/components/Quill';
 import { swarmLayout, variantStyle, type SwarmItem } from '@/lib/face-looks';
+import { FACE_MOUTH } from '@/lib/face-gaze';
 import { JUMP_SCARE } from '@/lib/jump-scare';
 import { SWARM } from '@/lib/face-looks';
 import { MOTION_QUERIES, tween } from '@/lib/motion';
@@ -43,7 +45,7 @@ export default function JumpScare({ onDone }: { onDone: () => void }) {
       }
       const reduced = window.matchMedia(MOTION_QUERIES.reduced).matches;
       if (reduced) {
-        // No cut and no sting: the line simply appears (the face simply there), and goes.
+        // No cut and no sting: the line simply appears (the ghost simply there, its "o" open), and goes.
         gsap.set(root.querySelector('[data-face="svg"]'), { opacity: 1 });
         // The swarm hangs still: no drop, no sway.
         emitStoryEvent({ type: 'eye' });
@@ -54,6 +56,7 @@ export default function JumpScare({ onDone }: { onDone: () => void }) {
         return;
       }
       const face = root.querySelector('[data-face="svg"]');
+      const mouth = face?.querySelector('[data-face="mouth"]') ?? null;
       const line = root.querySelector<HTMLElement>('[data-scare="line"]');
       const point = root.querySelector<HTMLElement>('[data-scare="quill"]');
       const body = root.querySelector<HTMLElement>('[data-scare="quill-body"]');
@@ -65,11 +68,14 @@ export default function JumpScare({ onDone }: { onDone: () => void }) {
       const timeline = gsap.timeline({ onComplete: finish });
       // The cut to black.
       timeline.fromTo(root, { opacity: 0 }, { opacity: 1, ...tween('dread.cut') });
-      // A beat; then the face is there, all at once, and the sting.
+      // A beat; then the ghost is there, all at once, and the sting; its "o" opens.
       const opensAt = tween('dread.cut').duration + JUMP_SCARE.beat;
       timeline.call(() => emitStoryEvent({ type: 'jump-sting' }), undefined, opensAt);
       timeline.fromTo(face, { opacity: 0, scale: 0.96 }, { opacity: 1, scale: 1, ...tween('dread.blink') }, opensAt);
-      // The swarm: one eye sound for all, then the faces drop one after another and sway.
+      if (mouth !== null) {
+        timeline.fromTo(mouth, { scaleY: 0.15, scaleX: 0.7, svgOrigin: `${FACE_MOUTH.x} ${FACE_MOUTH.y}` }, { scaleY: 1, scaleX: 1, svgOrigin: `${FACE_MOUTH.x} ${FACE_MOUTH.y}`, ...tween('dread.lid') }, opensAt + tween('dread.blink').duration);
+      }
+      // The swarm: one eye sound for all, then the ghosts drop one after another and sway.
       timeline.call(() => emitStoryEvent({ type: 'eye' }), undefined, opensAt);
       const drop = tween('swarm.drop');
       items.forEach((item, index) => {
@@ -110,7 +116,7 @@ export default function JumpScare({ onDone }: { onDone: () => void }) {
     <div ref={rootRef} data-scare="" className="fixed inset-0 z-[85] grid place-items-center bg-black opacity-0">
       <div className="flex w-full flex-col items-center gap-8 px-6">
         {/* About 30% of the screen's height. */}
-        <Face className="block h-[30svh] w-auto opacity-0" />
+        <GhostFace className="block h-[30svh] w-auto opacity-0" mouth />
         <p className="relative font-legend text-[clamp(1.75rem,1.2rem+2.4vw,3rem)] leading-none text-ghost-night">
           <span className="sr-only" role="status">
             {JUMP_SCARE.line}
@@ -130,7 +136,7 @@ export default function JumpScare({ onDone }: { onDone: () => void }) {
   );
 }
 
-/** One face hanging from the top of the screen on a thin thread. */
+/** One ghost hanging from the top of the screen on a thin thread. */
 function SwarmFace({ item }: { item: SwarmItem }) {
   const style = variantStyle(item.variant);
   return (
@@ -143,7 +149,7 @@ function SwarmFace({ item }: { item: SwarmItem }) {
     >
       <div className="w-px bg-ghost-night/50" style={{ height: item.thread }} />
       <div style={{ ...style, height: item.height, aspectRatio: '61 / 100', opacity: item.variant.look.opacity }}>
-        <Face className="block h-full w-full" mirror={item.variant.mirror} />
+        <GhostFace className="block h-full w-full" look={item.variant.look} mirror={item.variant.mirror} />
       </div>
     </div>
   );

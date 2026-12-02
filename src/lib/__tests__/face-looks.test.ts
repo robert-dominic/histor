@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { FACE_LOOKS, FACE_VARIANT, SWARM_LOOKS, pickFaceVariant, variantStyle } from '@/lib/face-looks';
+import { FACE_LOOKS, FACE_VARIANT, GHOST_TONE, SWARM_LOOKS, pickFaceVariant, variantStyle } from '@/lib/face-looks';
 
 describe('face looks', () => {
   test('a small set: ghostly, tinted and clear, none at full opacity', () => {
@@ -24,7 +24,38 @@ describe('face looks', () => {
   test('the style mirrors with a negative horizontal scale', () => {
     const v = { look: FACE_LOOKS[0], scale: 1, tilt: 5, mirror: true };
     expect(variantStyle(v).transform).toContain('scale(-1.000, 1.000)');
-    expect(variantStyle({ ...v, look: FACE_LOOKS[5] }).filter).toBeUndefined();
+    // The looks are paint, not CSS filters: only a transform.
+    for (const look of FACE_LOOKS) {
+      expect(Object.keys(variantStyle({ ...v, look }))).toEqual(['transform']);
+    }
+  });
+  test('every look is the old bone sheet: pale, near-grey cloth, never white, never purple, near-black sockets', () => {
+    const rgb = (hex: string) => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);
+    const hsl = (hex: string) => {
+      const [r, g, b] = rgb(hex);
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const light = (max + min) / 2;
+      const sat = max === min ? 0 : (max - min) / (1 - Math.abs(2 * light - 1));
+      let hue = 0;
+      if (max !== min) {
+        hue = max === r ? ((g - b) / (max - min)) % 6 : max === g ? (b - r) / (max - min) + 2 : (r - g) / (max - min) + 4;
+        hue = (hue * 60 + 360) % 360;
+      }
+      return { hue, sat, light };
+    };
+    expect(GHOST_TONE.cloth).toBe('#d9d4c7');
+    for (const look of FACE_LOOKS) {
+      const cloth = hsl(look.tone.cloth);
+      expect(cloth.light, look.id).toBeGreaterThan(0.7);
+      expect(cloth.light, look.id).toBeLessThan(0.9);
+      expect(cloth.sat, look.id).toBeLessThan(0.25);
+      // No purple (and no magenta).
+      expect(cloth.sat < 0.05 || cloth.hue < 250 || cloth.hue > 340, look.id).toBe(true);
+      expect(hsl(look.tone.shade).sat, look.id).toBeLessThan(0.2);
+      expect(hsl(look.tone.socket).light, look.id).toBeLessThan(0.08);
+      expect(look.tone.light.toLowerCase(), look.id).not.toBe('#ffffff');
+    }
   });
 });
 

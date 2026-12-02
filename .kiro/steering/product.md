@@ -69,6 +69,7 @@ A case with full legend data offers `/case/:id/legends` from the closing card an
 - Each legend starts on a new page under the invented masthead “The Legend”; a real newspaper, magazine, book, film, or oral source appears only in its italic “As told in…” line. The text reads in ghost ink and flows on over as many pages as it needs, cut by measuring at the real page size.
 - After the last paragraph, a rust “THE RECORD” stamp lands and the record's correction is typed onto a clipped slip, the first time that page is in view.
 - Pages turn with a real page curl (drag or click a corner, click the outer half of a page, swipe, the arrow keys, or the control bar with Previous page, Contents, Next page and the page count). Phones show one page at a time; reduced motion swaps pages with a short fade.
+- Rarely, the ghost peeks in from the room's left or right edge, never over the book's pages, with one quiet breath of a sound. The room has no ghost lines and no jump scare.
 
 A case with no `legends` field offers no legends links and its legends URL returns to the case.
 
@@ -127,9 +128,9 @@ The voice is dry, a little mischievous, and never flippant about the people in a
 
 ## Atmosphere
 
-The shared system uses type, paper, files, stamps, portals, and the report. Each open case provides its own typed content, images, references, voyage data, and optional material settings. Music is the app's one playlist; no case has its own. Modern effects and narration are credited as modern work; they are never presented as period recordings.
+The shared system uses type, paper, files, stamps, portals, and the report. Each open case provides its own typed content, images, references, voyage data, and optional material settings. Music is the app's one playlist; no case has its own. The dread has one figure: a ghost drawn in code, an old tattered sheet over a head with two hand-cut sockets and points of light that watch the reader. It peeks in rarely on the story, the desk and the legends room, and it leads the one jump scare. Modern effects and narration are credited as modern work; they are never presented as period recordings.
 
-Avoid storybook and page-flip interfaces anywhere, with one exception: the legends' bound volume (a bound newspaper volume, not a storybook). Also avoid owls, wolves, séance, medium, ancestor framing, gore, and generic Halloween decoration. The current carved-pumpkin face is a known exception scheduled to become a ghost.
+Avoid storybook and page-flip interfaces anywhere, with one exception: the legends' bound volume (a bound newspaper volume, not a storybook). Also avoid owls, wolves, séance, medium, ancestor framing, gore, and generic Halloween decoration.
 
 ## V1 scope
 

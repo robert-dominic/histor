@@ -27,6 +27,7 @@ The header Sound switch is the master over everything the app plays: effects, na
 - Hook and question moments emit `question` and `question-pulse` events. Chapter headings use the generated pen scratch. Paragraph text and image crossfades have no effect sound.
 - The file reader uses its configured open, pickup, page-turn, pin, and drop moments. Controls whose action already has a sound use `data-ui-sound="off"` to avoid a second click.
 - Cards, popovers, and guides use the click and typewriter moments. Stamps emit `stamp-hit`.
+- The ghost's appearance emits `eye`, the softest dread sample (a breath). In the legends room it emits `{ type: 'eye', room: 'legends' }`, the same breath at `MIX.legendsEye` of its level. Both go through the event table, so the switch mutes them.
 - The header Sound switch governs effects, narration, and music on every page. The reader can change its remembered volume in the popover.
 
 ## The engine

@@ -7,7 +7,7 @@
 import type { DuckName } from '@/lib/sound/engine';
 import type { SampleName } from '@/lib/sound/samples';
 import type { StoryEvent } from '@/lib/story-events';
-import { SOUND } from '@/lib/sound/levels';
+import { MIX, SOUND } from '@/lib/sound/levels';
 import type { AmbienceCue } from '@/types/case';
 
 export interface SoundCue {
@@ -98,8 +98,8 @@ export const SOUND_TABLE: Rows = {
   'stamp:legend': () => ({ duck: 'stamp' }),
   seal: event => (event.where === 'verdict' ? { duck: 'stamp' } : null),
   // ---- The dread pass
-  // The face in the dark appearing: a barely audible breath.
-  eye: () => ({ cues: [{ sound: 'eye' }] }),
+  // The ghost appearing: a barely audible breath, the softest of the dread sounds. In the legends room, quieter still.
+  eye: event => ({ cues: [{ sound: 'eye', ...(event.room === 'legends' ? { gain: MIX.legendsEye } : {}) }] }),
   // Too quiet for too long on the desk: a distant creak, or a door somewhere far off.
   quiet: () => ({ cues: [{ sound: 'creak' }] }),
   // The one jump scare: a sharp, short sting, the loudest moment in the app (still capped); everything else dips.

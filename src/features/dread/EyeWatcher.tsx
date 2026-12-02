@@ -1,39 +1,59 @@
 // src/features/dread/EyeWatcher.tsx
-// The face. Every 12 to 20 seconds of activity (the first after 8; eye-watch.ts), on any /case/ page, it peeks in from
-// a random edge of the screen (left, right, top or bottom, near a corner) for 3 to 5 seconds, then fades away. It is
-// the whole picture, clear, its eye holes and mouth glowing faintly from inside and its eyes following the cursor. It
-// may lie over the floor, the board or the story's picture; it never appears while a modal (an open file, a guide, a
-// card) is up. In development, ?face=now shows it at once. The eye sound comes with it.
+// The ghost (GhostFace). On a case's story or desk it peeks in from a random edge of the screen (left, right, top or
+// bottom, near a corner) after 30 seconds of activity, then every 60 to 90 seconds on the story and 30 to 60 on the
+// desk, doubled on a phone (eye-watch.ts), for 3 to 5 seconds, then fades away. It may lie over the floor, the board
+// or the story's picture; it never appears while a modal (an open file, a guide, a card) is up. Its points of light
+// follow the cursor. The eye sound comes with it.
+// The legends room has its own, rarer ghost: the first after about 45 seconds of activity there, then every 60 to 90
+// (doubled on a phone), peeking only from the room's left or right edge, never over the book's pages, with the same
+// breath of a sound, quieter. Never on the report. In development, ?face=now shows it at once.
 // Under reduced motion it never appears. A one-second timer counts activity; nothing runs between appearances.
 import { isLoading } from '@/lib/loading';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import Face from '@/features/dread/Face';
+import GhostFace from '@/features/dread/GhostFace';
 import { pickFaceVariant, variantStyle, type FaceVariant } from '@/lib/face-looks';
-import { EYE, eyePlacement, eyeDue, faceForced, nextEyeAt, slideFrom, type EyePlacement } from '@/lib/eye-watch';
+import { EYE, LEGENDS_EYE, eyePlacement, eyeDue, faceForced, legendsPlacement, nextEyeAt, slideFrom, type EyePlacement } from '@/lib/eye-watch';
 import { MOTION_QUERIES, tween } from '@/lib/motion';
 import { isStoryReading } from '@/lib/story-reading';
 import { narrator } from '@/lib/sound';
 import { emitStoryEvent } from '@/lib/story-events';
 
-/** The pages it may appear on: a case's story and its desk. Never the results page (/case/:id/report). */
+/** The pages it may appear on: a case's story, its desk and its legends room. Never the results page (/case/:id/report). */
 const onDesk = () => /\/files(\/|$)/.test(window.location.pathname);
+const onLegends = () => /^\/case\/[^/]+\/legends\/?$/.test(window.location.pathname);
 const isPhone = () => window.innerWidth < 768;
-const onCasePage = () => window.location.pathname.startsWith('/case/') && !/\/(report|legends)\/?$/.test(window.location.pathname);
+const onCasePage = () => window.location.pathname.startsWith('/case/') && !/\/report\/?$/.test(window.location.pathname);
+
+/** Where the ghost may peek into the legends room now: beside the book, never over it; null when there is no room. */
+function legendsPlace(): EyePlacement | null {
+  const book = document.querySelector('[data-volume="frame"]');
+  if (book === null) {
+    return null;
+  }
+  const room = book.closest('section')?.getBoundingClientRect();
+  const viewport = { width: window.innerWidth, height: window.innerHeight };
+  return legendsPlacement(viewport, book.getBoundingClientRect(), room ?? { left: 0, top: 0, right: viewport.width, bottom: viewport.height });
+}
+
+interface Showing {
+  place: EyePlacement;
+  variant: FaceVariant;
+  legends: boolean;
+}
 
 export default function EyeWatcher() {
-  const [showing, setShowing] = useState<EyePlacement | null>(null);
+  const [showing, setShowing] = useState<Showing | null>(null);
   const faceRef = useRef<HTMLDivElement>(null);
-  const [variant, setVariant] = useState<FaceVariant | null>(null);
 
-  // Activity, counted once a second; the face when it is due and a clear place at an edge is found.
+  // Activity, counted once a second; the ghost when it is due and a clear place at an edge is found.
   useEffect(() => {
     if (typeof window.matchMedia !== 'function' || window.matchMedia(MOTION_QUERIES.reduced).matches) {
       return;
     }
     let lastInput = 0;
-    let active = 0;
-    let nextAt = 0;
+    // The story and the desk share one count; the legends room keeps its own, so its first ghost waits for its own time.
+    const clock = { case: { active: 0, nextAt: 0 }, legends: { active: 0, nextAt: 0 } };
     let open = false;
     const input = () => {
       lastInput = performance.now();
@@ -43,29 +63,36 @@ export default function EyeWatcher() {
     inputs.forEach(type => window.addEventListener(type, input, { passive: true, capture: true }));
     input();
     let forcedFor = '';
+    /** Shows it at `place`, if there is one, and schedules the next. */
+    const show = (legends: boolean, place: EyePlacement | null): void => {
+      if (place === null) {
+        return;
+      }
+      const count = legends ? clock.legends : clock.case;
+      open = true;
+      count.nextAt = nextEyeAt(count.active, Math.random, !legends && onDesk(), isPhone());
+      setShowing({ place, variant: pickFaceVariant(), legends });
+    };
+    const placeFor = (legends: boolean) => (legends ? legendsPlace() : eyePlacement({ width: window.innerWidth, height: window.innerHeight }));
     const tick = setInterval(() => {
+      const legends = onLegends();
       const forced = faceForced(window.location.search, import.meta.env.DEV) && forcedFor !== window.location.href;
       if (forced && !open && onCasePage() && !isLoading() && document.querySelector('[aria-modal="true"]') === null) {
         forcedFor = window.location.href;
-        open = true;
-        nextAt = nextEyeAt(active, Math.random, onDesk(), isPhone());
-        setVariant(pickFaceVariant());
-        setShowing(eyePlacement({ width: window.innerWidth, height: window.innerHeight }));
+        show(legends, placeFor(legends));
         return;
       }
       if (document.visibilityState === 'hidden' || isLoading() || performance.now() - lastInput > EYE.activeWithin * 1000) {
         return;
       }
-      active += 1;
+      const count = legends ? clock.legends : clock.case;
+      count.active += 1;
       // Never while the story reads itself (autoplay) or a narration clip plays.
-      if (open || !onCasePage() || isStoryReading() || narrator.playing !== null || !eyeDue(active, nextAt) || document.querySelector('[aria-modal="true"]') !== null) {
+      const first = legends ? LEGENDS_EYE.firstAfter : EYE.firstAfter;
+      if (open || !onCasePage() || isStoryReading() || narrator.playing !== null || !eyeDue(count.active, count.nextAt, first) || document.querySelector('[aria-modal="true"]') !== null) {
         return;
       }
-      const viewport = { width: window.innerWidth, height: window.innerHeight };
-      open = true;
-      nextAt = nextEyeAt(active, Math.random, onDesk(), isPhone());
-      setVariant(pickFaceVariant());
-      setShowing(eyePlacement(viewport));
+      show(legends, placeFor(legends));
     }, 1000);
     const done = () => {
       open = false;
@@ -85,10 +112,11 @@ export default function EyeWatcher() {
     if (showing === null || root === null) {
       return;
     }
-    emitStoryEvent({ type: 'eye' });
+    // Its sound, through the event table, so the switch silences it; the legends room's is quieter still.
+    emitStoryEvent(showing.legends ? { type: 'eye', room: 'legends' } : { type: 'eye' });
     const [low, high] = EYE.showFor;
     const stay = low + Math.random() * (high - low);
-    const from = slideFrom(showing.edge);
+    const from = slideFrom(showing.place.edge);
     const fade = tween('dread.lid');
     const timeline = gsap.timeline({
       onComplete: () => {
@@ -97,27 +125,44 @@ export default function EyeWatcher() {
       },
     });
     timeline
-      .fromTo(root, { opacity: 0, ...from }, { opacity: variant?.look.opacity ?? 1, x: 0, y: 0, ...fade })
+      .fromTo(root, { opacity: 0, ...from }, { opacity: showing.variant.look.opacity, x: 0, y: 0, ...fade })
       .to(root, { opacity: 0, ...from, ...fade }, `+=${Math.max(0, stay - fade.duration)}`);
     return () => {
       timeline.kill();
     };
-  }, [showing, variant]);
+  }, [showing]);
 
-  if (showing === null || variant === null) {
+  // Leaving for a page where it may not be (the report, or out of the case), or into or out of the legends room
+  // (where it keeps clear of the book) while it shows: it goes at once.
+  useEffect(() => {
+    if (showing === null) {
+      return;
+    }
+    const check = setInterval(() => {
+      if (!onCasePage() || onLegends() !== showing.legends) {
+        setShowing(null);
+        window.dispatchEvent(new Event('histor:eye-closed'));
+      }
+    }, 250);
+    return () => clearInterval(check);
+  }, [showing]);
+
+  if (showing === null) {
     return null;
   }
+  const { place, variant } = showing;
   return (
     <div
       ref={faceRef}
       aria-hidden="true"
       data-eye-showing=""
-      data-eye-edge={showing.edge}
+      data-eye-edge={place.edge}
+      data-eye-room={showing.legends ? 'legends' : 'case'}
       className="pointer-events-none fixed z-[44] opacity-0"
-      style={{ left: showing.left, top: showing.top, width: EYE.width, height: EYE.height }}
+      style={{ left: place.left, top: place.top, width: EYE.width, height: EYE.height }}
     >
       <div className="h-full w-full" data-eye-look={variant.look.id} style={variantStyle(variant)}>
-        <Face className="block h-full w-full" mirror={variant.mirror} />
+        <GhostFace className="block h-full w-full" look={variant.look} mirror={variant.mirror} />
       </div>
     </div>
   );

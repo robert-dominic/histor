@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // src/features/dread/__tests__/JumpScare.test.tsx
-// The one jump scare (dread pass, 8): after closing the case having relied on a legend: a cut to black, the eye large
-// in the centre, the sting, the pen writing "You trusted a legend.", then the reveal. Once per completion; not at all
+// The one jump scare (dread pass, 8): after closing the case having relied on a legend: a cut to black, the ghost large
+// in the centre with its "o" mouth open, the sting, the pen writing "You trusted a legend.", then the reveal. Once per completion; not at all
 // for a player who trusted no legend; under reduced motion no cut and no sting, the line simply appears.
 import { act, cleanup, render, screen } from '@testing-library/react';
 import gsap from 'gsap';
@@ -39,7 +39,7 @@ afterEach(() => {
 });
 
 describe('the jump scare', () => {
-  test('relied on a legend: black, the eye, the sting, the pen writes the line; the reveal waits for it', () => {
+  test('relied on a legend: black, the ghost and its "o", the sting, the pen writes the line; the reveal waits for it', () => {
     stubMatchMedia();
     const heard: StoryEvent['type'][] = [];
     const stop = onStoryEvent(event => heard.push(event.type));
@@ -47,8 +47,11 @@ describe('the jump scare', () => {
     const scare = document.querySelector<HTMLElement>('[data-scare]')!;
     expect(scare).not.toBeNull();
     expect(scare.className).toContain('bg-black');
-    // A face without flesh, about 30% of the screen tall (the fix list).
-    expect(scare.querySelector('[data-face="svg"]')!.getAttribute('class')).toContain('h-[30svh]');
+    // The ghost, about 30% of the screen tall, and its small dark "o" (the only place it has a mouth).
+    const ghost = scare.querySelector('[data-face="svg"]')!;
+    expect(ghost.getAttribute('class')).toContain('h-[30svh]');
+    expect(ghost.querySelector('[data-face="mouth"]')).not.toBeNull();
+    expect(gsap.getTweensOf(ghost.querySelector('[data-face="mouth"]')).length).toBeGreaterThan(0);
     expect(screen.getByRole('status').textContent).toBe(JUMP_SCARE.line);
     // The reveal waits.
     expect(document.querySelector('[data-reveal="root"]')).toBeNull();
@@ -92,7 +95,7 @@ describe('the jump scare', () => {
     stop();
   });
 
-  test('the swarm: 6 to 10 tinted faces on threads, one eye sound for all, they rise away at the end', () => {
+  test('the swarm: 6 to 10 tinted ghosts on threads, one eye sound for all, they rise away at the end', () => {
     stubMatchMedia();
     const heard: StoryEvent['type'][] = [];
     const stop = onStoryEvent(event => heard.push(event.type));
@@ -103,6 +106,9 @@ describe('the jump scare', () => {
     expect(items.length).toBeLessThanOrEqual(10);
     expect(items.every(item => ['sickly-green', 'dim-rust', 'cold-blue'].includes(item.dataset.look ?? ''))).toBe(true);
     expect(items.every(item => item.querySelector('div.w-px') !== null)).toBe(true);
+    // Each hangs a ghost in its own look; only the centre one opens its "o".
+    expect(items.every(item => item.querySelector('[data-face="svg"]')?.getAttribute('data-ghost-look') === item.dataset.look)).toBe(true);
+    expect(items.every(item => item.querySelector('[data-face="mouth"]') === null)).toBe(true);
     const timeline = gsap.getTweensOf(scare)[0].parent as gsap.core.Timeline;
     act(() => {
       timeline.progress(1);

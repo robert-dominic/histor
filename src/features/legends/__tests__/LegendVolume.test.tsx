@@ -19,6 +19,9 @@ import { onStoryEvent, type StoryEvent } from '@/lib/story-events';
 import { created, fakeLayout } from '@/test/fake-page-flip';
 import { stubMatchMedia } from '@/test/match-media';
 
+// These tests turn the real book page by page: a few seconds each alone, more beside the rest of the suite.
+vi.setConfig({ testTimeout: 20_000 });
+
 vi.mock('page-flip', () => import('@/test/fake-page-flip'));
 vi.mock('@/features/story/use-story-music', () => ({ useStoryMusic: vi.fn() }));
 
