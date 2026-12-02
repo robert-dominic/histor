@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import App from '@/App';
 import maryCeleste from '@/cases/mary-celeste/case';
+import jackTheRipper from '@/cases/jack-the-ripper/case';
 import { APP_CREDITS, caseCredits } from '@/lib/credits';
 import { APP_PLAYLIST } from '@/lib/sound/app-music';
 import { continuePastGate, resetPhoneGate } from '@/lib/phone-gate';
@@ -44,9 +45,9 @@ describe('/credits', () => {
     }
     expect(app.textContent).toContain('Pixabay');
     expect(app.textContent).toContain('Special Elite');
-    // The sealed cases' pictures on the landing page.
+    // The landing pictures: the sealed cases', and the Ripper's own, kept in its frame.
     for (const credit of [
-      'The Nemesis of Neglect, John Tenniel, Punch, 1888',
+      'John Tenniel, "The Nemesis of Neglect", Punch, 29 September 1888. Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:John_Tenniel_-_Punch_-_The_Nemesis_of_Neglect.jpg',
       'The ransom bills found in 1980, FBI photograph',
       'The Children of Edward, Paul Delaroche, 1830',
       'The Dancing Mania, engraving by Hendrik Hondius after Pieter Bruegel, 1642',
@@ -69,13 +70,17 @@ describe('/credits', () => {
 });
 
 describe('/sources', () => {
-  test('each case\'s sources, grouped by case', () => {
+  test.each([maryCeleste, jackTheRipper])('$id: the case\'s sources, grouped by case', (caseData) => {
     renderAt('/sources');
-    const group = document.getElementById(maryCeleste.id)!;
-    expect(within(group).getAllByRole('listitem')).toHaveLength(maryCeleste.sources.length);
-    for (const source of maryCeleste.sources) {
+    const group = document.getElementById(caseData.id)!;
+    expect(within(group).getAllByRole('listitem')).toHaveLength(caseData.sources.length);
+    for (const source of caseData.sources) {
       expect(group.textContent).toContain(source.title);
     }
+  });
+  test('the two open cases, in archive order', () => {
+    renderAt('/sources');
+    expect([...document.querySelectorAll('[data-sources-case]')].map(each => each.getAttribute('data-sources-case'))).toEqual(['mary-celeste', 'jack-the-ripper']);
   });
 });
 

@@ -5,6 +5,8 @@ import { join, parse } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { exhibits } from '@/cases';
 import maryCeleste from '@/cases/mary-celeste/case';
+import jackTheRipper from '@/cases/jack-the-ripper/case';
+import type { Case, ImageAsset } from '@/types/case';
 import { APP_CREDITS, SFX_FILES, caseCredits } from '@/lib/credits';
 import { GHOST_SHEET, SCARE_FACE } from '@/lib/ghost-images';
 import { APP_PLAYLIST } from '@/lib/sound/app-music';
@@ -74,5 +76,33 @@ describe('the credits cover every file', () => {
       expect(exhibit.frameImage?.credit.trim(), exhibit.title).toBeTruthy();
       expect(text).toContain(exhibit.frameImage!.credit);
     }
+  });
+});
+
+describe('every picture a case ships is used and credited', () => {
+  const usedImages = (caseData: Case): ImageAsset[] =>
+    [
+      caseData.hook.image,
+      ...caseData.story.flatMap(section => [section.image, ...(section.laterImages ?? []).map(change => change.image)]),
+      ...caseData.references.map(reference => reference.image),
+      ...caseData.evidence.map(evidence => evidence.image),
+    ].filter((image): image is ImageAsset => image !== undefined);
+
+  test.each([maryCeleste, jackTheRipper])('$id: each file in its images folder is a picture of the case, credited on /credits', caseData => {
+    const folder = `src/cases/${caseData.id}/assets/images`;
+    const bases = new Set(files(folder).map(name => parse(name).name.replace(/-\d+$/, '')));
+    const used = usedImages(caseData);
+    const usedBases = new Set(used.map(image => parse(image.src).name));
+    for (const base of bases) {
+      expect(usedBases.has(base), `${folder}/${base}`).toBe(true);
+    }
+    const credited = caseCredits(caseData).images.map(line => line.credit).join('\n');
+    for (const image of used) {
+      expect(credited, image.src).toContain(image.credit);
+    }
+  });
+
+  test('the Ripper: the reference map of 1894 is never shipped', () => {
+    expect(files('src/cases/jack-the-ripper/assets/images').some(name => name.includes('map-1894'))).toBe(false);
   });
 });

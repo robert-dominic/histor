@@ -32,6 +32,11 @@ export interface ImageAsset {
   caption?: string;
   /** True for drawings, reconstructions or AI images. Never shown as a photograph. */
   isIllustration: boolean;
+  /**
+   * How the story shows it behind the text: 'cover' fills the screen (the default); 'contain' shows it whole on the
+   * dark, for a document, a letter or a small map that must not be cropped.
+   */
+  fit?: 'cover' | 'contain';
 }
 
 // ---------- References (tappable portals in the story) ----------
@@ -124,6 +129,17 @@ export interface CaseHook {
   lines: string[];
   /** The dateline after the last line, e.g. "December 1872. The Atlantic." */
   dateline: string;
+  /** The picture behind the hook. Optional: without it, the first chapter's picture. */
+  image?: ImageAsset;
+}
+
+/** A chapter's picture changing as the reader reaches one of its steps. */
+export interface StoryImageChange {
+  /** The step (a body paragraph, from 0) from which this picture shows. */
+  fromStep: number;
+  image: ImageAsset;
+  /** Shown darker than the chapter's own grade, for a closing line. */
+  darker?: boolean;
 }
 
 export interface StorySection {
@@ -137,6 +153,8 @@ export interface StorySection {
   hook?: string;
   /** The chapter's image, shown full screen behind the text, with its credit. */
   image?: ImageAsset;
+  /** Later pictures of the chapter, in order: each takes over from its step. Optional. */
+  laterImages?: StoryImageChange[];
   /**
    * The people this chapter calls by name, in order. They appear one by one just before the first beat that
    * names the first of them, and go out one by one at the chapter's hook.

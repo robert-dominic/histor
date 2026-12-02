@@ -86,7 +86,7 @@ const SOURCES: ExhibitSource[] = [
     subline: 'Whitechapel, 1888. Five women killed. The killer was never named.',
     data: jackTheRipper,
     // No frameChapter: the frame keeps its own picture, the Punch cartoon.
-    image: { src: ripperImage, alt: 'A Punch cartoon of a hooded phantom marked CRIME, knife raised, drifting through a dark London slum.', credit: 'The Nemesis of Neglect, John Tenniel, Punch, 1888', isIllustration: true },
+    image: { src: ripperImage, alt: 'A Punch cartoon of a hooded phantom marked CRIME, knife raised, drifting through a dark London slum.', credit: 'John Tenniel, "The Nemesis of Neglect", Punch, 29 September 1888. Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:John_Tenniel_-_Punch_-_The_Nemesis_of_Neglect.jpg', isIllustration: true },
   },
   {
     id: 'db-cooper',

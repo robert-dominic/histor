@@ -1,9 +1,77 @@
 // src/cases/jack-the-ripper/case.ts
-import type { Case } from '@/types/case';
+import type { Case, ImageAsset } from '@/types/case';
 import { evidenceFromDoc, legendsFromDoc } from '@/lib/files-evidence';
 import filesDoc from '../../../docs/content/jack-the-ripper/files.md?raw';
 import legendsDoc from '../../../docs/content/jack-the-ripper/legends.md?raw';
 import { FILES, FILES_THEORY_MAP, FILE_LINKS, LEGENDS } from './files-map';
+import boothMapImage from './assets/images/s-booth-map.webp';
+import dearBossImage from './assets/images/s-dear-boss.webp';
+import dorsetStreetImage from './assets/images/s-dorset-street.webp';
+import fromHellImage from './assets/images/s-from-hell.webp';
+import goulstonWritingImage from './assets/images/s-goulston-writing.webp';
+import macnaghtenMemoImage from './assets/images/s-macnaghten-memo.webp';
+import streetLifeImage from './assets/images/s-street-life.webp';
+import vigilanceImage from './assets/images/s-vigilance.webp';
+
+/**
+ * The pictures (credits: ~/histor-media/cases/jack-the-ripper/images/credits.txt; imported by scripts/case-images.mjs).
+ * No injury and no crime-scene picture anywhere. The documents are shown whole (`fit: 'contain'`).
+ */
+const IMAGES = {
+  dorsetStreet: {
+    src: dorsetStreetImage,
+    alt: 'Old photograph of a narrow cobbled street of tall brick lodging houses, with women and a child sitting and standing on the pavement.',
+    credit: 'Dorset Street, Spitalfields, 1902. Photograph by Jack London, from The People of the Abyss (1903). Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Dorset-street-1902.jpg',
+    isIllustration: false,
+  },
+  boothMap: {
+    src: boothMapImage,
+    alt: "A detail of Charles Booth's coloured poverty map of Whitechapel, its streets shaded in reds, blues and black, with Whitechapel High Street running across.",
+    credit: "Map of Whitechapel from Charles Booth's Life and Labour of the People, Volume 1: East London (Macmillan, 1889). Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Booth_map_of_Whitechapel.jpg",
+    isIllustration: false,
+    fit: 'contain',
+  },
+  streetLife: {
+    src: streetLifeImage,
+    alt: 'Old photograph of two women in aprons talking in the doorway of a cramped second-hand shop on a London street.',
+    credit: "John Thomson and Adolphe Smith, Street Life in London, 1877 (LSE Library). Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:From_'Street_Life_in_London',_1877,_by_John_Thomson_and_Adolphe_Smith-_(6960859488).jpg",
+    isIllustration: false,
+  },
+  vigilance: {
+    src: vigilanceImage,
+    alt: 'Newspaper engraving in two panels: men of the vigilance committee watching a homeless woman at night, and a group of men eyeing a suspicious-looking man under a lamp.',
+    credit: 'R. Taylor after M. Brown, "With the Vigilance Committee in the East End", The Illustrated London News, 13 October 1888. Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:The_Illustrated_London_News_-_October_13,_1888_-_With_the_Vigilance_Committee_in_the_East_End.jpg',
+    isIllustration: false,
+  },
+  dearBoss: {
+    src: dearBossImage,
+    alt: 'The first page of the "Dear Boss" letter, handwritten in red ink and dated 25 Sept. 1888.',
+    credit: 'The "Dear Boss" letter, 25 September 1888, page 1. The National Archives, MEPO 3/142. Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:DearBossletterJacktheRipper.jpg',
+    isIllustration: false,
+    fit: 'contain',
+  },
+  fromHell: {
+    src: fromHellImage,
+    alt: 'The "From hell" letter to Mr Lusk, handwritten in dark ink on stained paper.',
+    credit: 'The "From hell" letter, October 1888. Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:FromHellLetter.jpg',
+    isIllustration: false,
+    fit: 'contain',
+  },
+  goulstonWriting: {
+    src: goulstonWritingImage,
+    alt: 'A police copy of the chalked line, in five handwritten lines: "The Juwes are the men That Will not be Blamed for nothing".',
+    credit: "Police copy of the writing in Goulston Street, attached to Sir Charles Warren's report, 1888. Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:The_Juwes_are_the_men_that_Will_not_be_Blamed_for_nothing.JPG",
+    isIllustration: false,
+    fit: 'contain',
+  },
+  macnaghtenMemo: {
+    src: macnaghtenMemoImage,
+    alt: "A handwritten page of Sir Melville Macnaghten's memorandum, its numbered paragraphs naming three men.",
+    credit: "Sir Melville Macnaghten's memorandum, 23 February 1894. Metropolitan Police Service. Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:Macnaghten_memorandum.JPG",
+    isIllustration: false,
+    fit: 'contain',
+  },
+} as const satisfies Record<string, ImageAsset>;
 
 /**
  * Jack the Ripper (1888).
@@ -26,6 +94,7 @@ export const jackTheRipper: Case = {
   hook: {
     lines: ['Five women were murdered.', "The world remembers their killer's nickname.", 'Almost no one remembers their names.'],
     dateline: 'Autumn 1888. London.',
+    image: IMAGES.dorsetStreet,
   },
 
   // story.md: five chapters, then the closing modal. A blank line in the file is a paragraph here; its lines are
@@ -35,6 +104,8 @@ export const jackTheRipper: Case = {
       id: 's-whitechapel',
       kicker: 'London, 1888',
       heading: 'Whitechapel',
+      image: IMAGES.boothMap,
+      laterImages: [{ fromStep: 1, image: IMAGES.streetLife }],
       emphasis: ['more famous than any of them'],
       body: [
         "In 1888, Whitechapel was one of the poorest corners of London.\nThousands of people crowded into its narrow streets.\nA bed in a lodging house cost a few pennies a night.\nThose who couldn't pay slept in doorways, stairwells and yards.",
@@ -47,6 +118,7 @@ export const jackTheRipper: Case = {
       id: 's-terror',
       kicker: 'August – September 1888',
       heading: 'The autumn of terror',
+      image: IMAGES.vigilance,
       emphasis: ['Then one of them received a letter.'],
       body: [
         "On 31 August 1888, Polly Nichols was found dead in a street called Buck's Row.\nA week later, on 8 September, Annie Chapman was found in a backyard on Hanbury Street.",
@@ -58,6 +130,8 @@ export const jackTheRipper: Case = {
       id: 's-name',
       kicker: 'September – October 1888',
       heading: 'The name',
+      image: IMAGES.dearBoss,
+      laterImages: [{ fromStep: 2, image: IMAGES.fromHell }],
       emphasis: ['Jack the Ripper.'],
       body: [
         'On 27 September, a news agency in London received a letter written in red ink.\nIt was addressed "Dear Boss", and its writer claimed to be the killer.\nIt was signed with a name no one had heard before: Jack the Ripper.',
@@ -69,6 +143,7 @@ export const jackTheRipper: Case = {
       id: 's-last',
       kicker: '9 November 1888',
       heading: 'The last one',
+      image: IMAGES.goulstonWriting,
       emphasis: ['And who was he?'],
       body: [
         'On 9 November, Mary Jane Kelly was killed in her own room, the only one of the five killed indoors.\nAfter that, the killings stopped.',
@@ -83,6 +158,9 @@ export const jackTheRipper: Case = {
       id: 's-wrong-question',
       kicker: 'Since 1892',
       heading: 'The wrong question',
+      image: IMAGES.macnaghtenMemo,
+      // The last line, over the street where the last of them lived, darkened.
+      laterImages: [{ fromStep: 5, image: IMAGES.dorsetStreet, darker: true }],
       emphasis: ['Very few asked who they were.'],
       body: [
         'In 1892, the police closed the file. The legend never closed at all.',

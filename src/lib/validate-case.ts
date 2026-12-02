@@ -406,6 +406,50 @@ export function validateCase(caseData: Case): string[] {
     });
   }
 
+  // Validate the optional hook picture and a chapter's later pictures: src, alt and credit non-empty; a later picture
+  // starts at one of its chapter's steps, after the step of the one before.
+  const imageErrors = (image: { src?: unknown; alt?: unknown; credit?: unknown; fit?: unknown } | undefined | null, at: string) => {
+    if (image === undefined || image === null) {
+      return;
+    }
+    for (const field of ['src', 'alt', 'credit'] as const) {
+      const value = image[field];
+      if (typeof value !== 'string' || value.trim() === '') {
+        errors.push(`Field ${at}.${field}: Must be a non-empty string`);
+      }
+    }
+    if (image.fit !== undefined && image.fit !== 'cover' && image.fit !== 'contain') {
+      errors.push(`Field ${at}.fit: Must be 'cover' or 'contain'`);
+    }
+  };
+  imageErrors(caseData.hook?.image, 'hook.image');
+  if (Array.isArray(caseData.story)) {
+    caseData.story.forEach((section, i) => {
+      const later: unknown = section?.laterImages;
+      if (later === undefined || later === null) {
+        return;
+      }
+      if (!Array.isArray(later)) {
+        errors.push(`Field story[${i}].laterImages: Must be an array`);
+        return;
+      }
+      let previous = 0;
+      later.forEach((change: { fromStep?: unknown; image?: { src?: unknown; alt?: unknown; credit?: unknown } }, j) => {
+        const steps = Array.isArray(section.body) ? section.body.length : 0;
+        if (typeof change?.fromStep !== 'number' || !Number.isInteger(change.fromStep) || change.fromStep <= previous || change.fromStep >= steps) {
+          errors.push(`Field story[${i}].laterImages[${j}].fromStep: Must be a step of the chapter, after the one before`);
+        } else {
+          previous = change.fromStep;
+        }
+        if (change?.image === undefined || change.image === null) {
+          errors.push(`Field story[${i}].laterImages[${j}].image: Must be an image`);
+        } else {
+          imageErrors(change.image, `story[${i}].laterImages[${j}].image`);
+        }
+      });
+    });
+  }
+
   // Validate the optional roll call (3.14): when present, an array whose every name and role is non-empty
   if (Array.isArray(caseData.story)) {
     caseData.story.forEach((section, i) => {

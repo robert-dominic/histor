@@ -25,7 +25,11 @@ export interface CaseCreditGroup {
 /** A case's credits, from its data. Each image and credit once. No case has music of its own: the app's is below. */
 export function caseCredits(caseData: Case): CaseCreditGroup {
   const images: CreditLine[] = [
-    ...caseData.story.flatMap(section => (section.image === undefined ? [] : [{ what: section.heading, credit: storyImageCredit(section.image) }])),
+    ...(caseData.hook.image === undefined ? [] : [{ what: 'The hook', credit: storyImageCredit(caseData.hook.image) }]),
+    ...caseData.story.flatMap(section => [
+      ...(section.image === undefined ? [] : [{ what: section.heading, credit: storyImageCredit(section.image) }]),
+      ...(section.laterImages ?? []).map(change => ({ what: section.heading, credit: storyImageCredit(change.image) })),
+    ]),
     ...caseData.references.flatMap(reference => (reference.image === undefined ? [] : [{ what: reference.label, credit: storyImageCredit(reference.image) }])),
   ];
   return {

@@ -2,7 +2,8 @@
 // The story as a page that scrolls freely: no steps, no snapping, nothing forced. Each chapter is as long as its text
 // needs. Its groups of lines (the heading, then each paragraph) fade and rise in gently as they scroll into view
 // (ScrollTrigger), with generous space between them. The picture, fixed behind, changes per chapter with a slow
-// crossfade as that chapter scrolls in. A chapter's heading is written one letter at a time (the pen's sound); the
+// crossfade as that chapter scrolls in; a chapter may change its picture again at one of its steps (`laterImages`), and
+// a document is shown whole on the dark (`fit: 'contain'`). A chapter's heading is written one letter at a time (the pen's sound); the
 // text itself appears silently.
 // After the last chapter comes the question screen (one line on black), then the closing modal (the fork).
 // "Play the story" scrolls the page at a reading pace (use-scroll-player.ts); any scroll or touch pauses it.
@@ -111,6 +112,21 @@ export default function ScrollStory({
   const route = useMemo(() => buildRoute(voyage, story), [voyage, story]);
   const railLabels = useMemo(() => [...story.map(section => section.heading), ...(hasQuestion ? ['The question'] : [])], [story, hasQuestion]);
   const grades = useMemo(() => story.map((_, index) => imageGrade(index, count)), [story, count]);
+  /** Every picture of the story, in order: each chapter's own, then its later ones, each from its step. */
+  const pictureList = useMemo(
+    () =>
+      story.flatMap((section, chapter) => [
+        { key: section.id, chapter, fromStep: 0, image: section.image, darker: false },
+        ...(section.laterImages ?? []).map(change => ({
+          key: `${section.id}-${change.fromStep}`,
+          chapter,
+          fromStep: change.fromStep,
+          image: change.image as StorySection['image'],
+          darker: change.darker === true,
+        })),
+      ]),
+    [story]
+  );
 
   /** The chapter on screen (the question is `count`). */
   const [tick, setTick] = useState(0);
@@ -340,8 +356,28 @@ export default function ScrollStory({
         const articles = all('[data-story="chapter"]');
         cleanups.push(() => gateRef.current.held.clear());
 
-        // The picture: a slow crossfade to the chapter's own.
+        // The picture: a slow crossfade to the chapter's own, or to the later picture whose step the reader has reached.
         let shown = -1;
+        const stepAt = (chapter: number, step: number) =>
+          articles[chapter]?.querySelector<HTMLElement>(`[data-story-step="${step}"]`) ?? null;
+        /** The picture for a chapter (the question: the last picture of all). */
+        const pictureFor = (chapter: number) => {
+          if (chapter >= count) {
+            return pictures.length - 1;
+          }
+          let found = -1;
+          pictures.forEach((picture, at) => {
+            if (Number(picture.dataset.chapter) !== chapter) {
+              return;
+            }
+            const step = Number(picture.dataset.fromStep ?? 0);
+            const element = step === 0 ? null : stepAt(chapter, step);
+            if (step === 0 || (element !== null && element.getBoundingClientRect().top <= window.innerHeight * 0.6)) {
+              found = at;
+            }
+          });
+          return found === -1 ? Math.min(chapter, pictures.length - 1) : found;
+        };
         const showPicture = (index: number) => {
           const target = Math.min(index, pictures.length - 1);
           if (target === shown) {
@@ -397,7 +433,7 @@ export default function ScrollStory({
 
         const activate = (index: number) => {
           setTick(index);
-          showPicture(index);
+          showPicture(pictureFor(index));
           drawChart(Math.min(index, count - 1));
           if (index < count) {
             // Leaving the question (or entering a chapter) lets the question's loop go.
@@ -406,6 +442,24 @@ export default function ScrollStory({
         };
         showPicture(0);
         drawChart(0);
+
+        // A later picture takes over as its step reaches the same line a chapter does, and gives way on the way back.
+        pictures.forEach((picture, at) => {
+          const step = Number(picture.dataset.fromStep ?? 0);
+          const chapter = Number(picture.dataset.chapter);
+          const element = step === 0 ? null : stepAt(chapter, step);
+          if (element === null) {
+            return;
+          }
+          cleanups.push(
+            ScrollTrigger.create({
+              trigger: element,
+              start: 'top 60%',
+              onEnter: () => showPicture(at),
+              onLeaveBack: () => showPicture(pictureFor(chapter)),
+            }).kill
+          );
+        });
 
         articles.forEach((article, index) => {
           cleanups.push(
@@ -621,14 +675,18 @@ export default function ScrollStory({
       >
         {/* The pictures, fixed behind the text: the chapter's own fades in over the one before. */}
         <div data-story="pictures" className="fixed inset-0 z-0 bg-night">
-          {story.map((section, index) => {
-            const image = section.image;
+          {pictureList.map((picture, index) => {
+            const image = picture.image;
             const sources = image === undefined ? null : imageSources(image.src);
+            const grade = grades[picture.chapter];
             return (
               <figure
-                key={section.id}
+                key={picture.key}
                 data-story="picture"
                 data-index={index}
+                data-chapter={picture.chapter}
+                data-from-step={picture.fromStep}
+                data-fit={image?.fit ?? 'cover'}
                 className="absolute inset-0 m-0 overflow-hidden"
                 style={index === 0 ? undefined : { opacity: 0 }}
               >
@@ -642,10 +700,15 @@ export default function ScrollStory({
                       loading={index < 2 ? 'eager' : 'lazy'}
                       decoding="async"
                       draggable={false}
-                      className="h-full w-full object-cover object-[70%_center]"
-                      style={{ filter: grades[index].filter }}
+                      className={
+                        image.fit === 'contain'
+                          ? 'h-full w-full object-contain object-center p-[6svh] lg:object-[88%_center] lg:py-[calc(var(--case-header)+4svh)] lg:pr-[6vw] lg:pl-[46%]'
+                          : 'h-full w-full object-cover object-[70%_center]'
+                      }
+                      style={{ filter: grade.filter }}
                     />
-                    <div aria-hidden="true" className="absolute inset-0 bg-ghost-night mix-blend-color" style={{ opacity: grades[index].tint }} />
+                    <div aria-hidden="true" className="absolute inset-0 bg-ghost-night mix-blend-color" style={{ opacity: grade.tint }} />
+                    {picture.darker && <div aria-hidden="true" data-story="darker" className="absolute inset-0 bg-night/60" />}
                     {image.caption !== undefined && (
                       <p className="absolute top-[calc(var(--case-header)+0.75rem)] right-4 max-w-[40%] rounded-[2px] bg-night/85 px-2 py-1 font-voice text-[0.75rem] tracking-[0.06em] text-night-ink max-lg:hidden">
                         {image.caption}
@@ -696,6 +759,7 @@ export default function ScrollStory({
                   <div
                     key={paragraphIndex}
                     data-story="group"
+                    data-story-step={paragraphIndex}
                     data-voice-unit={hasVoice ? 'step' : undefined}
                     data-voice-chapter={index}
                     data-voice-src={voiceClips[index].steps[paragraphIndex] ?? undefined}

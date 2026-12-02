@@ -191,7 +191,7 @@ export default function Case() {
         />
       )}
       {/* "Opening the case…", only if the fonts and the first images take longer than about 400ms (landing v2 brief, 5). */}
-      <Preloader label="Opening the case…" showAfterMs={400} onDone={() => setLoaded(true)} images={[caseData.story[0]?.image?.src].filter((src): src is string => src !== undefined)} />
+      <Preloader label="Opening the case…" showAfterMs={400} onDone={() => setLoaded(true)} images={[(caseData.hook.image ?? caseData.story[0]?.image)?.src].filter((src): src is string => src !== undefined)} />
       {/* data-page lets the page's background (and so its scrollbar gutter) be night, like the header: index.css. */}
       <main data-page="case">
         {/* The hook: the first screen, on every visit. The story mounts under it as it dissolves. */}
@@ -200,7 +200,7 @@ export default function Case() {
             key={visitKey}
             hook={caseData.hook}
             clips={VOICE_LIBRARY[caseData.id]?.hook}
-            image={caseData.story[0]?.image}
+            image={caseData.hook.image ?? caseData.story[0]?.image}
             onEnded={() => setHookPhase({ visit: visitKey, phase: 'dissolving' })}
             onDone={() => setHookPhase({ visit: visitKey, phase: 'gone' })}
           />

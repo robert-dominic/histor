@@ -380,7 +380,7 @@ describe('one section per case (landing brief, 3)', () => {
       expect(size, name).toBeLessThanOrEqual(300 * 1024);
     }
     // The Ripper is open, and keeps its landing picture in its frame.
-    expect(exhibits.find(each => each.id === 'jack-the-ripper')!.frameImage!.credit).toBe('The Nemesis of Neglect, John Tenniel, Punch, 1888');
+    expect(exhibits.find(each => each.id === 'jack-the-ripper')!.frameImage!.credit).toBe('John Tenniel, "The Nemesis of Neglect", Punch, 29 September 1888. Public domain, via Wikimedia Commons: https://commons.wikimedia.org/wiki/File:John_Tenniel_-_Punch_-_The_Nemesis_of_Neglect.jpg');
     expect(exhibits.filter(each => each.status === 'sealed').map(each => each.frameImage!.credit)).toEqual([
       'The ransom bills found in 1980, FBI photograph',
       'The Children of Edward, Paul Delaroche, 1830',
