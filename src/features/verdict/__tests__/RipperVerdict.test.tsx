@@ -53,13 +53,13 @@ describe('the Ripper\'s verdict', () => {
     }
   });
 
-  test('the report: historians lean toward an unknown local man; a reader who chose him stands with them', () => {
+  test('the report: historians lean toward a local man nobody noticed; a reader who chose him stands with them', () => {
     renderAt(`${BASE}/report`, 't-local');
-    expect([...reveal().querySelectorAll('[data-reveal="leading"]')].map(item => item.textContent)).toEqual(['An unknown local man']);
+    expect([...reveal().querySelectorAll('[data-reveal="leading"]')].map(item => item.textContent)).toEqual(['A local man nobody noticed']);
     expect(reveal().querySelector('[data-reveal="compare"]')!.textContent).toBe(REVEAL_COPY.withHistorians);
   });
 
-  test('a ruled-out theory (the royal conspiracy): its standing reason', () => {
+  test('a ruled-out theory (the royal cover-up): its standing reason', () => {
     renderAt(`${BASE}/report`, 't-royal');
     expect(reveal().querySelector('[data-reveal="compare"]')!.textContent).toBe(REVEAL_COPY.ruledOut);
     expect(reveal().querySelector('[data-reveal="reason"]')!.textContent).toBe('Built on a story its own source admitted was a hoax.');
@@ -79,11 +79,11 @@ describe('the Ripper\'s certificate and its share link', () => {
   const result = { caseId: CASE.id, name: 'Ann Lee', rank: 'historian' as const, legends: 1, theory: 't-local', date: '2026-12-02' };
 
   test('the certificate model: the case\'s name, its year, and "The case remains unsolved."', () => {
-    const model = certificateModel({ title: CASE.title, years: '1888', rank: 'historian', legends: 1, verdict: { title: 'An unknown local man', rejected: false }, name: 'Ann Lee', date: '2026-12-02' });
+    const model = certificateModel({ title: CASE.title, years: '1888', rank: 'historian', legends: 1, verdict: { title: 'A local man nobody noticed', rejected: false }, name: 'Ann Lee', date: '2026-12-02' });
     const text = model.texts.map(piece => piece.text).join('\n');
     expect(text).toContain('investigated Jack the Ripper and filed a verdict.');
     expect(text).toContain('The case remains unsolved.');
-    expect(text).toContain('An unknown local man');
+    expect(text).toContain('A local man nobody noticed');
   });
 
   test('the shared words: "I investigated the Jack the Ripper case", never "Jack The Ripper"', () => {
@@ -100,8 +100,8 @@ describe('the Ripper\'s certificate and its share link', () => {
 
   test('the preview image (api/og) draws the Ripper\'s title, year and theory; a theory historians ruled out is marked', () => {
     const og = (theory: string) => readOgRequest(`https://histor.space/api/og?c=jack-the-ripper&n=Ann%20Lee&r=historian&l=1&t=${theory}&d=2026-12-02`)!;
-    expect(certificateInput(og('t-local'))).toMatchObject({ title: 'Jack the Ripper', years: '1888', verdict: { title: 'An unknown local man', rejected: false } });
-    expect(certificateInput(og('t-sickert')).verdict).toEqual({ title: 'Walter Sickert', rejected: true });
+    expect(certificateInput(og('t-local'))).toMatchObject({ title: 'Jack the Ripper', years: '1888', verdict: { title: 'A local man nobody noticed', rejected: false } });
+    expect(certificateInput(og('t-sickert')).verdict).toEqual({ title: "The painter's secret", rejected: true });
     // The shared result page draws the same certificate.
     expect(certificateFromShare(og('t-local'))).toEqual(certificateInput(og('t-local')));
   });

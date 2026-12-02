@@ -58,20 +58,30 @@ describe.each([
 });
 
 describe('the Ripper\'s theories', () => {
-  it('are the six of files.md, with their standings', () => {
+  it('are the six of files.md, with their standings and the claims the desk shows', () => {
+    const doc = readFileSync('docs/content/jack-the-ripper/files.md', 'utf8');
+    const rows = doc.split('\n').filter(line => /^\| .+ \(t-[a-z-]+\) \|/.test(line)).map(line => line.split('|').map(cell => cell.trim()));
+    expect(rows).toHaveLength(6);
+    for (const row of rows) {
+      const [, title, id] = /^(.+) \((t-[a-z-]+)\)$/.exec(row[1])!;
+      const theory = jackTheRipper.theories.find(t => t.id === id)!;
+      expect(theory.title, id).toBe(title);
+      expect(theory.claim, id).toBe(row[2]);
+      expect(theory.standingReason.endsWith(row[4]), id).toBe(true);
+    }
     expect(jackTheRipper.theories.map(t => [t.id, t.title, t.standing])).toEqual([
-      ['t-local', 'An unknown local man', 'leading'],
-      ['t-kosminski', 'Aaron Kosminski', 'considered'],
-      ['t-druitt', 'Montague Druitt', 'considered'],
-      ['t-doctor', 'A doctor', 'considered'],
-      ['t-royal', 'A royal conspiracy', 'rejected'],
-      ['t-sickert', 'Walter Sickert', 'rejected'],
+      ['t-local', 'A local man nobody noticed', 'leading'],
+      ['t-kosminski', 'The barber in the asylum', 'considered'],
+      ['t-druitt', 'The lawyer in the river', 'considered'],
+      ['t-doctor', 'A man with medical skill', 'considered'],
+      ['t-royal', 'A royal cover-up', 'rejected'],
+      ['t-sickert', "The painter's secret", 'rejected'],
     ]);
     expect(jackTheRipper.closeThreshold).toBe(6);
   });
   it('the files that argue against a theory weaken it', () => {
     const weakens = (title: string) => jackTheRipper.evidence.find(e => e.title === title)!.reading.weakens;
-    expect(weakens("The painter's summer in France")).toEqual(['t-sickert']);
+    expect(weakens('The painter was in France')).toEqual(['t-sickert']);
     expect(weakens('Who really wrote the letters?')).toEqual(['t-sickert']);
   });
 });

@@ -31,7 +31,7 @@ Five of them were women whose lives had fallen apart:
 **Mary Jane Kelly**, about 25, whose past is still a mystery.
 
 They never met.
-By the end of that autumn, all five would be dead.
+But by the end of that autumn, all five would be dead.
 
 And the man who killed them would become more famous than any of them.
 

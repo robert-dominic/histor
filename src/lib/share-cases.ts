@@ -27,12 +27,12 @@ export const SHARE_CASES: Record<string, ShareCase> = {
     title: 'Jack the Ripper',
     years: '1888',
     theories: {
-      't-local': { title: 'An unknown local man', rejected: false },
-      't-kosminski': { title: 'Aaron Kosminski', rejected: false },
-      't-druitt': { title: 'Montague Druitt', rejected: false },
-      't-doctor': { title: 'A doctor', rejected: false },
-      't-royal': { title: 'A royal conspiracy', rejected: true },
-      't-sickert': { title: 'Walter Sickert', rejected: true },
+      't-local': { title: 'A local man nobody noticed', rejected: false },
+      't-kosminski': { title: 'The barber in the asylum', rejected: false },
+      't-druitt': { title: 'The lawyer in the river', rejected: false },
+      't-doctor': { title: 'A man with medical skill', rejected: false },
+      't-royal': { title: 'A royal cover-up', rejected: true },
+      't-sickert': { title: "The painter's secret", rejected: true },
     },
   },
 };

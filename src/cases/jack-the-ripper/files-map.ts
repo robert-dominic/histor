@@ -6,12 +6,12 @@ import type { FilesMapping, TheoryNameMap } from '@/lib/files-evidence';
 import type { NonEmptyArray } from '@/types/case';
 
 export const FILES_THEORY_MAP: TheoryNameMap = {
-  'An unknown local man': { ids: ['t-local'], title: 'An unknown local man' },
-  'Aaron Kosminski': { ids: ['t-kosminski'], title: 'Aaron Kosminski' },
-  'Montague Druitt': { ids: ['t-druitt'], title: 'Montague Druitt' },
-  'A doctor': { ids: ['t-doctor'], title: 'A doctor' },
-  'A royal conspiracy': { ids: ['t-royal'], title: 'A royal conspiracy' },
-  'Walter Sickert': { ids: ['t-sickert'], title: 'Walter Sickert' },
+  'A local man nobody noticed': { ids: ['t-local'], title: 'A local man nobody noticed' },
+  'The barber in the asylum': { ids: ['t-kosminski'], title: 'The barber in the asylum' },
+  'The lawyer in the river': { ids: ['t-druitt'], title: 'The lawyer in the river' },
+  'A man with medical skill': { ids: ['t-doctor'], title: 'A man with medical skill' },
+  'A royal cover-up': { ids: ['t-royal'], title: 'A royal cover-up' },
+  "The painter's secret": { ids: ['t-sickert'], title: "The painter's secret" },
 };
 
 const file = (id: string, ...sources: NonEmptyArray<string>) => ({ id, sources });
@@ -75,7 +75,7 @@ export const FILE_LINKS: [string, string][] = [
   ['George Lusk', 'george-lusk'],
   ['vigilance committee', 'vigilance-committee'],
   ['Sir Charles Warren', 'charles-warren'],
-  ['Sir Melville Macnaghten', 'melville-macnaghten'],
+  ['Melville Macnaghten', 'melville-macnaghten'],
   ['Montague Druitt', 'montague-druitt'],
   ['Aaron Kosminski', 'aaron-kosminski'],
   ['Walter Sickert', 'walter-sickert'],

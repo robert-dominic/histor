@@ -29,7 +29,8 @@ export function docTheoryNames(text: string): string[] {
   }
   const names: string[] = [];
   for (const line of text.slice(start).split('\n').slice(1)) {
-    const match = /^- \*\*(.+?):\*\*/.exec(line);
+    // "- **Name:** what it means", or "- **Name** (t-id)".
+    const match = /^- \*\*(.+?):?\*\*/.exec(line);
     if (match === null) {
       if (names.length > 0) {
         break;

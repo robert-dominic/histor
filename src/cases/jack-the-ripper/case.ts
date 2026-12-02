@@ -114,7 +114,7 @@ export const jackTheRipper: Case = {
       body: [
         "In 1888, {{ref:whitechapel|Whitechapel}} was one of the poorest corners of London.\nThousands of people crowded into its narrow streets.\nA bed in a {{ref:lodging-house|lodging house}} cost a few pennies a night.\nThose who couldn't pay slept in doorways, stairwells and yards.",
         'Five of them were women whose lives had fallen apart:\n**{{ref:polly-nichols|Mary Ann "Polly" Nichols}}**, 43, a mother of five, separated from her husband.\n**{{ref:annie-chapman|Annie Chapman}}**, 47, once married to a coachman, until drink cost her her family.\n**{{ref:elizabeth-stride|Elizabeth Stride}}**, 44, born in Sweden, who came to London as a young woman.\n**{{ref:catherine-eddowes|Catherine Eddowes}}**, 46, a mother of three.\n**{{ref:mary-jane-kelly|Mary Jane Kelly}}**, about 25, whose past is still a mystery.',
-        'They never met.\nBy the end of that autumn, all five would be dead.',
+        'They never met.\nBut by the end of that autumn, all five would be dead.',
         'And the man who killed them would become more famous than any of them.',
       ],
     },
@@ -195,25 +195,26 @@ export const jackTheRipper: Case = {
 
   // files.md, "Theory names used below" and the standings table at its end.
   theories: [
-    { id: 't-local', title: 'An unknown local man', standing: 'leading',
-      claim: 'Someone who lived in or near Whitechapel, knew its streets, and was never caught.',
+    { id: 't-local', title: 'A local man nobody noticed', standing: 'leading',
+      claim: 'The killer was an ordinary man who lived in Whitechapel. He knew every alley, looked like everyone else on the street, and was never caught or named.',
       standingReason: 'The places, the timing and the witnesses all point to someone local and ordinary-looking. Most experts lean this way.' },
-    { id: 't-kosminski', title: 'Aaron Kosminski', standing: 'considered',
-      claim: 'A Polish-born barber, the suspect senior police named in private.',
+    { id: 't-kosminski', title: 'The barber in the asylum', standing: 'considered',
+      claim: 'The killer was Aaron Kosminski, a Polish barber who lived nearby. Senior detectives privately believed it was him, and in 1891 he was locked away in an asylum.',
       standingReason: 'Named by senior police, but on evidence never made public, and the link to Aaron Kosminski is weak.' },
-    { id: 't-druitt', title: 'Montague Druitt', standing: 'considered',
-      claim: 'A young barrister found drowned in the Thames weeks after the last killing.',
+    { id: 't-druitt', title: 'The lawyer in the river', standing: 'considered',
+      claim: 'The killer was Montague Druitt, a young lawyer. The killings stopped when he drowned himself in the Thames in December 1888.',
       standingReason: "Considered, but weak. The timing of his death fits; his alibi and where he lived don't." },
-    { id: 't-doctor', title: 'A doctor', standing: 'considered',
-      claim: 'A man with medical training, such as the American "doctor" Francis Tumblety.',
+    { id: 't-doctor', title: 'A man with medical skill', standing: 'considered',
+      claim: 'The killer had medical training. Some police suspected an American who sold fake cures and called himself a doctor, Francis Tumblety.',
       standingReason: 'Considered, but weak. The doctors at the time disagreed about medical skill, and no doctor was ever tied to the killings.' },
-    { id: 't-royal', title: 'A royal conspiracy', standing: 'rejected',
-      claim: 'The killings were ordered to hide a royal scandal.',
+    { id: 't-royal', title: 'A royal cover-up', standing: 'rejected',
+      claim: "The women knew a royal secret: that the Queen's grandson had secretly married. They were silenced on orders from the palace.",
       standingReason: 'Built on a story its own source admitted was a hoax.' },
-    { id: 't-sickert', title: 'Walter Sickert', standing: 'rejected',
-      claim: 'The painter Walter Sickert was the killer.',
+    { id: 't-sickert', title: "The painter's secret", standing: 'rejected',
+      claim: 'The killer was Walter Sickert, a famous London painter, who some writers say hid clues to the crimes in his paintings.',
       standingReason: 'Letters place him in France for much of September 1888, and the case against him leans on hoax letters.' },
   ],
+
 
   evidence: evidenceFromDoc(filesDoc, { theories: FILES_THEORY_MAP, files: FILES, links: FILE_LINKS }),
 
@@ -351,8 +352,8 @@ export const jackTheRipper: Case = {
 
   historiansSummary: [
     'No one knows who killed the five women. No one was ever charged.',
-    'Most experts lean towards an unknown local man: the places, the timing and the witnesses all point to someone local and ordinary-looking.',
-    'The named suspects, from Kosminski and Druitt to a doctor, rest on weak or private evidence. The royal conspiracy and the case against Walter Sickert are rejected.',
+    'Most experts lean towards a local man nobody noticed: the places, the timing and the witnesses all point to someone local and ordinary-looking.',
+    'The named suspects, from Kosminski and Druitt to a man with medical skill, rest on weak or private evidence. The royal cover-up and the case against Walter Sickert are rejected.',
   ],
 
   closeThreshold: 6,
