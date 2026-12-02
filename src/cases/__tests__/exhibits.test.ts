@@ -4,12 +4,13 @@
 import { describe, expect, test } from 'vitest';
 import { caseOpens, exhibits, registry } from '@/cases';
 import maryCeleste from '@/cases/mary-celeste/case';
+import jackTheRipper from '@/cases/jack-the-ripper/case';
 
 describe('the exhibits', () => {
   test('the six cases, in order, with their years, frames, headlines and sublines', () => {
     expect(exhibits.map(exhibit => [exhibit.title, exhibit.years, exhibit.frame, exhibit.status])).toEqual([
       ['The Mary Celeste', '1872 – 1873', 'landscape', 'open'],
-      ['Jack the Ripper', '1888', 'portrait', 'sealed'],
+      ['Jack the Ripper', '1888', 'portrait', 'open'],
       ['D. B. Cooper', '1971', 'landscape', 'sealed'],
       ['The Princes in the Tower', '1483', 'square', 'sealed'],
       ['The Dancing Plague', '1518', 'portrait', 'sealed'],
@@ -35,10 +36,16 @@ describe('the exhibits', () => {
     }
   });
 
-  test('an open case shows one of its own chapter images; a sealed one a period picture of its own, and no data', () => {
+  test('an open case shows one of its own chapter images, or its own picture without a frame chapter; a sealed one a period picture of its own, and no data', () => {
     const open = exhibits[0];
     expect(maryCeleste.story.map(section => section.image)).toContain(open.frameImage);
     expect(open.data).toBe(maryCeleste);
+    // The Ripper names no frame chapter: it keeps its landing picture, the Punch cartoon.
+    const ripper = exhibits[1];
+    expect(ripper.status).toBe('open');
+    expect(ripper.data).toBe(jackTheRipper);
+    expect(ripper.frameImage?.credit).toMatch(/Nemesis of Neglect/);
+    expect(jackTheRipper.story.map(section => section.image)).not.toContain(ripper.frameImage);
     for (const sealed of exhibits.filter(exhibit => exhibit.status === 'sealed')) {
       expect(sealed.frameImage, sealed.id).toMatchObject({ alt: expect.any(String), credit: expect.any(String) });
       expect(sealed.frameImage!.alt.length).toBeGreaterThan(20);
@@ -48,6 +55,7 @@ describe('the exhibits', () => {
 
   test('a case opens only when its data exists and validates', () => {
     expect(caseOpens(maryCeleste)).toBe(true);
+    expect(caseOpens(jackTheRipper)).toBe(true);
     expect(caseOpens(undefined)).toBe(false);
     expect(caseOpens({ ...maryCeleste, title: '' })).toBe(false);
   });

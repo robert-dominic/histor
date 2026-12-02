@@ -16,13 +16,24 @@ describe('getCaseById - Task 4.3', () => {
     expect((result as { data?: { id?: string } } | undefined)?.data?.id).toBe('mary-celeste');
   });
 
-  test('returns correct sealed entry for valid ID "jack-the-ripper"', () => {
+  test('returns correct open entry for valid ID "jack-the-ripper"', () => {
     const result = getCaseById('jack-the-ripper');
 
     expect(result).toBeDefined();
     expect(result?.id).toBe('jack-the-ripper');
     expect(result?.title).toBe('Jack the Ripper');
     expect(result?.year).toBe(1888);
+    expect(result?.sealed).toBe(false);
+    expect((result as { data?: { id?: string } } | undefined)?.data?.id).toBe('jack-the-ripper');
+  });
+
+  test('returns correct sealed entry for valid ID "db-cooper"', () => {
+    const result = getCaseById('db-cooper');
+
+    expect(result).toBeDefined();
+    expect(result?.id).toBe('db-cooper');
+    expect(result?.title).toBe('D. B. Cooper');
+    expect(result?.year).toBe(1971);
     expect(result?.sealed).toBe(true);
     // Sealed entries should not have a data field
     expect((result as { data?: unknown } | undefined)?.data).toBeUndefined();
@@ -79,7 +90,7 @@ describe('getCaseById - Task 4.3', () => {
   });
 
   test('sealed entry has correct structure with sealed flag and no data field', () => {
-    const result = getCaseById('jack-the-ripper') as Extract<RegistryEntry, { sealed: true }>;
+    const result = getCaseById('db-cooper') as Extract<RegistryEntry, { sealed: true }>;
 
     // Check required base fields
     expect(result.id).toBeDefined();

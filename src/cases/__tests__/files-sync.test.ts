@@ -1,53 +1,77 @@
-// The case files in case.ts must match docs/content/mary-celeste/files.md: tag, title, the four sections, the theories.
+// Each case's files in case.ts must match docs/content/<case>/files.md: tag, title, the four sections, the theories.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { checkFilesDoc, docTheoryNames, listedTheoryNames, parseFilesDoc } from '@/lib/files-doc';
-import { FILES_THEORY_MAP } from '../mary-celeste/files-map';
+import { FILES_THEORY_MAP as MARY_CELESTE_MAP } from '../mary-celeste/files-map';
+import { FILES_THEORY_MAP as RIPPER_MAP } from '../jack-the-ripper/files-map';
 import { maryCeleste } from '../mary-celeste/case';
+import { jackTheRipper } from '../jack-the-ripper/case';
 
-const doc = readFileSync('docs/content/mary-celeste/files.md', 'utf8');
 const unlink = (s: string) => s.replace(/\{\{ref:[^|]+\|([^}]+)\}\}/g, '$1');
-const retitle = (s: string) => Object.entries(FILES_THEORY_MAP).reduce((text, [name, { title }]) => text.split(name).join(title), s);
-const { files } = parseFilesDoc(doc);
 
-describe('docs/content/mary-celeste/files.md', () => {
-  it('is sound: 26 files, the four sections, a valid tag, known theory names', () => {
+describe.each([
+  { caseData: maryCeleste, map: MARY_CELESTE_MAP },
+  { caseData: jackTheRipper, map: RIPPER_MAP },
+])('the files of $caseData.id', ({ caseData, map }) => {
+  const doc = readFileSync(`docs/content/${caseData.id}/files.md`, 'utf8');
+  const retitle = (s: string) => Object.entries(map).reduce((text, [name, { title }]) => text.split(name).join(title), s);
+  const { files } = parseFilesDoc(doc);
+
+  it('the document is sound: 26 files, the four sections, a valid tag, known theory names', () => {
     expect(checkFilesDoc(doc)).toEqual([]);
     expect(files).toHaveLength(26);
   });
-  it('declares the names the mapping covers', () => {
-    expect(docTheoryNames(doc).sort()).toEqual(Object.keys(FILES_THEORY_MAP).sort());
+  it('the document declares the names the mapping covers', () => {
+    expect(docTheoryNames(doc).sort()).toEqual(Object.keys(map).sort());
   });
-});
-
-describe('the case files in case.ts', () => {
   it('are the document\'s files, in order, with the same tag and title', () => {
-    expect(maryCeleste.evidence.map(e => [e.status, e.title])).toEqual(files.map(f => [f.tag, f.title]));
+    expect(caseData.evidence.map(e => [e.status, e.title])).toEqual(files.map(f => [f.tag, f.title]));
   });
   it('carry the four sections word for word', () => {
     files.forEach((file, i) => {
-      const e = maryCeleste.evidence[i];
+      const e = caseData.evidence[i];
       expect(unlink((e.detail ?? []).join('\n')), file.title).toBe(file.whatItIs);
       expect(unlink((e.whoSaid ?? []).join('\n')), file.title).toBe(file.whoSaid);
       expect(unlink((e.howSolid ?? []).join('\n')), file.title).toBe(file.howSolid);
       expect(e.couldSupport, file.title).toBe(retitle(file.couldSupport));
     });
   });
-  it('point to the mapped theory ids', () => {
+  it('point to the mapped theory ids, and away from those a file argues against', () => {
     files.forEach((file, i) => {
-      const e = maryCeleste.evidence[i];
-      const listed = listedTheoryNames(file.couldSupport).flatMap(name => FILES_THEORY_MAP[name].ids);
+      const e = caseData.evidence[i];
+      const listed = listedTheoryNames(file.couldSupport).flatMap(name => map[name].ids);
       const against = file.couldSupport.startsWith('It argues against');
-      const mentioned = Object.keys(FILES_THEORY_MAP).filter(name => file.couldSupport.includes(name)).flatMap(name => FILES_THEORY_MAP[name].ids);
+      const mentioned = Object.keys(map).filter(name => file.couldSupport.includes(name)).flatMap(name => map[name].ids);
       const expected = new Set(listed.length > 0 ? listed : against ? [] : mentioned);
       expect(new Set(e.reading.supports), file.title).toEqual(expected);
       expect(new Set(e.reading.weakens), file.title).toEqual(against ? new Set(mentioned) : new Set());
     });
   });
-  it('only name theories that exist', () => {
-    const ids = new Set(maryCeleste.theories.map(t => t.id));
-    for (const e of maryCeleste.evidence) {
+  it('only name theories that exist, and sources the case has', () => {
+    const ids = new Set(caseData.theories.map(t => t.id));
+    const sources = new Set(caseData.sources.map(s => s.id));
+    for (const e of caseData.evidence) {
       [...e.reading.supports, ...e.reading.weakens].forEach(id => expect(ids.has(id), e.id).toBe(true));
+      e.sources.forEach(id => expect(sources.has(id), `${e.id}: ${id}`).toBe(true));
     }
+  });
+});
+
+describe('the Ripper\'s theories', () => {
+  it('are the six of files.md, with their standings', () => {
+    expect(jackTheRipper.theories.map(t => [t.id, t.title, t.standing])).toEqual([
+      ['t-local', 'An unknown local man', 'leading'],
+      ['t-kosminski', 'Aaron Kosminski', 'considered'],
+      ['t-druitt', 'Montague Druitt', 'considered'],
+      ['t-doctor', 'A doctor', 'considered'],
+      ['t-royal', 'A royal conspiracy', 'rejected'],
+      ['t-sickert', 'Walter Sickert', 'rejected'],
+    ]);
+    expect(jackTheRipper.closeThreshold).toBe(6);
+  });
+  it('the files that argue against a theory weaken it', () => {
+    const weakens = (title: string) => jackTheRipper.evidence.find(e => e.title === title)!.reading.weakens;
+    expect(weakens("The painter's summer in France")).toEqual(['t-sickert']);
+    expect(weakens('Who really wrote the letters?')).toEqual(['t-sickert']);
   });
 });

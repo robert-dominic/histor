@@ -23,4 +23,16 @@ export const SHARE_CASES: Record<string, ShareCase> = {
       't-unnatural': { title: 'Something unnatural', rejected: true },
     },
   },
+  'jack-the-ripper': {
+    title: 'Jack the Ripper',
+    years: '1888',
+    theories: {
+      't-local': { title: 'An unknown local man', rejected: false },
+      't-kosminski': { title: 'Aaron Kosminski', rejected: false },
+      't-druitt': { title: 'Montague Druitt', rejected: false },
+      't-doctor': { title: 'A doctor', rejected: false },
+      't-royal': { title: 'A royal conspiracy', rejected: true },
+      't-sickert': { title: 'Walter Sickert', rejected: true },
+    },
+  },
 };

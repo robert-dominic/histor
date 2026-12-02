@@ -7,6 +7,7 @@
 // text (letters, numbers, spaces and a little punctuation), at most 32 characters, the theory a short kebab-case id
 // (the image draws only a theory it knows), the day a real one. Nothing else gets through, so
 // nothing can be injected into the page. Imported by the function too: no '@/' imports here.
+import { SHARE_CASES } from './share-cases';
 import { RANK_COPY } from './ui-copy';
 
 export const SHARE_ORIGIN = 'https://histor.space';
@@ -110,12 +111,17 @@ export function titleFromCaseId(caseId: string): string {
     .join(' ');
 }
 
+/** A case's name after "the …": its own title where the share catalogue has it ("Jack the Ripper"), without a leading "The". */
+export function caseNameInSentence(caseId: string): string {
+  return (SHARE_CASES[caseId]?.title ?? titleFromCaseId(caseId)).replace(/^the\s+/i, '');
+}
+
 /** The preview's words: its title and its description. */
 export function shareCopy(result: SharedResult): { title: string; description: string } {
   const who = result.name === '' ? 'I' : result.name;
   const legends = result.legends === 0 ? 'no legends' : result.legends === 1 ? '1 legend' : `${result.legends} legends`;
   return {
-    title: `${who} investigated the ${titleFromCaseId(result.caseId)} case on Histor.`,
+    title: `${who} investigated the ${caseNameInSentence(result.caseId)} case on Histor.`,
     description: `${RANK_COPY[result.rank].name}. Trusted ${legends}. The case is still unsolved. Can you tell legend from history?`,
   };
 }

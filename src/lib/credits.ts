@@ -67,9 +67,14 @@ export const APP_CREDITS: { heading: string; lines: CreditLine[] }[] = [
     ],
   },
   {
-    // The sealed cases' pictures in their frames on the landing page, until each case has its own.
+    // The pictures in the landing page's frames that are not one of their case's chapter images: the sealed cases',
+    // and an open case's that keeps its own picture.
     heading: 'The archive',
-    lines: exhibits.flatMap(exhibit => (exhibit.status === 'sealed' && exhibit.frameImage !== undefined ? [{ what: exhibit.title, credit: exhibit.frameImage.credit }] : [])),
+    lines: exhibits.flatMap(exhibit =>
+      exhibit.frameImage !== undefined && !(exhibit.data?.story.some(section => section.image === exhibit.frameImage) ?? false)
+        ? [{ what: exhibit.title, credit: exhibit.frameImage.credit }]
+        : []
+    ),
   },
   {
     // The landing frames' textures (src/landing/textures, `npm run landing:textures`): all Pixabay Content License.

@@ -1,6 +1,7 @@
 // src/cases/index.ts
 import type { Case, ImageAsset, RegistryEntry } from '@/types/case';
 import maryCeleste from '@/cases/mary-celeste/case';
+import jackTheRipper from '@/cases/jack-the-ripper/case';
 import { formatCaseYears } from '@/lib/case-years';
 import { validateCase } from '@/lib/validate-case';
 import ripperImage from '@/landing/images/ripper.webp';
@@ -51,9 +52,9 @@ interface ExhibitSource {
   subline: string;
   /** The case's data, once it exists. Without it, the case stays sealed. */
   data?: Case;
-  /** Which chapter's image the frame shows (an open case). */
+  /** Which chapter's image the frame shows (an open case). Without it, an open case keeps `image`. */
   frameChapter?: string;
-  /** A sealed case's picture for its frame, until it has chapters of its own (src/landing/images, `npm run landing:images`). */
+  /** The case's own picture for its frame (src/landing/images, `npm run landing:images`): a sealed case's, or an open case's without a frameChapter. */
   image?: ImageAsset;
 }
 
@@ -79,10 +80,12 @@ const SOURCES: ExhibitSource[] = [
     id: 'jack-the-ripper',
     title: 'Jack the Ripper',
     year: 1888,
-    teaser: 'Whitechapel, 1888. The killer was never named.',
+    teaser: jackTheRipper.teaser,
     frame: 'portrait',
     headline: 'Some names were never written down.',
     subline: 'Whitechapel, 1888. Five women killed. The killer was never named.',
+    data: jackTheRipper,
+    // No frameChapter: the frame keeps its own picture, the Punch cartoon.
     image: { src: ripperImage, alt: 'A Punch cartoon of a hooded phantom marked CRIME, knife raised, drifting through a dark London slum.', credit: 'The Nemesis of Neglect, John Tenniel, Punch, 1888', isIllustration: true },
   },
   {
@@ -142,7 +145,8 @@ function opens(source: ExhibitSource): source is ExhibitSource & { data: Case } 
 /** Every exhibit, in order, each open only if its case data exists and validates. */
 export const exhibits: Exhibit[] = SOURCES.map(source => {
   const open = opens(source);
-  const image = open ? source.data?.story.find(section => section.id === source.frameChapter)?.image : source.image;
+  const chapterImage = open && source.frameChapter !== undefined ? source.data?.story.find(section => section.id === source.frameChapter)?.image : undefined;
+  const image = chapterImage ?? source.image;
   return {
     id: source.id,
     title: source.title,

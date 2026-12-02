@@ -373,14 +373,15 @@ describe('one section per case (landing brief, 3)', () => {
     }
   });
 
-  test('the sealed pictures are the owner\'s, in the repo as WebP under 300 KB each', () => {
+  test('the landing pictures (the sealed cases\', and the Ripper\'s own) are the owner\'s, in the repo as WebP under 300 KB each', () => {
     const files = ['ripper', 'cooper', 'princes', 'dancing', 'earhart'];
     for (const name of files) {
       const size = readFileSync(resolve(__dirname, `../../landing/images/${name}.webp`)).length;
       expect(size, name).toBeLessThanOrEqual(300 * 1024);
     }
+    // The Ripper is open, and keeps its landing picture in its frame.
+    expect(exhibits.find(each => each.id === 'jack-the-ripper')!.frameImage!.credit).toBe('The Nemesis of Neglect, John Tenniel, Punch, 1888');
     expect(exhibits.filter(each => each.status === 'sealed').map(each => each.frameImage!.credit)).toEqual([
-      'The Nemesis of Neglect, John Tenniel, Punch, 1888',
       'The ransom bills found in 1980, FBI photograph',
       'The Children of Edward, Paul Delaroche, 1830',
       'The Dancing Mania, engraving by Hendrik Hondius after Pieter Bruegel, 1642',
@@ -421,7 +422,7 @@ describe('one section per case (landing brief, 3)', () => {
     const css = readFileSync(resolve(__dirname, '../../styles/effects.css'), 'utf8');
     expect(css).toMatch(/\.evidence-sealed \{[^}]*background: #9e3326;[^}]*mask: url\('\.\.\/landing\/textures\/tape\.svg'\)/);
     expect(css).not.toContain('.frame-plaque');
-    const button = document.querySelector<HTMLButtonElement>('button[aria-label="Jack the Ripper: sealed"]')!;
+    const button = document.querySelector<HTMLButtonElement>('button[aria-label="D. B. Cooper: sealed"]')!;
     fireEvent.click(button);
     expect(button.getAttribute('aria-expanded')).toBe('true');
   });
@@ -632,9 +633,9 @@ describe('cursors (landing, last pass)', () => {
     vi.unstubAllGlobals();
     stubMatchMedia({ reducedMotion: true });
     renderHome();
-    const button = document.querySelector<HTMLButtonElement>('button[aria-label="Jack the Ripper: sealed"]')!;
+    const button = document.querySelector<HTMLButtonElement>('button[aria-label="D. B. Cooper: sealed"]')!;
     fireEvent.click(button);
-    const plaque = screen.getByRole('dialog', { name: 'Jack the Ripper, sealed' });
+    const plaque = screen.getByRole('dialog', { name: 'D. B. Cooper, sealed' });
     const close = within(plaque).getByRole('button', { name: 'Close' });
     expect(close.tagName).toBe('BUTTON');
     fireEvent.click(close);
@@ -650,23 +651,23 @@ describe('the sealed plaque and a move (landing)', () => {
       fireEvent.wheel(window, { deltaY: 40 });
       settle();
     });
-    // On the stage the Ripper is case 1: go there, open its plaque.
+    // On the stage D. B. Cooper is case 2: go there, open its plaque.
     act(() => {
-      fireEvent.click(screen.getAllByRole('button', { name: /^Go to/, hidden: true })[1]);
+      fireEvent.click(screen.getAllByRole('button', { name: /^Go to/, hidden: true })[2]);
       settle();
     });
-    const button = document.querySelector<HTMLButtonElement>('button[aria-label="Jack the Ripper: sealed"]')!;
+    const button = document.querySelector<HTMLButtonElement>('button[aria-label="D. B. Cooper: sealed"]')!;
     fireEvent.click(button);
     expect(button.getAttribute('aria-expanded')).toBe('true');
     // A move away (the rail): it closes as the move starts.
     const ticks = () => screen.getAllByRole('button', { name: /^Go to/, hidden: true });
     act(() => {
-      fireEvent.click(ticks()[2]);
+      fireEvent.click(ticks()[3]);
     });
     expect(button.getAttribute('aria-expanded')).toBe('false');
     act(() => {
       settle();
-      fireEvent.click(ticks()[1]);
+      fireEvent.click(ticks()[2]);
       settle();
     });
     expect(button.getAttribute('aria-expanded')).toBe('false');

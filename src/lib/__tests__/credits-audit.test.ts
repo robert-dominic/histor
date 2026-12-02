@@ -67,9 +67,10 @@ describe('the credits cover every file', () => {
     for (const line of group.images) {
       expect(line.credit.trim()).not.toBe('');
     }
-    const sealed = exhibits.filter(exhibit => exhibit.status === 'sealed');
-    expect(files('src/landing/images')).toHaveLength(sealed.length);
-    for (const exhibit of sealed) {
+    // The landing pictures: every sealed case's, and an open case's that keeps its own (the Ripper's).
+    const own = exhibits.filter(exhibit => exhibit.frameImage !== undefined && !(exhibit.data?.story.some(section => section.image === exhibit.frameImage) ?? false));
+    expect(files('src/landing/images')).toHaveLength(own.length);
+    for (const exhibit of own) {
       expect(exhibit.frameImage?.credit.trim(), exhibit.title).toBeTruthy();
       expect(text).toContain(exhibit.frameImage!.credit);
     }
