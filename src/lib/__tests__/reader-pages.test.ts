@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import maryCeleste from '@/cases/mary-celeste/case';
-import { relatedFiles } from '@/lib/case-files';
+import { crossReferences, mentionedFiles, relatedFiles } from '@/lib/case-files';
+import jackTheRipper from '@/cases/jack-the-ripper/case';
 import { PAGE_BUDGET, paginate, splitParagraph } from '@/lib/reader-pages';
 
 const words = (n: number) => Array.from({ length: n }, () => 'word').join(' ') + '.';
@@ -47,6 +48,53 @@ describe('related files', () => {
   });
   it('a file that points to no theory gets its neighbours', () => {
     expect(relatedFiles(maryCeleste, 'e-last-voyage').map(f => f.id)).toEqual(['e-reward', 'e-sword']);
+  });
+  it('the Mary Celeste mentions no file by number, so every file keeps its related files as before', () => {
+    expect(crossReferences(maryCeleste).every(links => links.size === 0)).toBe(true);
+    expect(relatedFiles(maryCeleste, 'e-lifeboat').map(f => f.id)).toEqual(['e-water', 'e-pump', 'e-belongings', 'e-hatches']);
+  });
+});
+
+describe('related files follow cross-references', () => {
+  const number = (n: number) => jackTheRipper.evidence[n - 1];
+  const relatedNumbers = (n: number) => relatedFiles(jackTheRipper, number(n).id).map(file => jackTheRipper.evidence.indexOf(file) + 1);
+
+  it.each([[7, 18], [3, 17], [5, 6], [6, 16], [10, 20], [21, 26], [17, 23]])('the Ripper: files %i and %i list each other', (a, b) => {
+    expect(relatedNumbers(a)).toContain(b);
+    expect(relatedNumbers(b)).toContain(a);
+  });
+
+  it('mentioned files come first, in case order; then the others; never itself, never twice, at most four', () => {
+    expect(relatedNumbers(17).slice(0, 2)).toEqual([3, 23]);
+    expect(relatedNumbers(6)[0]).toBe(5);
+    jackTheRipper.evidence.forEach((_, at) => {
+      const related = relatedNumbers(at + 1);
+      expect(related).not.toContain(at + 1);
+      expect(new Set(related).size).toBe(related.length);
+      expect(related.length).toBeLessThanOrEqual(4);
+    });
+  });
+
+  it('finds "file N" however it is written', () => {
+    const base = jackTheRipper.evidence[0];
+    expect(mentionedFiles({ ...base, detail: ['See file 18, and (file 7); File 21 too.'] }).sort((a, b) => a - b)).toEqual([6, 17, 20]);
+  });
+
+  it.each([maryCeleste, jackTheRipper])('$id: every "file N" mention points to a real file, and the link is two-way', caseData => {
+    const links = crossReferences(caseData);
+    caseData.evidence.forEach((file, at) => {
+      for (const target of mentionedFiles(file)) {
+        expect(target >= 0 && target < caseData.evidence.length, `${file.id} mentions file ${target + 1}`).toBe(true);
+        expect(target, `${file.id} mentions itself`).not.toBe(at);
+        const forward = relatedFiles(caseData, file.id).map(f => caseData.evidence.indexOf(f));
+        const back = relatedFiles(caseData, caseData.evidence[target].id).map(f => caseData.evidence.indexOf(f));
+        expect(forward, `${file.id} lists file ${target + 1}`).toContain(target);
+        expect(back, `file ${target + 1} lists ${file.id}`).toContain(at);
+      }
+      for (const other of links[at]) {
+        expect(links[other].has(at)).toBe(true);
+      }
+    });
   });
 });
 

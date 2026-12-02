@@ -52,7 +52,7 @@ Theory names used below (map them to the case's theory ids):
 **Could support:** A local man nobody noticed. He was heading back into Whitechapel, not away from it.
 
 ### 6. The writing that was washed away
-**What it is:** Above the piece of apron, someone had written a line in chalk on the wall. It mentioned "the Juwes" (a misspelling of "the Jews"). Sir Charles Warren, the head of London's police, ordered it rubbed off before daylight. He was afraid it would start riots against the Jewish families who lived nearby. Officers copied it down first, but their copies don't match word for word, and it was never photographed.
+**What it is:** Above the piece of apron (file 5), someone had written a line in chalk on the wall. It mentioned "the Juwes" (a misspelling of "the Jews"). Sir Charles Warren, the head of London's police, ordered it rubbed off before daylight. He was afraid it would start riots against the Jewish families who lived nearby. Officers copied it down first, but their copies don't match word for word, and it was never photographed.
 **Who said it, and when:** The officers' notes and Warren's own report, 1888.
 **How solid it is:** Solid that it was there and was erased. What it meant is argued over (see file 16).
 **Could support:** None directly. The only words the killer may have left were wiped away by the police.
