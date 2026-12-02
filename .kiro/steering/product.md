@@ -28,7 +28,7 @@ Each open case follows one flow. The landing shows the wider archive.
 
 ### 1. Home: the landing page
 
-The home page is a night gallery of six historical mysteries. The Mary Celeste is the first and only open case today. Jack the Ripper comes next in the archive order and is sealed, followed by D. B. Cooper, the Princes in the Tower, the Dancing Plague, and Amelia Earhart.
+The home page is a night gallery of six historical mysteries. Two cases are open: the Mary Celeste, first, and Jack the Ripper, second, which keeps its own picture in its frame (the Punch cartoon "The Nemesis of Neglect"). D. B. Cooper, the Princes in the Tower, the Dancing Plague, and Amelia Earhart follow, sealed.
 
 The landing opening docks the Histor wordmark while the first frame settles. A wheel gesture, swipe, key, or rail choice commits one exhibit move. The active frame opens an available case; a sealed frame raises its plaque. The hash follows the active case, and the page continues to the footer after the final exhibit.
 
@@ -47,7 +47,8 @@ The story is one normal scrolling page on every screen size. `ScrollStory` does 
 - Chapters flow into one another. A chapter heading writes as it comes into view; groups of text fade and rise. The reader can scroll freely in either direction.
 - The fixed image layer crossfades by chapter and the surrounding page tone changes with the chapter.
 - The rail scrolls to a chapter or the final question. The play control scrolls at a reading pace and stops when the reader scrolls, touches, or uses a scrolling key.
-- The Mary Celeste has narration files for the hook, five chapter titles, every story paragraph, and the question. When the reader chooses Play the story, narration leads the same scrolling sequence. Read at my own pace remains silent until the reader chooses playback.
+- Both open cases have narration files for the hook, five chapter titles, every story paragraph, and the question; the Ripper's hook also reads its dateline. When the reader chooses Play the story, narration leads the same scrolling sequence, with a short breath (about half a second) between narrated steps. Read at my own pace remains silent until the reader chooses playback.
+- A chapter may change its picture at one of its steps, and a document (a letter, a memo, a small map) is shown whole rather than cropped.
 - References in story text open portal cards. A pointer hover can preview a card, click pins it, and touch and keyboard users can open it.
 - The final question leads to the case-files card. In read mode it waits for the reader to reach and advance from the question.
 
@@ -62,9 +63,9 @@ Writing rules:
 
 ### 4. The legends volume
 
-A case with full legend data offers `/case/:id/legends` from the closing card and the report. The Mary Celeste has seven full retellings, bound like old newspapers in one leather volume that lies open on the desk. Nothing on the page is tilted, and no text scrolls inside a page.
+A case with full legend data offers `/case/:id/legends` from the closing card and the report. Each open case has seven full retellings, bound like old newspapers in one leather volume that lies open on the desk ("The Legends of the Mary Celeste", "The Legends of Jack the Ripper"). Nothing on the page is tilted, and no text scrolls inside a page.
 
-- On a laptop the volume is already open at the title page (“The Legends of the Mary Celeste”, “Bound for the Histor archive”, and the app's note that none of it is the record) and the contents, with no closed cover and no opening. On a phone it starts closed on its dark leather cover with the title in faded brass and “Tap the cover to open.”; a tap turns the cover open. Under reduced motion there is no cover. `?legend=<id>` opens at the title page and contents, then turns to that legend.
+- On a laptop the volume is already open at the title page (“The Legends of” the case, “Bound for the Histor archive”, and the app's note that none of it is the record) and the contents, with no closed cover and no opening. On a phone it starts closed on its dark leather cover with the title in faded brass and “Tap the cover to open.”; a tap turns the cover open. Under reduced motion there is no cover. `?legend=<id>` opens at the title page and contents, then turns to that legend.
 - The contents lists each legend with its page number and its “As told in…” line; a line turns to that legend.
 - Each legend starts on a new page under the invented masthead “The Legend”; a real newspaper, magazine, book, film, or oral source appears only in its italic “As told in…” line. The text reads in ghost ink and flows on over as many pages as it needs, cut by measuring at the real page size.
 - After the last paragraph, a rust “THE RECORD” stamp lands and the record's correction is typed onto a clipped slip, the first time that page is in view.
@@ -84,7 +85,7 @@ The investigation has theories and evidence files.
 - The board responds to the reader’s own pins. It does not reveal the historians’ answer early.
 - The desk is designed for large screens. Under 1024px, the reader sees a gate and may continue to the phone layout.
 
-The case card is shared by the entry choice, closing card, and desk guide. The voyage chart is generated from the case’s `voyage` data and follows the story.
+The case card is shared by the entry choice, closing card, and desk guide. The chart is generated from the case’s `voyage` data and follows the story: an old sea chart with the route for the Mary Celeste, an old street map of Whitechapel for Jack the Ripper, its places marked one by one as the story reaches them.
 
 ### 6. The verdict
 
@@ -103,7 +104,7 @@ The report mirrors the reader’s reasoning. It includes their verdict, evidence
 - **Reference:** a person, place, term, or ship that can open a portal.
 - **Source:** a titled primary or secondary source with a link or citation.
 
-The Mary Celeste editorial file format is parsed by `src/lib/files-doc.ts`. `npm run content:check` checks its Record, Disputed, and Legend sections, file shape, and theory names. The current Mary Celeste set has 26 files: 14 Record, 6 Disputed, and 6 Legend.
+The editorial file format is parsed by `src/lib/files-doc.ts` (and the legends by `legends-doc.ts`). `npm run content:check` checks every case's Record, Disputed, and Legend sections, file shape, theory names, and legends. The Mary Celeste has 26 files: 14 Record, 6 Disputed, and 6 Legend. Jack the Ripper has 26 files: 13 Record, 8 Disputed, and 5 Legend; its case files and legends are built from its documents by `src/lib/files-evidence.ts`.
 
 ## Tracking the investigation
 
@@ -135,14 +136,13 @@ Avoid storybook and page-flip interfaces anywhere, with one exception: the legen
 ## V1 scope
 
 - Landing archive with six cases in a fixed order.
-- The Mary Celeste is the first full open case, with hook, scrolling story, seven-legend bound volume, portals, case files, desk, verdict, report, certificate, music, and narration.
-- Jack the Ripper is the next archived case and remains sealed until its complete case data validates.
+- Two open cases, built from the same components: the Mary Celeste and Jack the Ripper, each with hook, scrolling story, seven-legend bound volume, portals, case files, desk, verdict, report, certificate, music, and narration. No feature or page names a case (a test holds it).
 - Local investigation persistence, sound controls, responsive reading, and the desktop-first desk.
 
 ## Stretch
 
 - A chart transition from a selected landing case to its story.
-- Open the next archived case, beginning with Jack the Ripper, when its content, assets, sources, and validation are complete.
+- Open the next archived case, D. B. Cooper, when its content, assets, sources, and validation are complete.
 
 ## Not in V1
 

@@ -44,14 +44,15 @@ npm run build    # the finished site, in dist/
 
 ## How a case is built
 
-Every case lives in its own folder, `src/cases/<case>/`, and is listed once in `src/cases/index.ts`. The app's features never mention a case by name: they read everything from the case's data. **Adding a case means adding a folder and one line in the registry.**
+Every case lives in its own folder, `src/cases/<case>/`, and is listed once in `src/cases/index.ts`. Two are open: the Mary Celeste (`mary-celeste/`) and Jack the Ripper (`jack-the-ripper/`). The app's features never mention a case by name: they read everything from the case's data, and a test (`src/__tests__/archive-check.test.ts`) fails if a file under `src/features` or `src/pages` names one. **Adding a case means adding a folder and one line in the registry.**
 
 1. **The story** is written first in `docs/content/<case>/story.md`, then entered in `src/cases/<case>/case.ts` with the people, places and terms the reader can tap.
-2. **The case files** are written in `docs/content/<case>/files.md`. Each file has a tag (Record, Disputed or Legend), what it is, who said it and when, how solid it is, and which theories it could support. A test holds the code to this document word for word.
+2. **The case files** are written in `docs/content/<case>/files.md`. Each file has a tag (Record, Disputed or Legend), what it is, who said it and when, how solid it is, and which theories it could support. A test holds the code to this document word for word. A case can skip copying them: `src/lib/files-evidence.ts` builds the files and legends straight from the documents, with the case's `files-map.ts` saying each file's id and sources, which theory each name means (and which a file argues against), and which names open a portal. Jack the Ripper is built this way.
 3. **The legends** are written in `docs/content/<case>/legends.md`. Each one has its title, italic “As told in…” source line, full retelling and a separate “The record:” correction. Cases that supply them copy them to `Case.legends`, with stable ids and sources; a sync test holds the copy to the document word for word.
 4. **The theories** live in `case.ts`, each with a one-line claim and where historians stand. That standing stays hidden until the verdict.
-5. **Images** are in the case's `assets/images/`. Every image is credited on `/credits`, and a test fails if one is missing.
-6. **Narration** (optional): voice clips in `public/audio/voice/<case>/`. A case without them still works. No case has music of its own: the app's one playlist (`src/lib/sound/app-music.ts`) plays on every page.
+5. **Images** are in the case's `assets/images/` (`node scripts/case-images.mjs <case>` makes them from the originals). The hook can have its own picture, a chapter can change its picture at one of its steps, and a document is shown whole. Every image is credited on `/credits`, and a test fails if one is missing or unused.
+6. **The chart** follows the story. A case's `voyage` is either a sea chart with a route (the Mary Celeste) or an old street map (`style: 'streets'`, Jack the Ripper's Whitechapel): the same component, `src/features/story/VoyageChart.tsx`, draws both.
+7. **Narration** (optional): voice clips in `public/audio/voice/<case>/`, one per hook line (and one more for the dateline, if recorded), chapter title, step and the question. A case without them still works. In "Play the story" a short breath of half a second (`NARRATION.breath`) separates the steps. No case has music of its own: the app's one playlist (`src/lib/sound/app-music.ts`) plays on every page.
 
 ## How sound works
 
@@ -65,6 +66,7 @@ Run with `npm run <name>`.
 - `content:check`: checks every case-files document and supplied legends document for its required structure and source-line shape.
 - `sfx:import`, `music:import`: turn the original recordings into small MP3s and write their credits.
 - `voice:generate <case>`: turns narration recordings into clips (or generates missing ones with Gemini TTS).
+- `node scripts/case-images.mjs <case>` (no npm alias): turns a case's original pictures into small WebP files, with sized copies for the story.
 - `landing:images`, `landing:textures`, `costume:import`: prepare pictures and paper textures as small WebP files. `costume:import` also makes the ghost's two pictures, always in grey, in `public/ghost/`: the sheet ghost's head and shoulders for peeking (`sheet-peek`), the whole sheet for the jump-scare swarm (`sheet-full`), and the jump scare's face (`face-flash`).
 
 The original recordings and pictures are kept outside the repo, so only the small, finished files are committed.

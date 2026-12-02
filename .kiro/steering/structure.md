@@ -12,7 +12,8 @@ src/
   main.tsx            application bootstrap
   app/                investigation provider, route layout, phone gate and smooth scrolling
   cases/              case registry, case data and case-specific files
-    mary-celeste/     the open case, its data, file mapping and images
+    mary-celeste/     the first open case, its data, file mapping and images
+    jack-the-ripper/  the second open case: its data, its files-map.ts (ids, sources, theory and portal names) and images
   components/         shared controls, cards, header, footer and marks
   costume/textures/   desk textures
   features/
@@ -38,7 +39,7 @@ src/
   index.css           Tailwind theme tokens and global styles
 ```
 
-The Vercel share endpoints are outside `src/` in `api/og.ts` and `api/r.ts`. Editorial source files live in `docs/content/<case-id>/` as `story.md`, `files.md`, and `legends.md`; tests keep the Mary Celeste story, files, and supplied legends in sync with its case data.
+The Vercel share endpoints are outside `src/` in `api/og.ts` and `api/r.ts`. Editorial source files live in `docs/content/<case-id>/` as `story.md`, `files.md`, and `legends.md`; tests keep every open case's hook, story, files, and legends in sync with its case data, word for word. A case's files and legends may be built from its documents by `src/lib/files-evidence.ts`, with its ids, sources, theory names and portal names in the case's `files-map.ts` (as Jack the Ripper's are). Case pictures are imported from `~/histor-media/cases/<case-id>/images/` by `scripts/case-images.mjs`; the originals stay outside the repo.
 
 ## Rules
 

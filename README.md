@@ -16,7 +16,7 @@
 
 Histor is an archive of history's great unsolved mysteries, turned into investigations you can play. For each case, hear the story told plainly, open the case files, weigh what people have claimed over the years, and file your own verdict. Every claim is labelled **Record**, **Disputed** or **Legend**. Trust a legend, and the case will tell you.
 
-The archive opens with **the Mary Celeste**, the ship found sailing with no one aboard in 1872. Jack the Ripper, D. B. Cooper, the Princes in the Tower, the Dancing Plague and Amelia Earhart are already on the wall, sealed until their files are ready.
+The archive opens with **the Mary Celeste**, the ship found sailing with no one aboard in 1872, and **Jack the Ripper**, the five women killed in Whitechapel in 1888 and the killer who was never named. D. B. Cooper, the Princes in the Tower, the Dancing Plague and Amelia Earhart are already on the wall, sealed until their files are ready.
 
 ## The problem
 
@@ -79,13 +79,15 @@ Sign your certificate and share the link. Whoever opens it sees your verdict, an
 
 ## The costume
 
-Kiroween asked for a costume, so every part of Histor wears one. The case files are aged paper with tape and coffee rings. The board is old cork. The map is a hand-inked sea chart. Every modal is a stamped case card, and every main button is a rubber stamp. An old, tattered sheet of a ghost, always in grey, peeks in from the edges now and then, with points of light in its eyes that follow you.
+Kiroween asked for a costume, so every part of Histor wears one. The case files are aged paper with tape and coffee rings. The board is old cork. The map is a hand-inked sea chart for the Mary Celeste, and an old street map of Whitechapel, in the same brown ink, for Jack the Ripper. Every modal is a stamped case card, and every main button is a rubber stamp. An old, tattered sheet of a ghost, always in grey, peeks in from the edges now and then, with points of light in its eyes that follow you.
 
 ---
 
 ## Built with Kiro
 
 Histor was planned, specified and built with Kiro, first in the IDE and then in the Kiro CLI. For a few days, while waiting for new Kiro credits, I continued with Claude Code, then moved back to Kiro as soon as they arrived. I directed the build as a product engineer: every feature went through a spec or a prompt, and every change through tests.
+
+Kiro's credits ran out while opening the second case; I finished it with Claude Code.
 
 | Kiro feature | How Histor uses it |
 | --- | --- |
@@ -118,7 +120,7 @@ A plain-language guide to every folder is in [`docs/PROJECT-MAP.md`](docs/PROJEC
 ## Adding a case
 
 1. Write the story, case files, and legends in `docs/content/<case>/story.md`, `files.md`, and `legends.md`, following the seven-beat pattern and the file format in the steering docs.
-2. Create `src/cases/<case>/` with its data and images, and register it in `src/cases/index.ts`.
+2. Create `src/cases/<case>/` with its data and images, and register it in `src/cases/index.ts`. The case files and legends can be built straight from the documents (`src/lib/files-evidence.ts`, as Jack the Ripper's are), and the pictures imported with `node scripts/case-images.mjs <case>`.
 3. Record the narration and run `npm run voice:generate <case>`. The case needs no music of its own: the app's one playlist plays on every page.
 
 ## Run it locally
