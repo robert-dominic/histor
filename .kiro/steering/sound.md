@@ -26,7 +26,7 @@ The header Sound switch is the master over everything the app plays: effects, na
 - The play choice is the first sound-unlocking gesture on a new case entry. The hook then plays its own narration when clips exist, with no music under it; the music begins with the story.
 - Hook and question moments emit `question` and `question-pulse` events. Chapter headings use the generated pen scratch. Paragraph text and image crossfades have no effect sound.
 - The file reader uses its configured open, pickup, page-turn, pin, and drop moments. Controls whose action already has a sound use `data-ui-sound="off"` to avoid a second click.
-- Cards, popovers, and guides use the click and typewriter moments. Stamps emit `stamp-hit`.
+- Cards, popovers, and guides use the click moment, and typed card text the typewriter (the desk guide's text is not typed, so it has no keys). Stamps emit `stamp-hit`.
 - The ghost's appearance emits `eye`, the softest dread sample (a breath). In the legends room it emits `{ type: 'eye', room: 'legends' }`, the same breath at `MIX.legendsEye` of its level. Both go through the event table, so the switch mutes them.
 - The header Sound switch governs effects, narration, and music on every page. The reader can change its remembered volume in the popover.
 
@@ -80,9 +80,9 @@ The app has one playlist, `APP_PLAYLIST` in `src/lib/sound/app-music.ts`: every 
 
 ## Narration
 
-`VOICE_LIBRARY` currently contains a complete Mary Celeste set: hook lines, five chapter-title clips, every story paragraph, and the central question. The files are in `public/audio/voice/mary-celeste/` and carry the Gemini 3.8 Flash TTS, Riko credit.
+`VOICE_LIBRARY` contains a complete set for both open cases, the Mary Celeste and Jack the Ripper: hook lines, five chapter-title clips, every story paragraph (step), and the central question; the Ripper's hook also has a clip for its dateline ("Autumn 1888. London."), 32 clips in all. The files are in `public/audio/voice/<case-id>/` and carry the Gemini 3.8 Flash TTS, Riko credit.
 
-`HookScreen` plays a hook clip with its line. `use-scroll-player.ts` lets narration lead Play the story through the visible title and paragraph units; without a clip or with sound off, it uses reading-time fallback. Read at my own pace does not start narration unless the reader starts playback or uses a listen control. One narration clip plays at a time and ducks the music.
+`HookScreen` plays a hook clip with its line, and the dateline's clip with the dateline when there is one more clip than lines. `use-scroll-player.ts` lets narration lead Play the story through the visible title and paragraph units; without a clip or with sound off, it uses reading-time fallback. Between narrated steps there is a short breath, `NARRATION.breath` (0.5 s), and the scroll to the next step runs inside it. Read at my own pace does not start narration unless the reader starts playback or uses a listen control. One narration clip plays at a time and ducks the music.
 
 `npm run voice:generate <case>` imports hand recordings when present or generates missing clips, then updates `src/lib/voice-library.ts`. Do not commit the source WAVs or the API key.
 
