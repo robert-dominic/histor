@@ -1,34 +1,28 @@
 // src/features/board/DeskGuide.tsx
-// The desk's guide, "How to investigate": what the case is, what the theories and the case files are, what the
-// stamps mean, how to pin, and when the case can be closed. It is the first thing the player sees every time they
+// The desk's guide, "How to investigate": four plain sentences for every case (read in any order, what the stamps
+// mean, pinning is optional, when the case can be closed), simply there when the card opens, with no typing. It is the first thing the player sees every time they
 // arrive on the desk, until they close it. Its text scrolls; a footer that is always in view holds the "Don't show
 // this again" tickbox (remembered in localStorage) and the "START INVESTIGATING" stamp. A small "?" in the corner opens it again any time. It always opens at the top.
-// The case's own words come from the case data: its intro sentence and how many files close it. On a
-// desktop the files lie on the floor; on the phone desk they are "the files below".
+// The one number in it, how many files close the case, comes from the case data.
 // A dialog: the focus stays inside, Escape closes it and gives the focus back to the button.
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import gsap from 'gsap';
 import { emitStoryEvent } from '@/lib/story-events';
 import { useGSAP } from '@gsap/react';
 import { numberWord } from '@/features/board/hints';
 import { isDeskGuideOff, markDeskGuideSeen, setDeskGuideOff } from '@/lib/desk-guide-seen';
-import { DESKTOP_QUERY, useMediaQuery } from '@/lib/use-media-query';
 import { MOTION_QUERIES, QUICK_OUT, tween } from '@/lib/motion';
-import { TYPEWRITER, typeElement } from '@/lib/typewriter';
-import { finishOnPress } from '@/lib/skip-typing';
 import CaseCard from '@/components/CaseCard';
 import StampButton from '@/components/StampButton';
 
 gsap.registerPlugin(useGSAP);
 
-/** The guide's lead-ins are typed quicker than a line on its own: there are several, and the guide is read often. */
-const GUIDE_TYPE_RATE = TYPEWRITER.rate * 2;
 
 interface DeskGuideProps {
   caseId: string;
   /** The case's number, stamped at the top of the card (`Case.caseNumber`). */
   caseNumber: string;
-  /** The case's own first sentence for the guide (`Case.deskGuideIntro`), if it has one. */
+  /** The case's own first sentence (`Case.deskGuideIntro`). The guide's text is now the same for every case, so it is not shown. */
   intro?: string;
   /** How many files must be opened to close the case. */
   threshold: number;
@@ -38,21 +32,11 @@ interface DeskGuideProps {
   onShown?: () => void;
 }
 
-/** One part of the guide: a bold lead-in, then its text. */
-function Part({ lead, children }: { lead: string; children: ReactNode }) {
-  return (
-    <p className="font-record text-[1.0625rem] leading-normal">
-      <strong data-guide-typed="" className="font-voice font-normal text-ink">{lead}</strong> {children}
-    </p>
-  );
-}
-
-export default function DeskGuide({ caseId, caseNumber, intro, threshold, startOpen, onShown }: DeskGuideProps) {
+export default function DeskGuide({ caseId, caseNumber, threshold, startOpen, onShown }: DeskGuideProps) {
   // Every arrival on the desk: the guide is the first thing the player sees, until they close it.
   const [open, setOpen] = useState(startOpen);
   const [off, setOff] = useState(() => isDeskGuideOff(caseId));
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const desktop = useMediaQuery(DESKTOP_QUERY);
   const overlayRef = useRef<HTMLDivElement>(null);
   const closingRef = useRef(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -123,29 +107,11 @@ export default function DeskGuide({ caseId, caseNumber, intro, threshold, startO
       const mm = gsap.matchMedia();
       mm.add(MOTION_QUERIES, context => {
         const reduced = context.conditions?.reduced === true;
+        // The card fades (and, with motion, grows a little) in; its text is simply there, never typed.
         const timeline = gsap.timeline();
         timeline.fromTo(panel, reduced ? { opacity: 0 } : { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, ...tween('hover') });
-        if (reduced) {
-          return;
-        }
-        // The app's own words in the guide, its lead-ins in Special Elite, are typed one after another with the
-        // typewriter's keys (review-fixes brief, 8); the text around them is simply there.
-        const splits: { revert: () => void }[] = [];
-        let at = tween('hover').duration;
-        panel.querySelectorAll<HTMLElement>('[data-guide-typed]').forEach(lead => {
-          const typed = typeElement(timeline, lead, at, GUIDE_TYPE_RATE);
-          if (typed !== null) {
-            splits.push(typed.split);
-            at = typed.end;
-          }
-        });
-        timeline.call(() => splits.forEach(split => split.revert()), undefined, at);
-        // A click or tap anywhere on the guide finishes all the typing at once.
-        const stopSkip = finishOnPress(panel, timeline);
         return () => {
-          stopSkip();
           timeline.kill();
-          splits.forEach(split => split.revert());
         };
       });
     },
@@ -211,46 +177,15 @@ export default function DeskGuide({ caseId, caseNumber, intro, threshold, startO
             <h2 ref={headingRef} id="desk-guide-title" tabIndex={-1} className="font-legend text-3xl leading-none outline-none">
               How to investigate
             </h2>
-            <div className="mt-4 flex flex-col gap-3.5">
-              {intro !== undefined && (
-                <p data-guide="intro" className="font-record text-[1.0625rem] leading-normal italic">
-                  {intro}
-                </p>
-              )}
-              <Part lead="The theories are on the board.">
-                Each one is an explanation people have given for what happened. Some still hold up. Some fell apart long
-                ago.
-              </Part>
-              <Part lead={desktop ? 'The case files are on the floor.' : 'The case files are below.'}>
-                Each file is one thing we know, or think we know. Open one and read it.
-              </Part>
-              <div>
-                <Part lead="Every file you open gets a stamp:">{null}</Part>
-                <ul data-guide="stamps" className="mt-1.5 flex flex-col gap-1 pl-4 font-record text-[1.0625rem] leading-normal">
-                  <li>
-                    <strong data-guide-typed="" className="font-voice font-normal text-record">Record:</strong> written down at the time. The
-                    logbook, sworn testimony, official papers. You can trust it.
-                  </li>
-                  <li>
-                    <strong data-guide-typed="" className="font-voice font-normal text-rust">Disputed:</strong> real, but historians argue over
-                    what it means.
-                  </li>
-                  <li>
-                    <strong data-guide-typed="" className="font-voice font-normal text-ghost-ink">Legend:</strong> added later by storytellers.
-                    Famous, and false.
-                  </li>
-                </ul>
-              </div>
-              <Part lead="Think a file points to a theory?">
-                Drag it onto that theory. If it points to none of them, drop it on “None of them”. You can change your mind
-                any time.
-              </Part>
-              <Part lead={`Open ${numberWord(threshold)} files and a “Close the case” stamp appears.`}>
-                Use it to close the case: choose the theory you believe, and see where you agree with the historians.
-              </Part>
-              <p data-guide="warning" className="font-record text-[1.0625rem] leading-normal italic">
-                One warning: the details everyone remembers are often the ones that never happened.
+            {/* Plain sentences, simply there when the card opens: no typing. */}
+            <div data-guide="body" className="mt-4 flex flex-col gap-3.5 font-record text-[1.0625rem] leading-normal">
+              <p>Read the case files in any order. Follow your curiosity.</p>
+              <p>
+                Each file has a stamp. Record: written down at the time. Disputed: real, but people disagree on what it
+                means. Legend: made up or added later.
               </p>
+              <p>If a file makes you think of a theory, you can pin it there. You don't have to. Pinning only helps you keep track.</p>
+              <p>When you've read {numberWord(threshold)} files, you can close the case and give your verdict.</p>
             </div>
             </div>
             {/* The footer: always in view. */}

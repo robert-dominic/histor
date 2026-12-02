@@ -139,17 +139,17 @@ describe('the ? guide', () => {
     expect(leaving.vars.duration as number).toBeLessThan(0.2);
   });
 
-  test('says "on the floor" on a desktop and "below" on a phone', () => {
+  test('says the same plain words on a desktop and on a phone', () => {
     stubDesktop();
     const desktop = renderDesk();
     fireEvent.click(screen.getByRole('button', { name: 'How the desk works' }));
-    expect(screen.getByRole('dialog').textContent).toContain('The case files are on the floor.');
+    const wide = screen.getByRole('dialog').querySelector('[data-guide="body"]')!.textContent;
     desktop.unmount();
     vi.unstubAllGlobals();
     stubMatchMedia();
     renderDesk();
     fireEvent.click(screen.getByRole('button', { name: 'How the desk works' }));
-    expect(screen.getByRole('dialog').textContent).toContain('The case files are below.');
+    expect(screen.getByRole('dialog').querySelector('[data-guide="body"]')!.textContent).toBe(wide);
   });
 });
 

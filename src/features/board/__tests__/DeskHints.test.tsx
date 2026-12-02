@@ -220,28 +220,21 @@ describe('The guide', () => {
   });
 
 
-  test('says how to investigate in one set of names, "file" and "theory", with the case\'s own intro', () => {
+  test('says exactly how to investigate, in plain sentences, simply there: no typing', () => {
     localStorage.setItem(FLAG, '1');
     renderAt(`${BASE}/files`);
     const guide = screen.getByRole('dialog', { name: 'How to investigate' });
-    const text = guide.textContent ?? '';
-    expect(guide.querySelector('[data-guide="intro"]')?.textContent).toBe(CASE.deskGuideIntro);
-    expect(CASE.deskGuideIntro).toBe('In 1872 the Mary Celeste was found drifting with no one aboard. Nobody knows why.');
-    expect(text).toContain('The theories are on the board.');
-    // This desk is the phone one: the files are below.
-    expect(text).toContain('The case files are below.');
-    expect([...guide.querySelectorAll('[data-guide="stamps"] li')].map(item => item.textContent?.split(':')[0])).toEqual([
-      'Record',
-      'Disputed',
-      'Legend',
+    expect(guide.querySelector('h2')!.textContent).toBe('How to investigate');
+    expect([...guide.querySelectorAll('[data-guide="body"] p')].map(p => p.textContent!.replace(/\s+/g, ' ').trim())).toEqual([
+      'Read the case files in any order. Follow your curiosity.',
+      'Each file has a stamp. Record: written down at the time. Disputed: real, but people disagree on what it means. Legend: made up or added later.',
+      "If a file makes you think of a theory, you can pin it there. You don't have to. Pinning only helps you keep track.",
+      "When you've read six files, you can close the case and give your verdict.",
     ]);
-    expect(text).toContain('Drag it onto that theory.');
-    expect(text).toContain('Open six files and a “Close the case” stamp appears.');
-    expect(guide.querySelector('[data-guide="warning"]')?.textContent).toBe(
-      'One warning: the details everyone remembers are often the ones that never happened.'
-    );
-    // One name for each thing.
-    expect(text).not.toMatch(/\b(evidence|folders?|notes?)\b/i);
+    // Nothing is typed letter by letter: no typed lead-ins, no split letters, every word there at once.
+    expect(guide.querySelector('[data-guide-typed]')).toBeNull();
+    expect(guide.querySelectorAll('[data-guide="body"] p *')).toHaveLength(0);
+    expect(guide.querySelector('[data-guide="intro"]')).toBeNull();
   });
 
   test('the "?" opens the guide again, and Escape closes it and gives the focus back', async () => {
