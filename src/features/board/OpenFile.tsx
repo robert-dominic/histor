@@ -559,7 +559,7 @@ export default function OpenFile({ evidence, index }: OpenFileProps) {
     // A portal card opened inside the file is not "outside" it (its clicks bubble through React).
     if (
       (event.target as Element).closest(
-        '[data-file="folder"], [data-portal="root"]',
+        '[data-file="folder"], [data-portal="root"], [data-file="pin-menu-list"]',
       ) === null
     ) {
       close();

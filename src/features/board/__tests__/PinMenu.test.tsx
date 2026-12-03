@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import gsap from 'gsap';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import App from '@/App';
+import jackTheRipper from '@/cases/jack-the-ripper/case';
 import maryCeleste from '@/cases/mary-celeste/case';
 import PinMenu from '@/features/board/PinMenu';
 import { forgetShownThisLoad } from '@/features/board/hints';
@@ -30,15 +31,14 @@ describe('PinMenu as a popover', () => {
     vi.unstubAllGlobals();
   });
 
-  test('floats over the file: absolutely placed, anchored to its button, and it takes no layout space', () => {
+  test('floats over the file: fixed on the screen, anchored to its button, and it takes no layout space', () => {
     const { container } = render(<PinMenu theories={CASE.theories} current={undefined} onPin={() => undefined} />);
     const wrapper = container.querySelector('[data-file="pin-menu"]') as HTMLElement;
-    expect(wrapper.className).toContain('relative');
-    expect(menu().className).toContain('absolute');
-    const before = wrapper.outerHTML.replace(/<ul[\s\S]*<\/ul>/, '');
+    expect(menu().className).toContain('fixed');
+    const before = wrapper.outerHTML;
     fireEvent.click(button());
     // Opening changes only the menu: the button and its wrapper stay as they were.
-    expect(wrapper.outerHTML.replace(/<ul[\s\S]*<\/ul>/, '').replace('aria-expanded="true"', 'aria-expanded="false"')).toBe(before);
+    expect(wrapper.outerHTML.replace('aria-expanded="true"', 'aria-expanded="false"')).toBe(before);
   });
 
   test('opens with an animation: a short scale and fade (hover), then its items', () => {
@@ -66,24 +66,62 @@ describe('PinMenu as a popover', () => {
     expect(menu().hidden).toBe(true);
   });
 
-  test('opens downward when there is room, and upward when there is not', () => {
+  test('opens downward when there is room on the screen, and upward when there is not', () => {
+    vi.stubGlobal('innerHeight', 800);
+    render(<PinMenu theories={CASE.theories} current={undefined} onPin={() => undefined} />);
+    const wrapper = document.querySelector('[data-file="pin-menu"]') as HTMLElement;
+    Object.defineProperty(menu(), 'scrollHeight', { configurable: true, value: 300 });
+    wrapper.getBoundingClientRect = () => ({ top: 100, bottom: 140, left: 40 }) as DOMRect;
+    fireEvent.click(button());
+    expect(menu().dataset.placement).toBe('down');
+    expect(menu().style.top).toBe('148px');
+    expect(menu().style.maxHeight).toBe('');
+    fireEvent.click(button());
+    finish(menu());
+    // No room below the button, and room above it.
+    wrapper.getBoundingClientRect = () => ({ top: 650, bottom: 690, left: 40 }) as DOMRect;
+    fireEvent.click(button());
+    expect(menu().dataset.placement).toBe('up');
+    expect(menu().style.bottom).toBe(`${800 - 650 + 8}px`);
+    expect(menu().style.maxHeight).toBe('');
+  });
+
+  test('is never inside a container that could clip it: it is rendered straight into the page body', () => {
     render(
-      <div data-file="grip">
+      <div style={{ overflow: 'hidden', height: 40 }} className="overflow-hidden">
         <PinMenu theories={CASE.theories} current={undefined} onPin={() => undefined} />
       </div>
     );
     fireEvent.click(button());
-    expect(menu().dataset.placement).toBe('down');
-    fireEvent.click(button());
-    finish(menu());
-    // A folder with no room below the button, and room above it.
-    const grip = document.querySelector('[data-file="grip"]') as HTMLElement;
+    expect(menu().parentElement).toBe(document.body);
+  });
+
+  test('every option stays reachable: inside the screen, with its own scroll when the screen is too short', () => {
+    vi.stubGlobal('innerHeight', 300);
+    vi.stubGlobal('innerWidth', 400);
+    render(<PinMenu theories={CASE.theories} current={undefined} onPin={() => undefined} />);
     const wrapper = document.querySelector('[data-file="pin-menu"]') as HTMLElement;
-    grip.getBoundingClientRect = () => ({ top: 0, bottom: 400 }) as DOMRect;
-    wrapper.getBoundingClientRect = () => ({ top: 350, bottom: 390 }) as DOMRect;
-    Object.defineProperty(menu(), 'offsetHeight', { configurable: true, value: 300 });
+    Object.defineProperty(menu(), 'scrollHeight', { configurable: true, value: 420 });
+    Object.defineProperty(menu(), 'offsetWidth', { configurable: true, value: 288 });
+    wrapper.getBoundingClientRect = () => ({ top: 200, bottom: 240, left: 300 }) as DOMRect;
     fireEvent.click(button());
+    // More room above (184px) than below (44px): upward, capped to the room, and it scrolls.
     expect(menu().dataset.placement).toBe('up');
+    expect(menu().style.maxHeight).toBe('184px');
+    expect(menu().className).toContain('overflow-y-auto');
+    // Never past the right edge of the screen.
+    expect(menu().style.left).toBe(`${400 - 8 - 288}px`);
+  });
+
+  test('choosing an option in the menu does not count as a click outside: it pins and the menu closes', () => {
+    const onPin = vi.fn();
+    render(<PinMenu theories={CASE.theories} current={undefined} onPin={onPin} />);
+    fireEvent.click(button());
+    const first = within(menu()).getAllByRole('menuitemradio')[0];
+    fireEvent.pointerDown(first);
+    expect(button().getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(first);
+    expect(onPin).toHaveBeenCalledWith(CASE.theories[0].id);
   });
 
   test('"Back to the floor" is listed for a pinned file when it can be unpinned, and for no other', () => {
@@ -196,6 +234,23 @@ describe('in the open file, on a desktop', () => {
     const folder = document.querySelector('[data-board="floor"] [data-evidence-id="e-lifeboat"]');
     expect(folder).not.toBeNull();
     expect(folder?.querySelector('[data-stamp]')).not.toBeNull();
+  });
+
+  test('the Ripper\'s file 18: the menu is outside the file, and its first option can be chosen', () => {
+    const ripper = jackTheRipper;
+    const file18 = ripper.evidence[17].id;
+    localStorage.setItem(`histor:desk-guide-off:${ripper.id}`, '1');
+    localStorage.setItem(`histor:desk-hints:${ripper.id}`, '1');
+    window.history.pushState({}, '', `/case/${ripper.id}/files/${file18}`);
+    render(<App />);
+    fireEvent.click(button());
+    // Not inside the folder or the dialog, whose overflow could cut it off.
+    expect(menu().parentElement).toBe(document.body);
+    expect(menu().closest('[data-file="folder"], [role="dialog"]')).toBeNull();
+    const first = screen.getByRole('menuitemradio', { name: 'A local man nobody noticed' });
+    fireEvent.pointerDown(first);
+    fireEvent.click(first);
+    expect(JSON.parse(localStorage.getItem(`histor:case:${ripper.id}`)!).pins[file18]).toBe('t-local');
   });
 
   test('a file that is not pinned has no "Back to the floor"', () => {

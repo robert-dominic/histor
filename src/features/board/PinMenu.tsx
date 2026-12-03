@@ -5,10 +5,13 @@
 // Keyboard: Enter, Space or ArrowDown opens it on the current choice (ArrowUp on the last item); ArrowUp and
 // ArrowDown move, Home and End jump, Enter or Space chooses, Escape closes it and gives the button the focus back.
 // The menu is a popover: it floats over the file, anchored to its button, and takes no layout space, so nothing
-// shifts when it opens. It opens downward, or upward when there is no room below inside the folder. It opens and
-// closes with an animation (closing is the quicker); with reduced motion it fades.
+// shifts when it opens. It is rendered into document.body with a fixed position, so no folder or page that clips its
+// overflow can cut it off. It opens downward when there is room below the button on the screen, otherwise upward,
+// and always stays inside the viewport; when even that is too small, it scrolls. It follows its button while open
+// (scrolling, resizing). It opens and closes with an animation (closing is the quicker); with reduced motion it fades.
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { NO_THEORY } from '@/lib/case-files';
 import { MOTION, MOTION_QUERIES, STEP, tween } from '@/lib/motion';
@@ -33,6 +36,35 @@ interface PinMenuProps {
 export const BACK_TO_FLOOR = 'Back to the floor';
 
 const FLOOR_ITEM = 'back-to-floor';
+/** The menu's distance from its button, and from the edges of the screen. */
+const GAP = 8;
+const EDGE = 8;
+
+/**
+ * Places the menu on the screen next to its button: downward when it fits below, otherwise upward when there is more
+ * room above; never past the screen's edges, and with its own scroll when the room left is smaller than the menu.
+ * Returns true when it opens upward.
+ */
+function placeMenu(menu: HTMLElement, button: DOMRect, viewport = { width: window.innerWidth, height: window.innerHeight }): boolean {
+  menu.style.maxHeight = '';
+  const height = menu.scrollHeight;
+  const below = viewport.height - button.bottom - GAP - EDGE;
+  const above = button.top - GAP - EDGE;
+  const up = height > below && above > below;
+  const room = Math.max(0, up ? above : below);
+  menu.dataset.placement = up ? 'up' : 'down';
+  menu.style.maxHeight = height > room ? `${room}px` : '';
+  if (up) {
+    menu.style.top = '';
+    menu.style.bottom = `${viewport.height - button.top + GAP}px`;
+  } else {
+    menu.style.bottom = '';
+    menu.style.top = `${button.bottom + GAP}px`;
+  }
+  const width = menu.offsetWidth;
+  menu.style.left = `${Math.max(EDGE, Math.min(button.left, viewport.width - EDGE - width))}px`;
+  return up;
+}
 type MenuItemId = PinTarget | typeof FLOOR_ITEM;
 
 export default function PinMenu({ theories, current, onPin, onUnpin, busy = false, compact = false, srSuffix }: PinMenuProps) {
@@ -73,7 +105,8 @@ export default function PinMenu({ theories, current, onPin, onUnpin, busy = fals
       return;
     }
     const handlePointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (!rootRef.current?.contains(target) && !menuRef.current?.contains(target)) {
         setOpen(false);
       }
     };
@@ -120,7 +153,11 @@ export default function PinMenu({ theories, current, onPin, onUnpin, busy = fals
         close(true);
         break;
       case 'Tab':
-        setOpen(false);
+        // The menu lives outside the file, so Tab leaves from its button: forward to what follows it, back to it.
+        if (event.shiftKey) {
+          event.preventDefault();
+        }
+        close(true);
         break;
       default:
         break;
@@ -150,15 +187,17 @@ export default function PinMenu({ theories, current, onPin, onUnpin, busy = fals
     gsap.killTweensOf([menu, ...items]);
     if (open) {
       menu.hidden = false;
-      // Down, unless there is no room below inside the folder and more above.
-      const frame = root.closest('[data-file="grip"]')?.getBoundingClientRect();
-      const button = root.getBoundingClientRect();
-      const below = (frame?.bottom ?? window.innerHeight) - button.bottom;
-      const above = button.top - (frame?.top ?? 0);
-      const up = menu.offsetHeight + 8 > below && above > below;
-      menu.dataset.placement = up ? 'up' : 'down';
+      const up = placeMenu(menu, root.getBoundingClientRect());
+      // It follows its button while the page under it scrolls or the window resizes.
+      const follow = () => placeMenu(menu, root.getBoundingClientRect());
+      window.addEventListener('scroll', follow, true);
+      window.addEventListener('resize', follow);
+      const unfollow = () => {
+        window.removeEventListener('scroll', follow, true);
+        window.removeEventListener('resize', follow);
+      };
       if (!canQuery) {
-        return;
+        return unfollow;
       }
       if (reduced) {
         gsap.fromTo(menu, { opacity: 0 }, { opacity: 1, ...tween('hover'), clearProps: 'opacity' });
@@ -170,7 +209,7 @@ export default function PinMenu({ theories, current, onPin, onUnpin, busy = fals
           { opacity: 1, y: 0, ...tween('hover'), stagger: STEP.fast / 10, clearProps: 'opacity,transform' }
         );
       }
-      return;
+      return unfollow;
     }
     if (menu.hidden) {
       return;
@@ -216,6 +255,7 @@ export default function PinMenu({ theories, current, onPin, onUnpin, busy = fals
           <path d="M1 1 L5 5 L9 1" />
         </svg>
       </button>
+      {createPortal(
       <ul
         ref={menuRef}
         id={menuId}
@@ -223,8 +263,9 @@ export default function PinMenu({ theories, current, onPin, onUnpin, busy = fals
         aria-label="Pin to…"
         hidden
         data-placement="down"
+        data-file="pin-menu-list"
         onKeyDown={handleMenuKeyDown}
-        className="evidence-aged absolute top-full left-0 z-30 mt-2 w-[min(18rem,calc(100vw-3rem))] origin-top-left data-[placement=up]:top-auto data-[placement=up]:bottom-full data-[placement=up]:mt-0 data-[placement=up]:mb-2 data-[placement=up]:origin-bottom-left rounded-sm bg-paper py-1.5 text-ink shadow-xl shadow-black/50 ring-1 ring-ink/15"
+        className="evidence-aged fixed z-[70] w-[min(18rem,calc(100vw-3rem))] origin-top-left overflow-y-auto overscroll-contain data-[placement=up]:origin-bottom-left rounded-sm bg-paper py-1.5 text-ink shadow-xl shadow-black/50 ring-1 ring-ink/15"
       >
         {items.map(item => {
           const checked = item.id === current && item.id !== FLOOR_ITEM;
@@ -249,7 +290,9 @@ export default function PinMenu({ theories, current, onPin, onUnpin, busy = fals
             </li>
           );
         })}
-      </ul>
+      </ul>,
+        document.body
+      )}
     </div>
   );
 }
