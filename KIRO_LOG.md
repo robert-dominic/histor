@@ -6,10 +6,10 @@ A running record of how Kiro was used to build Histor. Raw notes for the Devpost
 
 | Kiro feature | Status | Evidence |
 | --- | --- | --- |
-| Spec-driven development | Used | Three specs: `histor-data-foundation`, `story-engine`, `case-report` |
-| Steering docs | Used | `.kiro/steering/` (6 docs, one with conditional inclusion) |
+| Spec-driven development | Used | Five specs: `histor-data-foundation`, `story-engine`, `case-report`, `desk`, `fix-pack` |
+| Steering docs | Used | `.kiro/steering/` (7 docs, `sound.md` added later; `motion.md` with conditional inclusion) |
 | Property-based testing | Used | `*.property.test.ts`, `pbtResults` in tasks-meta.json; caught an incomplete fix with a shrunk counterexample (story-engine, 13 Nov) |
-| Agent hooks | Configured, did not fire | `.kiro/hooks/test-on-case-change.json` |
+| Agent hooks | Used | `.kiro/hooks/content-check.json` fires on saves under `docs/content/` and logs each run to `content-check.log`; `test-on-case-change.json` did not fire in the early Kiro version (12 Nov) |
 | Kiro IDE | Used | All Kiro work done in the IDE |
 | MCP | Used | Context7 (via its power) for current fast-check, Vitest and GSAP docs (ScrollTrigger pin/scrub, ScrollToPlugin, mobile resize) |
 | Kiro powers | Used | Context7 power installed and used in the story-engine spec |
@@ -130,6 +130,19 @@ A running record of how Kiro was used to build Histor. Raw notes for the Devpost
 - Follow-up: the video was compressed from 3.86 MB to 368 KB, with a 26 KB WebP poster. The legend video moved into the case's own theme data (one approved type change), so adding a case is still one folder plus one line. The intro is remembered after the first viewing. 349 tests.
 - Redesign after Robert's review: the legend is now *written* letter by letter with a quill (the legend's voice), one stamp ("Well... that never happened."), then the explanation *typed* like a typewriter (the app's voice). The video loop seam was fixed by crossfading its end into its start with ffmpeg. The video credit was added to the type, the validator and the spec. 371 tests.
 - Polish from Robert's review: a pointer cursor on every clickable element (now a steering rule), slower quill and typewriter, the famous "warm breakfast" in quotes. The steering files were updated to match what was built.
+
+### 2 Dec 2026: Jack the Ripper, finished with Claude Code
+
+- **Kiro credits ran out.** My monthly Kiro credits ran out in the final days, so I finished the second case with Claude Code, working from the same steering files, specs and tests. Commits from this stretch have plain messages, without the `[kiro]` prefix.
+- **Jack the Ripper opened**, built from the same components as the Mary Celeste:
+  - The story, 26 case files and 7 legends, written first in `docs/content/jack-the-ripper/`.
+  - The files and legends are built straight from those documents (`src/lib/files-evidence.ts`, with the case's `files-map.ts`) rather than copied, so the sync tests compare the app with the documents word for word.
+  - Public-domain pictures with credits, an old street map of Whitechapel drawn by the same chart component as the sea chart, portals for the people, places and terms, and 32 narration clips.
+  - Six theories, the verdict, the certificate and the share link.
+  - A new check fails if any feature or page names a case.
+- **Plain-language pass:** the Ripper's files were rewritten in plainer words, and the six theories got new titles everywhere, the certificate and share text included, with the same ids.
+- **Related files fixed.** Files 7 and 18 point to each other in their text ("see file 18"), but the reader never listed them together. The old rule only looked at shared theories, and file 7 points to no theory, so it got its neighbours instead. Now a file lists every file it mentions by number, in both directions, first, and then the files that share its theories, still capped at four. One file's text got a number, "(file 5)", so files 5 and 6 link too. Tests check seven Ripper pairs and that every "file N" mention in both cases points to a real file and links both ways. The Mary Celeste has no such mentions, and its lists are unchanged.
+- `design.md`, `sound.md`, `product.md` and `structure.md` were updated for two open cases. 1,524 tests; type-check, build and content check pass.
 
 ### 20 Nov 2026: The desk, and the fix pack
 
