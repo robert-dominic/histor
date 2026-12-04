@@ -10,7 +10,7 @@ A running record of how Kiro was used to build Histor. Raw notes for the Devpost
 | Steering docs | Used | `.kiro/steering/` (7 docs, `sound.md` added later; `motion.md` with conditional inclusion) |
 | Property-based testing | Used | `*.property.test.ts`, `pbtResults` in tasks-meta.json; caught an incomplete fix with a shrunk counterexample (story-engine, 13 Nov) |
 | Agent hooks | Used | `.kiro/hooks/content-check.json` fires on saves under `docs/content/` and logs each run to `content-check.log`; `test-on-case-change.json` did not fire in the early Kiro version (12 Nov) |
-| Kiro IDE | Used | All Kiro work done in the IDE |
+| Kiro IDE and CLI | Used | Work done in both the Kiro IDE and the Kiro CLI; the reviewer agent runs in the IDE |
 | MCP | Used | Context7 (via its power) for current fast-check, Vitest and GSAP docs (ScrollTrigger pin/scrub, ScrollToPlugin, mobile resize) |
 | Kiro powers | Used | Context7 power installed and used in the story-engine spec |
 | Custom agents | Used | `histor-content-reviewer`: a read-only fact-checker with write access denied by config |
@@ -26,6 +26,7 @@ A running record of how Kiro was used to build Histor. Raw notes for the Devpost
 
 - Wrote six steering docs (`product`, `tech`, `structure`, `design`, `motion`, `content-integrity`), drafted with Claude and committed before any code. They define the product, stack, folder rules, visual language, animation rules and history rules once, so every tool follows them.
 - `content-integrity.md` uses **conditional inclusion** (`fileMatch: src/cases/**`): the history rules load only when Kiro works on case content.
+  - Later changed to `inclusion: always`, so the history rules load on every task.
 - **First spec attempt (Kiro, low-cost model):** requirements and design came back missing the core of the product. Evidence lost its status (record / disputed / legend), theories lost their standing, and "Theme" was misread as a recurring idea instead of the visual theme. The design also had a bug that would overwrite saved progress on load.
 - **Fix:** locked the data model as a hand-written type contract in `src/types/case.ts`, and told Kiro to use it unchanged. Switched to Claude Sonnet for spec writing. The regenerated spec respected the contract.
 - **Caught in requirements, before any code:** Kiro planned a Tailwind v3-style setup (`tailwind.config.js` + PostCSS) for a Tailwind v4 project. Fixed in the requirements document, not in code.
@@ -130,6 +131,10 @@ A running record of how Kiro was used to build Histor. Raw notes for the Devpost
 - Follow-up: the video was compressed from 3.86 MB to 368 KB, with a 26 KB WebP poster. The legend video moved into the case's own theme data (one approved type change), so adding a case is still one folder plus one line. The intro is remembered after the first viewing. 349 tests.
 - Redesign after Robert's review: the legend is now *written* letter by letter with a quill (the legend's voice), one stamp ("Well... that never happened."), then the explanation *typed* like a typewriter (the app's voice). The video loop seam was fixed by crossfading its end into its start with ffmpeg. The video credit was added to the type, the validator and the spec. 371 tests.
 - Polish from Robert's review: a pointer cursor on every clickable element (now a steering rule), slower quill and typewriter, the famous "warm breakfast" in quotes. The steering files were updated to match what was built.
+
+### 3 Dec 2026: Pin menu fix
+
+- The "Pin to…" menu was drawn inside the open file, whose page clipped it, so when it opened upward its first option couldn't be seen or clicked. It's now drawn above the page and placed against the screen: down when it fits, otherwise up, never past an edge, and it scrolls if needed (Claude Code). 1,528 tests; type-check and build pass.
 
 ### 2 Dec 2026: Jack the Ripper, finished with Claude Code
 
